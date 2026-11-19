@@ -81,11 +81,18 @@ function setMode(m) {
 }
 
 function renderFollow(id) {
-  const ids = twin.rigIds;
+  const ids = twin.rigIds, pids = twin.proofIds || [];
+  const opts = [[ids[0], 'Bus'], [ids.find(x => x.startsWith('GT')) || ids[0], 'Garbage truck'], [pids.find(x => x.startsWith('SW')), 'Sweeper'], [pids.find(x => x.startsWith('TK')), 'Water tanker']].filter(o => o[0]);
   $('followSeg').innerHTML = id
     ? `<button class="on" data-follow="">${id} ✕</button>`
-    : `<button data-follow="${ids[0]}">Follow bus</button><button data-follow="${ids.find(x => x.startsWith('GT')) || ids[0]}">Follow truck</button>`;
-  if (scene.view === 'twin') $('caption').textContent = id ? `${id}: dust rig behind the rear tyre, roof pod with GPS and 4G${id.startsWith('GT') ? ', dashcam on the cab' : ''}.` : scene.caption;
+    : `<select class="followsel" aria-label="Follow a vehicle"><option value="">Follow…</option>${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
+  const sel = $('followSeg').querySelector('select');
+  if (sel) sel.onchange = () => { if (sel.value) twin.follow(sel.value); };
+  const cap = !id ? scene.caption
+    : id.startsWith('SW') ? `${id}: work-proof node on the roof, sensor on the brush motor. Logs km actually swept.`
+    : id.startsWith('TK') ? `${id}: fills with treated STP water. Flow meter on the pump proves the spraying happened.`
+    : `${id}: dust rig behind the rear tyre, roof pod with GPS and 4G${id.startsWith('GT') ? ', dashcam on the cab' : ''}.`;
+  if (scene.view === 'twin') $('caption').textContent = cap;
 }
 
 function bindControls() {

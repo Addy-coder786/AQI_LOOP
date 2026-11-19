@@ -370,6 +370,30 @@ export function createTwin(container, ctx) {
     g.userData.rigParts.cam = new THREE.Vector3(x, y + 0.3, 0);
   }
 
+  // work-proof node: small box with antenna on the roof, a sensor on the brush motor or pump line
+  function proofNode(g, x, y, kind, workPos) {
+    const pn = new THREE.Group(); pn.name = 'proof';
+    pn.add(boxM(0.9, 0.42, 0.62, rigMat, x, y, 0), boxM(0.9, 0.07, 0.64, 0xf28c28, x, y + 0.24, 0), boxM(0.16, 0.08, 0.16, violet, x + 0.3, y + 0.3, 0.18));
+    const an = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), rigMat); an.position.set(x - 0.35, y + 0.65, 0); pn.add(an);
+    const sensor = boxM(0.28, 0.28, 0.28, violet, workPos.x, workPos.y + 0.2, workPos.z); pn.add(sensor);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.3, 40), new THREE.MeshBasicMaterial({ color: 0x5b4ff5, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.3; pn.add(ring);
+    g.add(pn);
+    g.userData.rigParts = { proof: new THREE.Vector3(x, y + 0.5, 0), work: workPos.clone() };
+    g.userData.ring = ring; g.userData.proofKind = kind;
+  }
+  // tiny water-spray fan behind the tanker (sprites, no simulation)
+  function particlesLite() {
+    const grp = new THREE.Group();
+    for (let k = 0; k < 10; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0x9fd0ff, transparent: true, opacity: 0.55, depthWrite: false }));
+      s.position.set(-3.9 - Math.random() * 1.6, 0.4 + Math.random() * 0.5, (k / 9 - 0.5) * 2.6); s.scale.set(0.9, 0.9, 1);
+      grp.add(s);
+    }
+    grp.visible = false;
+    return grp;
+  }
+
   function vehicleMesh(v) {
     const g = new THREE.Group();
     switch (v.type) {
@@ -384,7 +408,25 @@ export function createTwin(container, ctx) {
         if (v.hasRig) { rigHardware(g, 7.2, 2.4, 3.2); camHardware(g, 2.9, 2.95); }
         break;
       case 'dumper': g.add(boxM(2.3, 2.3, 2.4, 0xe0a20c, 2.6, 1.6, 0), boxM(1.0, 0.9, 2.42, glass, 3.3, 2.1, 0), boxM(4.8, 1.7, 2.5, 0x9a6b2f, -1.0, 1.65, 0), boxM(4.4, 0.6, 2.2, 0x8b6b4a, -1.0, 2.7, 0)); wheels(g, [-2.4, -1.2, 2.6], 2.4); break;
-      case 'sweeper': { g.add(boxM(4.6, 2.1, 2.2, 0xf6f6f3, 0, 1.45, 0), boxM(1.2, 0.8, 2.22, glass, 1.6, 1.95, 0), boxM(4.6, 0.35, 2.25, 0x2f6fde, 0, 0.78, 0), boxM(0.3, 0.5, 0.3, 0xf2b705, -1.2, 2.75, 0)); { const pn = new THREE.Group(); pn.name = 'proof'; pn.add(boxM(0.7, 0.35, 0.5, rigMat, -0.6, 2.7, 0), boxM(0.14, 0.06, 0.14, violet, -0.35, 2.9, 0)); const an = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 6), rigMat); an.position.set(-0.9, 3.1, 0); pn.add(an); g.add(pn); } const br = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.25, 14), mat(0xf2b705)); br.position.set(2.2, 0.25, 1.15); g.add(br); g.userData.brush = br; wheels(g, [-1.4, 1.5], 2.2, 0.42); break; }
+      case 'sweeper': {
+        // compact road sweeper: white hopper body, blue skirt, cab at the front, yellow side brush
+        g.add(boxM(3.4, 2.0, 2.3, 0xf6f6f3, -0.7, 1.55, 0), boxM(1.6, 1.9, 2.3, 0xf6f6f3, 1.8, 1.5, 0), boxM(0.9, 0.9, 2.32, glass, 2.15, 1.95, 0), boxM(5.0, 0.45, 2.34, 0x2f6fde, 0, 0.75, 0), boxM(0.3, 0.3, 0.6, 0xf2b705, 1.6, 2.6, 0));
+        const br = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.18, 16), mat(0xf2b705)); br.position.set(2.3, 0.15, 1.2); g.add(br); g.userData.brush = br;
+        wheels(g, [-1.6, 1.6], 2.3, 0.45);
+        proofNode(g, 1.4, 2.65, 'brush', new THREE.Vector3(2.3, 0.4, 1.2));
+        break;
+      }
+      case 'tanker': {
+        // water tanker: white cab, blue cylindrical tank, rear spray bar
+        g.add(boxM(1.9, 2.3, 2.4, 0xf4f4f1, 3.0, 1.55, 0), boxM(0.9, 0.9, 2.42, glass, 3.55, 2.05, 0), boxM(6.4, 0.3, 1.6, 0x2b2f33, -0.6, 0.85, 0));
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 5.6, 20), mat(0x2f78c8, { roughness: 0.35, metalness: 0.2 }));
+        tank.rotation.z = Math.PI / 2; tank.position.set(-0.7, 2.15, 0); tank.castShadow = true; g.add(tank);
+        g.add(boxM(1.0, 0.25, 0.7, 0x1f5fa8, -0.7, 3.35, 0), boxM(0.15, 0.15, 2.6, 0x555b61, -3.8, 0.75, 0));
+        wheels(g, [-2.6, -1.4, 3.0], 2.35);
+        const spray = particlesLite(); g.add(spray); g.userData.spray = spray;
+        proofNode(g, 3.0, 2.85, 'pump', new THREE.Vector3(-3.6, 1.0, 0));
+        break;
+      }
       case 'clearance': g.add(boxM(2.2, 2.2, 2.3, 0x3d4b8f, 2.2, 1.5, 0), boxM(4.2, 1.6, 2.3, 0x56609e, -1.0, 1.2, 0)); wheels(g, [-2, 2.2], 2.3); break;
       case 'truck': g.add(boxM(2.2, 2.3, 2.4, 0x2f6fde, 2.6, 1.6, 0), boxM(5, 2.6, 2.4, 0xb9bec4, -1.1, 1.8, 0)); wheels(g, [-2.4, 2.6], 2.4); break;
       case 'bike': g.add(boxM(1.8, 0.6, 0.45, 0x1c1f24, 0, 0.7, 0), boxM(0.45, 0.85, 0.45, carCols[v.color ?? 0], -0.1, 1.35, 0), boxM(0.3, 0.3, 0.3, 0x222222, -0.1, 1.95, 0)); break;
@@ -397,13 +439,16 @@ export function createTwin(container, ctx) {
   }
   const vMeshes = fleet.vehicles.map(vehicleMesh);
   const rigMeshes = vMeshes.filter(m => m.userData.v.hasRig);
+  const proofMeshes = vMeshes.filter(m => m.userData.v.hasProof);
+  const followables = [...rigMeshes, ...proofMeshes];
+  const linkMeshes = followables;
 
   // ---------- platform hub and data links ----------
   const hub = new THREE.Group();
   const hubCore = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.MeshStandardMaterial({ color: 0x5b4ff5, emissive: 0x5b4ff5, emissiveIntensity: 0.9, roughness: 0.3 }));
   const hubHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0x8a80ff, transparent: true, depthWrite: false, opacity: 0.7 })); hubHalo.scale.set(40, 40, 1);
   hub.add(hubCore, hubHalo); hub.position.copy(HUB); scene.add(hub);
-  const links = rigMeshes.map(() => {
+  const links = linkMeshes.map(() => {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(32 * 3), 3));
     const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x5b4ff5, transparent: true, opacity: 0.35, depthWrite: false }));
     line.frustumCulled = false; scene.add(line);
@@ -422,12 +467,15 @@ export function createTwin(container, ctx) {
   for (const g of gateObjs) addLabel('', 'site', () => [g.st.center[0], 26, g.st.center[1]], { far: true, gate: g, name: g.st.source === 'OpenStreetMap' ? 'Construction site' : `Site ${String.fromCharCode(65 + g.st.id)}` });
   for (const p of A.pois.filter(p => /school|college|hospital/.test(p.kind)).slice(0, 16)) addLabel(p.kind === 'hospital' ? 'H' : 'S', `poi poi-${p.kind === 'hospital' ? 'h' : 's'}`, () => [p.x, 5, p.z]);
   rigMeshes.forEach(m => addLabel(m.userData.v.id, 'rig', () => [m.position.x, 9, m.position.z], { world: 'after', hideWhenFollow: true }));
+  proofMeshes.forEach(m => addLabel(`${m.userData.v.id} · work-proof`, 'rig', () => [m.position.x, 7.5, m.position.z], { world: 'after', hideWhenFollow: true }));
   addLabel('SiltLoop platform', 'hub', () => [HUB.x, HUB.y + 12, HUB.z], { world: 'after', far: true });
   heapObjs.forEach(h => { h.userData.label = addLabel('', 'heap', () => [h.position.x, 5, h.position.z], { heap: h }); });
   const call = {
     wake: addLabel('', 'callout', () => partPos('wake'), { follow: true }),
     pod: addLabel('', 'callout', () => partPos('pod'), { follow: true }),
     cam: addLabel('', 'callout', () => partPos('cam'), { follow: true }),
+    proof: addLabel('', 'callout', () => partPos('proof'), { follow: true }),
+    work: addLabel('', 'callout', () => partPos('work'), { follow: true }),
   };
   const lastReading = new Map();
   bus.on('rig', r => lastReading.set(r.id, r));
@@ -462,7 +510,7 @@ export function createTwin(container, ctx) {
     const r = renderer.domElement.getBoundingClientRect();
     mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(rigMeshes, true)[0];
+    const hit = ray.intersectObjects(followables, true)[0];
     if (hit) { let o = hit.object; while (o && !o.userData.v) o = o.parent; if (o) api.follow(o.userData.v.id); }
   });
 
@@ -503,6 +551,7 @@ export function createTwin(container, ctx) {
       g.ring.material.opacity = after ? (st === 'verified' ? 0.55 : st === 'fixing' ? 0.5 : st === 'flagged' ? 0.45 + 0.35 * Math.sin(t * 5) : 0) : 0;
     }
     for (const m of rigMeshes) { const hw = m.getObjectByName('rig'); if (hw) hw.visible = after; }
+    for (const m of proofMeshes) { const pn = m.getObjectByName('proof'); if (pn) pn.visible = after; }
     for (const m of vMeshes) { const pn = m.getObjectByName('proof'); if (pn) pn.visible = after; }
     for (const l of links) { l.line.visible = after; for (const p of l.pulses) p.s.visible = after; }
     hub.visible = after;
@@ -515,7 +564,7 @@ export function createTwin(container, ctx) {
 
   // ---------- follow a rig ----------
   let followId = null, onFollow = null, fly = null;
-  const followMesh = () => (followId ? rigMeshes.find(m => m.userData.v.id === followId) : null);
+  const followMesh = () => (followId ? followables.find(m => m.userData.v.id === followId) : null);
   function partPos(part) {
     const m = followMesh(); if (!m || !m.userData.rigParts || !m.userData.rigParts[part]) return null;
     const p = m.userData.rigParts[part].clone(); m.localToWorld(p); return [p.x, p.y, p.z];
@@ -567,9 +616,10 @@ export function createTwin(container, ctx) {
       const v = m.userData.v; m.visible = !v.hidden; if (v.hidden) continue;
       m.position.set(v.x, 0, v.z); m.rotation.y = -v.heading;
       if (m.userData.ring) { const k = 1 + 0.12 * Math.sin(t * 4 + v.s); m.userData.ring.scale.set(k, k, k); }
-      if (m.userData.brush) m.userData.brush.rotation.y += dt * 12;
+      if (m.userData.brush) m.userData.brush.rotation.y += dt * (v.sweeping ? 14 : 0.5);
+      if (m.userData.spray) { m.userData.spray.visible = !!v.pumpOn; if (v.pumpOn) for (const s of m.userData.spray.children) { s.material.opacity = 0.35 + 0.3 * Math.random(); s.position.x = -3.9 - Math.random() * 1.6; } }
     }
-    rigMeshes.forEach((m, i) => {
+    linkMeshes.forEach((m, i) => {
       const L = links[i];
       L.curve.v0.set(m.position.x, 4, m.position.z); L.curve.v1.set((m.position.x + HUB.x) / 2, HUB.y * 0.95, (m.position.z + HUB.z) / 2); L.curve.v2.copy(HUB);
       const arr = L.line.geometry.attributes.position.array;
@@ -596,7 +646,7 @@ export function createTwin(container, ctx) {
     const fm = followMesh();
     if (fm) {
       const v = fm.userData.v;
-      const desired = new THREE.Vector3(v.x - Math.cos(v.heading) * 15 - Math.sin(v.heading) * 13, 8.5, v.z - Math.sin(v.heading) * 15 + Math.cos(v.heading) * 13);
+      const desired = new THREE.Vector3(v.x - Math.cos(v.heading) * 15 - Math.sin(v.heading) * 11, 15, v.z - Math.sin(v.heading) * 15 + Math.cos(v.heading) * 13);
       camera.position.lerp(desired, Math.min(1, dt * 2.5));
       controls.target.lerp(new THREE.Vector3(v.x, 1.8, v.z), Math.min(1, dt * 4));
     } else if (fly) {
@@ -654,6 +704,16 @@ export function createTwin(container, ctx) {
       call.pod.el.innerHTML = `<b>Roof pod · GPS + 4G</b><span>${r ? `${r.speedKmh} km/h · #${r.packet}` : '—'}</span>`;
       const cam = r && r.camDetections && r.camDetections.find(c => !c.falseAlarm);
       call.cam.el.innerHTML = `<b>Dashcam</b><span>${cam ? `Heap · ${cam.conf}` : 'scanning'}</span>`;
+      const fv = followMesh()?.userData.v;
+      if (fv && fv.hasProof) {
+        if (fv.type === 'tanker') {
+          call.proof.el.innerHTML = `<b>Work-proof node</b><span>${Math.round(fv.litres).toLocaleString('en-IN')} L logged · GPS</span>`;
+          call.work.el.innerHTML = `<b>Pump flow meter</b><span>${fv.pumpOn ? 'Pump ON · spraying' : 'Pump OFF · driving'}</span>`;
+        } else {
+          call.proof.el.innerHTML = `<b>Work-proof node</b><span>Brush ${fv.sweeping ? 'ON' : 'OFF'} · ${fv.kmVerified.toFixed(1)} km verified</span>`;
+          call.work.el.innerHTML = `<b>Brush sensor</b><span>${fv.sweeping ? 'Sweeping' : 'Idle'}</span>`;
+        }
+      }
     }
   }
 
@@ -691,10 +751,21 @@ export function createTwin(container, ctx) {
     setLayer(l) { layer = l; recolor('before'); recolor('after'); },
     get layer() { return layer; },
     flyTo,
-    follow(id) { followId = id; fly = null; onFollow && onFollow(id); },
+    follow(id) {
+      followId = id; fly = null;
+      const m = followMesh();
+      if (m) {
+        // jump close to the vehicle so the hardware is visible at once; the chase camera then eases in
+        const v = m.userData.v;
+        camera.position.set(v.x - Math.cos(v.heading) * 15 - Math.sin(v.heading) * 11, 15, v.z - Math.sin(v.heading) * 15 + Math.cos(v.heading) * 13);
+        controls.target.set(v.x, 1.8, v.z);
+      }
+      onFollow && onFollow(id);
+    },
     onFollow(fn) { onFollow = fn; },
     get following() { return followId; },
     rigIds: rigMeshes.map(m => m.userData.v.id),
+    proofIds: proofMeshes.map(m => m.userData.v.id),
     resize,
   };
   return api;

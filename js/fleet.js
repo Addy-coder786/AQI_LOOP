@@ -37,8 +37,17 @@ export function createFleet(A, sim, opts = {}) {
   }
 
   // sweepers and a clearance truck, routed from the day's orders
-  const sweepers = [0, 1].map(i => add({ id: `SW-0${i + 1}`, type: 'sweeper', hasRig: false, hasCam: false, route: null, speed: 3.2, s: 0, loop: true, targets: new Set() }));
+  // sweepers carry the work-proof node (GPS + brush sensor); the tanker carries it with a pump flow meter
+  const sweepers = [0, 1].map(i => add({ id: `SW-0${i + 1}`, type: 'sweeper', hasRig: false, hasProof: true, hasCam: false, route: null, speed: 3.2, s: 0, loop: true, targets: new Set(), kmVerified: 0 }));
   const clearance = add({ id: 'CT-01', type: 'clearance', hasRig: false, hasCam: false, route: null, speed: 7, s: 0, loop: true });
+  // water tanker filled with treated STP water; sprays near construction gates and on main roads
+  const sprayTargets = new Set(A.sites.flatMap(st => st.footprint.filter(f => f.w > 0.35).map(f => f.seg)));
+  const tankRoute = (() => {
+    const gates = A.sites.map(st => st.gateSeg);
+    const r = gates.length > 1 ? routeThroughSafe(gates) : null;
+    return r || A.busRoutes[0] || null;
+  })();
+  const tanker = add({ id: 'TK-01', type: 'tanker', hasRig: false, hasProof: true, hasCam: false, route: tankRoute, speed: 5, s: 0, loop: true, litres: 0 });
 
   // ordinary traffic
   const routableNodes = [...A.routable];
@@ -81,6 +90,8 @@ export function createFleet(A, sim, opts = {}) {
     v.segId = r.segAt[lo];
   }
 
+  function routeThroughSafe(segIds) { try { const r = routeThrough(segIds); return r && r.length > 50 ? r : null; } catch { return null; } }
+
   function routeThrough(segIds, startNode) {
     if (!segIds.length) return null;
     const left = segIds.map(id => A.segs[id]).filter(s => s.routable);
@@ -106,7 +117,8 @@ export function createFleet(A, sim, opts = {}) {
     [swept.slice(0, half), swept.slice(half)].forEach((list, i) => {
       const sw = sweepers[i];
       sw.targets = new Set(list);
-      sw.route = routeThrough(list);
+      // no orders (e.g. a rain day): patrol a main-road loop so the sweeper is still on the street
+      sw.route = routeThrough(list) || A.busRoutes[(i + 1) % Math.max(1, A.busRoutes.length)] || null;
       sw.s = 0; place(sw);
     });
     const spots = (w.clearsToday && w.clearsToday.length ? w.clearsToday : w.dumps.filter(d => d.waste > 120).slice(0, 4).map(d => d.id));
@@ -165,6 +177,12 @@ export function createFleet(A, sim, opts = {}) {
       }
       place(v);
       v.sweeping = v.type === 'sweeper' && v.targets.has(v.segId);
+      if (v.sweeping) v.kmVerified += (v.speed * dt) / 1000;
+      if (v.type === 'tanker') {
+        const seg = A.segs[v.segId];
+        v.pumpOn = sprayTargets.has(v.segId) || (seg && seg.main && sim.hour >= 6 && sim.hour < 10);
+        if (v.pumpOn) v.litres += 3 * dt;
+      }
       if (v.hasRig && world === 'after') {
         v.nextRead -= dt;
         if (v.nextRead <= 0) { v.nextRead += 1; bus.emit('rig', reading(v)); }
@@ -178,6 +196,7 @@ export function createFleet(A, sim, opts = {}) {
     vehicles,
     update,
     rigs: () => vehicles.filter(v => v.hasRig),
+    proofs: () => vehicles.filter(v => v.hasProof),
     setWorld(kind) { world = kind; planDay(); },
     get world() { return world; },
   };
