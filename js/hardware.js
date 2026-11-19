@@ -25,7 +25,7 @@ const NETS = {
   sd_mosi: { color: '#3949ab', kind: 'spi', label: 'MOSI GPIO23 → microSD', info: 'Data to card.', flow: 'out' },
   sd_miso: { color: '#c0ca33', kind: 'spi', label: 'MISO GPIO19 ← microSD', info: 'Data from card.', flow: 'in' },
   led:     { color: '#ef4444', kind: 'ctrl', label: 'GPIO2 LED', info: 'Blinks on upload.' },
-  // work-proof node
+  // Work Tracker
   w_cur:   { color: '#d81b60', kind: 'adc', label: 'ACS712 OUT → GPIO34', info: 'Brush motor current. Via divider: ADC max 3.3 V.', flow: 'in' },
   w_flow:  { color: '#00acc1', kind: 'pulse', label: 'Flow meter → GPIO35', info: 'Pump flow pulses, interrupt-counted.', flow: 'in' },
   wg_tx:   { color: '#1565c0', kind: 'uart', label: 'NEO-6M TX → GPIO26', info: 'Software serial. Position, km driven.', flow: 'in' },
@@ -96,7 +96,7 @@ const COMPONENTS = [
   ['Inlet, mounts, wiring', 1, 'Fitting', 500, 1000],
 ];
 
-// work-proof node: [part, qty, role, ₹ min, ₹ max, fit] fit: 'both' | 'sweeper' | 'tanker'
+// Work Tracker: [part, qty, role, ₹ min, ₹ max, fit] fit: 'both' | 'sweeper' | 'tanker'
 const WORK_COMPONENTS = [
   ['ESP32 DevKit V1', 1, 'Controller', 400, 700, 'both'],
   ['NEO-6M GPS', 1, 'Position, km', 300, 600, 'both'],
@@ -108,7 +108,7 @@ const WORK_COMPONENTS = [
   ['Wiring, connectors', 1, 'Fitting', 250, 500, 'both'],
 ];
 
-// work-proof node wiring. ESP32 pins in true DevKit order, so GPS and sensors drop straight onto their pins.
+// Work Tracker wiring. ESP32 pins in true DevKit order, so GPS and sensors drop straight onto their pins.
 const W_TOP = ['VIN', 'GND', 'D13', 'D12', 'D14', 'D27', 'D26', 'D25', 'D33', 'D32', 'D35', 'D34', 'VN', 'VP', 'EN'];
 const W_BOT = ['3V3', 'GND', 'D15', 'D2', 'D4', 'RX2', 'TX2', 'D5', 'D18', 'D19', 'D21', 'RX0', 'TX0', 'D22', 'D23'];
 const W_TOP_NET = { VIN: 'n5v', GND: 'ngnd', D27: 'wg_rx', D26: 'wg_tx', D35: 'w_flow', D34: 'w_cur' };
@@ -235,7 +235,7 @@ function buildDiagram() {
   }).join('');
 
   return `
-  <svg class="hw-svg" viewBox="0 0 1000 548" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Planned SiltLoop rig wiring">
+  <svg class="hw-svg" viewBox="0 0 1000 548" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Planned SiltLoop Dust Box wiring">
     <defs>
       <pattern id="hwGrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eceef0" stroke-width=".6"/></pattern>
       <pattern id="hwGrid50" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#hwGrid)"/><path d="M50 0H0V50" fill="none" stroke="#e1e4e7" stroke-width=".8"/></pattern>
@@ -356,7 +356,7 @@ function buildDiagram() {
   </svg>`;
 }
 
-// ---------- work-proof node wiring ----------
+// ---------- Work Tracker wiring ----------
 function wiresMarkup(list, railYs) {
   return list.map((w, i) => {
     const pts = wirePath(w);
@@ -387,7 +387,7 @@ function buildWorkDiagram() {
     <text x="994" y="${r.gnd + 3}" class="railt" text-anchor="end" dx="-4" dy="-4">GND</text>`;
   const railYs = [W_RAIL.up.v5, W_RAIL.up.gnd, W_RAIL.lo.v5, W_RAIL.lo.gnd];
   return `
-  <svg class="hw-svg hw-svg-work" viewBox="0 0 1000 466" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Work-proof node wiring (planned, not built)">
+  <svg class="hw-svg hw-svg-work" viewBox="0 0 1000 466" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Work Tracker wiring (planned, not built)">
     <defs>
       <pattern id="wGrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eceef0" stroke-width=".6"/></pattern>
       <pattern id="wGrid50" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#wGrid)"/><path d="M50 0H0V50" fill="none" stroke="#e1e4e7" stroke-width=".8"/></pattern>
@@ -399,7 +399,7 @@ function buildWorkDiagram() {
     <rect x="0" y="0" width="1000" height="466" fill="#fbfbfa"/>
     <rect x="0" y="0" width="1000" height="466" fill="url(#wGrid50)"/>
 
-    <text x="22" y="52" class="mtitle big">Work-proof node</text>
+    <text x="22" y="52" class="mtitle big">Work Tracker</text>
     <text x="22" y="68" class="msub">Sweepers and water tankers</text>
     <g class="hw-note" data-tip="Hydraulic brush heads: a vibration sensor on the brush arm replaces the current clamp.">
       <rect x="230" y="40" width="168" height="44" rx="10" fill="#ffffff" stroke="#c9c4f5" stroke-dasharray="4 3"/>
@@ -505,7 +505,7 @@ const wheel =(cx, cy, r = 21) => `
   <circle cx="${cx}" cy="${cy}" r="${r}" fill="#25282d"/><circle cx="${cx}" cy="${cy}" r="${r - 7}" fill="#3a3e44"/>
   <circle cx="${cx}" cy="${cy}" r="${r - 11}" fill="#c9ccd1"/><circle cx="${cx}" cy="${cy}" r="3" fill="#6b6f75"/></g>`;
 
-// dust rig enclosure behind a rear wheel: box + intake tube aimed at the tyre
+// Dust Box enclosure behind a rear wheel: box + intake tube aimed at the tyre
 const rig = (x, y, tyreX, id) => `
   <g class="rig" data-part="${id}">
     <path d="M${x + 14} ${y - 6}V${y}" stroke="#4a4e55" stroke-width="2"/>
@@ -531,7 +531,7 @@ function buildVehicles() {
   }).join('');
 
   return `
-  <svg class="veh-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SiltLoop rig mounted on a city bus and a garbage truck">
+  <svg class="veh-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SiltLoop Dust Box mounted on a city bus and a garbage truck">
     <defs>
       <linearGradient id="vGlass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4f6e"/><stop offset="1" stop-color="#22324a"/></linearGradient>
       <linearGradient id="vCone" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5b4ff5" stop-opacity=".28"/><stop offset="1" stop-color="#5b4ff5" stop-opacity=".04"/></linearGradient>
@@ -627,7 +627,7 @@ function buildVehicles() {
   </svg>`;
 }
 
-// work-proof node on a road sweeper and a water tanker
+// Work Tracker on a road sweeper and a water tanker
 function buildWorkVehicles() {
   const chipX = i => 20 + i * 196;
   const bodies = BODIES.map((b, i) => {
@@ -641,7 +641,7 @@ function buildWorkVehicles() {
   }).join('');
   const bx = chipX(1) + 88;
   return `
-  <svg class="veh-svg veh-svg-work" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Work-proof node on a road sweeper and a water tanker">
+  <svg class="veh-svg veh-svg-work" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Work Tracker on a road sweeper and a water tanker">
     <defs>
       <linearGradient id="wGlass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4f6e"/><stop offset="1" stop-color="#22324a"/></linearGradient>
       <linearGradient id="wTank" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b9ad8"/><stop offset=".55" stop-color="#3d7cc9"/><stop offset="1" stop-color="#2f66a8"/></linearGradient>
@@ -683,7 +683,7 @@ function buildWorkVehicles() {
         <rect x="-5" y="-26" width="10" height="20" rx="3" fill="#3a3d42"/>
       </g>
       <path d="M380 372H394V394" fill="none" stroke="#3a3d42" stroke-width="3"/>
-      <!-- work-proof node: roof box + GPS, current clamp on the brush motor line -->
+      <!-- Work Tracker: roof box + GPS, current clamp on the brush motor line -->
       <g class="wnode" data-part="sw-node">
         <rect x="250" y="298" width="46" height="16" rx="5" fill="#2b2e33"/>
         <rect x="254" y="302" width="26" height="3" rx="1.5" fill="#5b4ff5"/>
@@ -723,10 +723,10 @@ function buildWorkVehicles() {
       </g>
     </g>
 
-    ${callout('c-sw-node', 'Work-proof node', 40, 222, [252, 305], 'M180 242H252V298')}
+    ${callout('c-sw-node', 'Work Tracker', 40, 222, [252, 305], 'M180 242H252V298')}
     ${callout('c-sw-brush', 'Brush sensor', 238, 454, [394, 396], 'M378 454V410H394V396')}
     ${callout('c-tk-meter', 'Pump flow meter', 454, 454, [575, 381], 'M575 454V381')}
-    ${callout('c-tk-node', 'Work-proof node', 700, 236, [866, 297], 'M840 256H852V297H864')}
+    ${callout('c-tk-node', 'Work Tracker', 700, 236, [866, 297], 'M840 256H852V297H864')}
 
     <g class="vpackets"></g>
   </svg>`;
@@ -771,10 +771,10 @@ export function mountHardware(container, ctx) {
       <div class="hw-body">
         <div class="hw-pane hw-veh" data-pane="vehicle">
           <div class="veh-wrap">
-            <div class="hw-seg veh-seg"><button class="on" data-veh="rig">Dust rig</button><button data-veh="work">Work-proof</button></div>
+            <div class="hw-seg veh-seg"><button class="on" data-veh="rig">Dust Box</button><button data-veh="work">Work Tracker</button></div>
             <div class="veh-view" data-vv="rig">${buildVehicles()}</div>
             <div class="veh-view" data-vv="work" hidden>${buildWorkVehicles()}</div>
-            <div class="veh-before">Rigs run in the SiltLoop view</div>
+            <div class="veh-before">Dust Boxes run in the SiltLoop view</div>
           </div>
           <div class="ba">
             <div class="ba-card today">
@@ -785,12 +785,12 @@ export function mountHardware(container, ctx) {
             <div class="ba-card after">
               <div class="ba-h"><b>With SiltLoop</b><span>Dust map every pass · verified km</span></div>
               <div class="ba-n"><div><b data-ba="a-pm">–</b><em data-d="pm"></em><span>PM10 index</span></div><div><b data-ba="a-em">–</b><em data-d="em"></em><span>Road dust kg/day</span></div><div><b data-ba="a-km">–</b><em data-d="km"></em><span>Proven km/day</span></div></div>
-              <div class="ba-f"><span>Caught by work-proof node</span><b data-ba="a-caught">–</b><i class="ok">flagged</i></div>
+              <div class="ba-f"><span>Caught by Work Tracker</span><b data-ba="a-caught">–</b><i class="ok">flagged</i></div>
             </div>
           </div>
         </div>
         <div class="hw-pane hw-board" data-pane="wiring" hidden>
-          <div class="wire-bar"><div class="hw-seg"><button class="on" data-wv="rig">Dust rig</button><button data-wv="work">Work-proof node</button></div><span class="hw-pill plan wv-pill" hidden>Planned · not built</span></div>
+          <div class="wire-bar"><div class="hw-seg"><button class="on" data-wv="rig">Dust Box</button><button data-wv="work">Work Tracker</button></div><span class="hw-pill plan wv-pill" hidden>Planned · not built</span></div>
           <div class="wv" data-wv-pane="rig">${buildDiagram()}
             <div class="hw-legend">
               <span><i style="background:#e53935"></i>5 V</span><span><i style="background:#fb8c00"></i>3.3 V</span><span><i style="background:#263238"></i>GND</span>
@@ -806,24 +806,24 @@ export function mountHardware(container, ctx) {
           </div>
         </div>
         <div class="hw-pane hw-parts" data-pane="parts" hidden>
-          <div class="parts-total"><div><span>Dust rig</span><b>₹${fmt(totalMin)}–${fmt(totalMax)}</b></div><div class="wp"><span>Work-proof node</span><b>₹${fmt(wMin)}–${fmt(wMax)}</b></div></div>
+          <div class="parts-total"><div><span>Dust Box</span><b>₹${fmt(totalMin)}–${fmt(totalMax)}</b></div><div class="wp"><span>Work Tracker</span><b>₹${fmt(wMin)}–${fmt(wMax)}</b></div></div>
           <div class="parts-grid">
             <div>
-              <h3 class="parts-h">Dust rig</h3>
+              <h3 class="parts-h">Dust Box</h3>
               <table>
                 <thead><tr><th>Part</th><th>Qty</th><th>Role</th><th class="r">₹ each</th></tr></thead>
                 <tbody>${COMPONENTS.map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td class="r">${fmt(c[3])}–${fmt(c[4])}</td></tr>`).join('')}</tbody>
               </table>
             </div>
             <div>
-              <h3 class="parts-h">Work-proof node</h3>
+              <h3 class="parts-h">Work Tracker</h3>
               <table>
                 <thead><tr><th>Part</th><th>Role</th><th class="r">₹ each</th></tr></thead>
                 <tbody>${WORK_COMPONENTS.map(c => `<tr><td>${c[0]}${fitTag(c[5])}</td><td>${c[2]}</td><td class="r">${fmt(c[3])}–${fmt(c[4])}</td></tr>`).join('')}</tbody>
               </table>
             </div>
           </div>
-          <div class="hw-note-line" title="Prices from memory of typical Indian online listings; not checked. Work-proof node total assumes one sensor: current clamp on sweepers or flow meter on tankers.">Approximate prices · not checked</div>
+          <div class="hw-note-line" title="Prices from memory of typical Indian online listings; not checked. Work Tracker total assumes one sensor: current clamp on sweepers or flow meter on tankers.">Approximate prices · not checked</div>
         </div>
       </div>
       <div class="hw-tip" hidden></div>
@@ -831,8 +831,8 @@ export function mountHardware(container, ctx) {
 
     <section class="hw-card hw-live">
       <header class="hw-head">
-        <div class="hw-title"><h2>Live rig</h2><span class="hw-pill sim">Simulated</span></div>
-        <select class="hw-select" aria-label="Rig to follow"><option value="">Waiting…</option></select>
+        <div class="hw-title"><h2>Live Dust Box</h2><span class="hw-pill sim">Simulated</span></div>
+        <select class="hw-select" aria-label="Dust Box to follow"><option value="">Waiting…</option></select>
       </header>
       <div class="hw-before" hidden>Switch to SiltLoop to stream</div>
       <div class="hw-vals">
@@ -1072,7 +1072,7 @@ export function mountHardware(container, ctx) {
     updateCounts();
     if (visible) {
       log(`23:59 server ${o.sweep.length} sweep · ${o.gateFlags.length} gate · ${o.alerts.length} alerts`, 'srv');
-      if (caught > 0) log(`23:59 work-proof ${caught.toFixed(1)} km brush OFF · flagged`, 'warn');
+      if (caught > 0) log(`23:59 Work Tracker ${caught.toFixed(1)} km brush OFF · flagged`, 'warn');
       if (o.gates && o.gates.length) {
         const n = s => o.gates.filter(g => g.status === s).length;
         log(`23:59 gates ${n('verified')} clean · ${n('flagged')} flagged`, 'srv');
@@ -1115,7 +1115,7 @@ export function mountHardware(container, ctx) {
     }
   }
 
-  // work-proof node: callout states on the sweeper / tanker view
+  // Work Tracker: callout states on the sweeper / tanker view
   function workTick(dt, after) {
     const hour = ctx.sim && Number.isFinite(ctx.sim.hour) ? ctx.sim.hour : 12;
     const onShift = hour >= 5 && hour < 11;
@@ -1221,7 +1221,7 @@ export function mountHardware(container, ctx) {
   window.addEventListener('resize', onResize);
 
   setCall('c-truck-cam', 'Scanning');
-  log('SiltLoop rig firmware (sim) · ESP32', 'srv');
+  log('SiltLoop Dust Box firmware (sim) · ESP32', 'srv');
   log('UART2 wake ok · UART1 bg ok · GPS ok', 'srv');
   log('SHT31 0x44 ok · microSD mounted', 'srv');
   log('Wi-Fi → 4G router connected', 'srv');

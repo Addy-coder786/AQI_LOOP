@@ -19,9 +19,9 @@ Keys: left/right arrows switch screens, 1–6 jump to a screen, space pauses.
 |---|---|---|
 | 1 | Before · Road dust | Today's practice: trucks leave sites, roads get dusty, sweepers on fixed beats |
 | 2 | Before · Garbage dumps | Heaps sit for days and get burned, mostly at night |
-| 3 | After · SiltLoop on roads | Rigs on buses and garbage trucks, targeted sweeping, gates flagged for wheel-washing |
+| 3 | After · SiltLoop on roads | Dust Boxes on buses and garbage trucks, targeted sweeping, gates flagged for wheel-washing |
 | 4 | After · Burn Watch on dumps | Dashcam alerts, reviewer filters false alarms, crews clear heaps first |
-| 5 | Hardware kit | Planned rig wiring (ESP32 + 2× PMS5003 + NEO-6M + SHT31 + microSD + ESP32-CAM), live simulated readings, serial monitor, data flow to the city bodies, parts and cost |
+| 5 | Hardware kit | Planned Dust Box wiring (ESP32 + 2× PMS5003 + NEO-6M + SHT31 + microSD + ESP32-CAM), live simulated readings, serial monitor, data flow to the city bodies, parts and cost |
 | 6 | Dashboard | City operations console: KPIs, dust map, work orders, contractor scorecard, charts, real data, assumption sliders, CSV export |
 
 ## What is real and what is simulated

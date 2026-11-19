@@ -15,9 +15,9 @@ export function createFleet(A, sim, opts = {}) {
 
   const add = (v) => { v.s = v.s ?? 0; v.x = 0; v.z = 0; v.heading = 0; v.segId = -1; vehicles.push(v); place(v); return v; };
 
-  // city buses with dust rigs
+  // city buses with Dust Boxes
   A.busRoutes.forEach((r, i) => add({ id: `BUS-0${i + 1}`, type: 'bus', hasRig: true, hasCam: false, route: r, speed: 9 + i, s: r.length * (i / 3), loop: true, nextRead: i * 0.33 }));
-  // garbage trucks with dust rigs and dashcams
+  // garbage trucks with Dust Boxes and dashcams
   A.garbageRoutes.forEach((r, i) => add({ id: `GT-0${i + 1}`, type: 'garbage', hasRig: true, hasCam: true, route: r, speed: 7, s: r.length * 0.3 * i, loop: true, nextRead: 0.5 + i * 0.4, seen: new Map() }));
 
   // construction dumpers shuttling between each gate and the main road
@@ -37,7 +37,7 @@ export function createFleet(A, sim, opts = {}) {
   }
 
   // sweepers and a clearance truck, routed from the day's orders
-  // sweepers carry the work-proof node (GPS + brush sensor); the tanker carries it with a pump flow meter
+  // sweepers carry the Work Tracker (GPS + brush sensor); the tanker carries it with a pump flow meter
   const sweepers = [0, 1].map(i => add({ id: `SW-0${i + 1}`, type: 'sweeper', hasRig: false, hasProof: true, hasCam: false, route: null, speed: 3.2, s: 0, loop: true, targets: new Set(), kmVerified: 0 }));
   const clearance = add({ id: 'CT-01', type: 'clearance', hasRig: false, hasCam: false, route: null, speed: 7, s: 0, loop: true });
   // water tanker filled with treated STP water; sprays near construction gates and on main roads

@@ -252,7 +252,7 @@ export function createSim(A, weather, params = {}) {
       w.preClean[id] = w.est[id]; w.sweptDay[id] = day; w.verified[id] = 0;
       if (rng() < (after ? P.skipAfter : P.skipBefore)) {
         w.day.kmSkipped += s.len / 1000;
-        // work-proof node (GPS + brush/pump-on sensor) on SiltLoop sweepers catches km driven with the brush off
+        // Work Tracker (GPS + brush/pump-on sensor) on SiltLoop sweepers catches km driven with the brush off
         if (after) { w.day.kmCaught += s.len / 1000; w.totals.kmCaught += s.len / 1000; }
         continue;
       }

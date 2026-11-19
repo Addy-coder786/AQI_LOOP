@@ -370,7 +370,7 @@ export function createTwin(container, ctx) {
     g.userData.rigParts.cam = new THREE.Vector3(x, y + 0.3, 0);
   }
 
-  // work-proof node: small box with antenna on the roof, a sensor on the brush motor or pump line
+  // Work Tracker: small box with antenna on the roof, a sensor on the brush motor or pump line
   function proofNode(g, x, y, kind, workPos) {
     const pn = new THREE.Group(); pn.name = 'proof';
     pn.add(boxM(0.9, 0.42, 0.62, rigMat, x, y, 0), boxM(0.9, 0.07, 0.64, 0xf28c28, x, y + 0.24, 0), boxM(0.16, 0.08, 0.16, violet, x + 0.3, y + 0.3, 0.18));
@@ -467,7 +467,7 @@ export function createTwin(container, ctx) {
   for (const g of gateObjs) addLabel('', 'site', () => [g.st.center[0], 26, g.st.center[1]], { far: true, gate: g, name: g.st.source === 'OpenStreetMap' ? 'Construction site' : `Site ${String.fromCharCode(65 + g.st.id)}` });
   for (const p of A.pois.filter(p => /school|college|hospital/.test(p.kind)).slice(0, 16)) addLabel(p.kind === 'hospital' ? 'H' : 'S', `poi poi-${p.kind === 'hospital' ? 'h' : 's'}`, () => [p.x, 5, p.z]);
   rigMeshes.forEach(m => addLabel(m.userData.v.id, 'rig', () => [m.position.x, 9, m.position.z], { world: 'after', hideWhenFollow: true }));
-  proofMeshes.forEach(m => addLabel(`${m.userData.v.id} · work-proof`, 'rig', () => [m.position.x, 7.5, m.position.z], { world: 'after', hideWhenFollow: true }));
+  proofMeshes.forEach(m => addLabel(`${m.userData.v.id} · Work Tracker`, 'rig', () => [m.position.x, 7.5, m.position.z], { world: 'after', hideWhenFollow: true }));
   addLabel('SiltLoop platform', 'hub', () => [HUB.x, HUB.y + 12, HUB.z], { world: 'after', far: true });
   heapObjs.forEach(h => { h.userData.label = addLabel('', 'heap', () => [h.position.x, 5, h.position.z], { heap: h }); });
   const call = {
@@ -700,17 +700,17 @@ export function createTwin(container, ctx) {
     }
     if (followId) {
       const r = lastReading.get(followId);
-      call.wake.el.innerHTML = `<b>Dust rig · rear tyre</b><span>${r ? `Wake ${r.wake} · BG ${r.bg} µg/m³` : 'warming up'}</span>`;
+      call.wake.el.innerHTML = `<b>Dust Box · rear tyre</b><span>${r ? `Wake ${r.wake} · BG ${r.bg} µg/m³` : 'warming up'}</span>`;
       call.pod.el.innerHTML = `<b>Roof pod · GPS + 4G</b><span>${r ? `${r.speedKmh} km/h · #${r.packet}` : '—'}</span>`;
       const cam = r && r.camDetections && r.camDetections.find(c => !c.falseAlarm);
       call.cam.el.innerHTML = `<b>Dashcam</b><span>${cam ? `Heap · ${cam.conf}` : 'scanning'}</span>`;
       const fv = followMesh()?.userData.v;
       if (fv && fv.hasProof) {
         if (fv.type === 'tanker') {
-          call.proof.el.innerHTML = `<b>Work-proof node</b><span>${Math.round(fv.litres).toLocaleString('en-IN')} L logged · GPS</span>`;
+          call.proof.el.innerHTML = `<b>Work Tracker</b><span>${Math.round(fv.litres).toLocaleString('en-IN')} L logged · GPS</span>`;
           call.work.el.innerHTML = `<b>Pump flow meter</b><span>${fv.pumpOn ? 'Pump ON · spraying' : 'Pump OFF · driving'}</span>`;
         } else {
-          call.proof.el.innerHTML = `<b>Work-proof node</b><span>Brush ${fv.sweeping ? 'ON' : 'OFF'} · ${fv.kmVerified.toFixed(1)} km verified</span>`;
+          call.proof.el.innerHTML = `<b>Work Tracker</b><span>Brush ${fv.sweeping ? 'ON' : 'OFF'} · ${fv.kmVerified.toFixed(1)} km verified</span>`;
           call.work.el.innerHTML = `<b>Brush sensor</b><span>${fv.sweeping ? 'Sweeping' : 'Idle'}</span>`;
         }
       }

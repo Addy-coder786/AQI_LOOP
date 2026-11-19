@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const SCENES = [
   { id: 1, nav: 'Roads', side: 'today', view: 'twin', mode: 'before', cam: 'road', caption: 'Trucks drag mud out of sites. Every tyre throws it back into the air.' },
   { id: 2, nav: 'Dumps', side: 'today', view: 'twin', mode: 'before', cam: 'dumps', caption: 'Heaps sit for days. Many get burned at night.' },
-  { id: 3, nav: 'Roads', side: 'after', view: 'twin', mode: 'compare', cam: 'road', caption: 'Rigs on city vehicles map the dust. Sweepers go where it is.' },
+  { id: 3, nav: 'Roads', side: 'after', view: 'twin', mode: 'compare', cam: 'road', caption: 'Dust Boxes on city vehicles map the dust. Sweepers go where it is.' },
   { id: 4, nav: 'Dumps', side: 'after', view: 'twin', mode: 'compare', cam: 'dumps', caption: 'Dashcams spot heaps. Crews clear them before they burn.' },
   { id: 5, nav: 'Hardware', view: 'hw' },
   { id: 6, nav: 'Dashboard', view: 'db' },
@@ -89,9 +89,9 @@ function renderFollow(id) {
   const sel = $('followSeg').querySelector('select');
   if (sel) sel.onchange = () => { if (sel.value) twin.follow(sel.value); };
   const cap = !id ? scene.caption
-    : id.startsWith('SW') ? `${id}: work-proof node on the roof, sensor on the brush motor. Logs km actually swept.`
+    : id.startsWith('SW') ? `${id}: Work Tracker on the roof, sensor on the brush motor. Logs km actually swept.`
     : id.startsWith('TK') ? `${id}: fills with treated STP water. Flow meter on the pump proves the spraying happened.`
-    : `${id}: dust rig behind the rear tyre, roof pod with GPS and 4G${id.startsWith('GT') ? ', dashcam on the cab' : ''}.`;
+    : `${id}: Dust Box behind the rear tyre, roof pod with GPS and 4G${id.startsWith('GT') ? ', dashcam on the cab' : ''}.`;
   if (scene.view === 'twin') $('caption').textContent = cap;
 }
 
@@ -164,7 +164,7 @@ function render() {
     L = `<div class="card hero"><h3>Roadside PM10 ${sideTag}</h3><div class="num" style="margin-top:14px">${f(pm)}<small>µg/m³</small></div><div class="lbl">${category(pm)}${m !== 'before' ? `vs today ${f(Sb.pmRoadside)} ${delta(Sb.pmRoadside, pm)}` : ''}</div></div>`;
     L += m === 'before'
       ? `<div class="card sun"><h3>On the road <span class="tag sim">Simulated</span></h3><div class="stats"><div><b>${f(S.avgSilt, 1)}</b><span>g/m² silt</span></div><div><b>${f(S.emisTodayKg)}</b><span>kg dust today</span></div><div><b>${S.gatesLeaking}/${A.sites.length}</b><span>gates leaking</span></div></div></div>`
-      : `<div class="card sun"><h3>SiltLoop at work <span class="tag sim">Simulated</span></h3><div class="stats"><div><b>${twin.rigIds.length}</b><span>rigs</span></div><div><b>${f(sim.worlds.after.day.readings)}</b><span>readings today</span></div><div><b>${Sa.gatesVerified}/${A.sites.length}</b><span>gates verified</span></div></div></div>`;
+      : `<div class="card sun"><h3>SiltLoop at work <span class="tag sim">Simulated</span></h3><div class="stats"><div><b>${twin.rigIds.length}</b><span>Dust Boxes</span></div><div><b>${f(sim.worlds.after.day.readings)}</b><span>readings today</span></div><div><b>${Sa.gatesVerified}/${A.sites.length}</b><span>gates verified</span></div></div></div>`;
     R = m === 'before'
       ? `<div class="card"><h3>Today's practice</h3><div class="rows">${row('Sweeping', `${sim.P.kmBudget} km/day, fixed`)}${row('Paid, not swept', `${f(Sb.kmSkippedTotal)} km <span class="tag today">unseen</span>`)}${row('Proven clean', '0 km')}${row('Pune PM10', '81 → 101 <span class="tag press">Press</span>')}</div></div>`
       : `<div class="card"><h3>Today → SiltLoop <span class="tag sim">${C.days} days</span></h3><div class="rows">${cmpRow('Road dust, kg/d', C.emisKg.before, C.emisKg.after)}${cmpRow('Near schools, kg/d', C.exposureKg.before, C.exposureKg.after)}${row('Proven clean, km/d', `<s>0</s>→ ${f(C.kmProven.after, 1)}`)}${row('Gates verified clean', `<s>–</s>→ ${Sa.gatesVerified}/${A.sites.length}`)}${row('Unswept km caught', `<s>0</s>→ ${f(Sa.kmCaughtTotal, 1)}`)}</div></div>`;
@@ -184,7 +184,7 @@ function render() {
   $('rightCol').innerHTML = R;
   const heat = twin.layer === 'heat';
   $('legend').innerHTML = (heat ? '<span><i style="background:linear-gradient(90deg,#2fb45a,#f2c94c,#e5484d);width:26px;border-radius:5px"></i>PM10 low → high</span>' : '<span><i style="background:#b7955f"></i>Dusty road</span><span><i style="background:#4c5055"></i>Clean road</span>')
-    + (m !== 'before' ? '<span><i style="background:#5b4ff5"></i>Rig on vehicle</span><span><i style="background:#1f9d55"></i>Gate verified</span><span><i style="background:#e5484d"></i>Gate flagged</span>' : '<span><i style="background:#f2b705"></i>Construction</span>')
+    + (m !== 'before' ? '<span><i style="background:#5b4ff5"></i>Dust Box on vehicle</span><span><i style="background:#1f9d55"></i>Gate verified</span><span><i style="background:#e5484d"></i>Gate flagged</span>' : '<span><i style="background:#f2b705"></i>Construction</span>')
     + '<span><i style="background:#5a5248"></i>Garbage heap</span>';
 }
 
