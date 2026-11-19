@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>HW harness</title>
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/hardware.css">
+<style>
+  .fakebar { position: absolute; top: 14px; left: 14px; right: 14px; height: 60px; background: rgba(255,255,255,.92); border-radius: 20px; box-shadow: var(--shadow); display: flex; align-items: center; padding: 0 18px; font-weight: 700; font-size: 19px; z-index: 10; }
+  .fakebar small { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 12px; }
+</style></head>
+<body>
+<div id="app">
+  <div class="fakebar">SiltLoop <small>harness · world: <b id="w"></b></small></div>
+  <div class="stage"><div class="view view-page on" id="host"></div></div>
+</div>
+<script type="module">
+  import { bus } from '/js/bus.js';
+  import { mountHardware } from '/js/hardware.js';
+  const q = new URLSearchParams(location.search);
+  const world = q.get('world') || 'after';
+  document.getElementById('w').textContent = world;
+  const A = { dumps: Array.from({ length: 22 }, (_, i) => ({ name: `spot ${i + 1}` })) };
+  const sim = { hour: 8, compare: () => ({ days: 10, pmRoadside: { before: 101, after: 77 }, emisKg: { before: 2514, after: 1431 }, kmProven: { before: 0, after: 1.5 } }), summary: k => (k === 'before' ? { kmSkippedTotal: 30.4 } : { kmCaughtTotal: 4.7, kmSkippedTotal: 4.7 }) };
+  const hw = mountHardware(document.getElementById('host'), { A, sim, fleet: null, bus, data: {}, getWorld: () => world });
+  hw.show();
+  if (q.get('tab')) document.querySelector(`[data-tab="${q.get('tab')}"]`).click();
+  if (q.get('veh')) document.querySelector(`[data-veh="${q.get('veh')}"]`).click();
+  if (q.get('wv')) document.querySelector(`[data-wv="${q.get('wv')}"]`).click();
+  const ids = [['BUS-01', 'bus'], ['BUS-02', 'bus'], ['GT-01', 'garbage']];
+  let pkt = 1000, t = 0;
+  if (world === 'after') setInterval(() => {
+    for (const [id, type] of ids) {
+      t++;
+      const bg = 80 + Math.random() * 25, delta = 20 + Math.random() * 120;
+      bus.emit('rig', { id, type, hasCam: type === 'garbage', t: `2025-11-03 08:${String(t % 60).padStart(2, '0')}`, day: 2, hour: 8, x: 0, z: 0,
+        lat: 18.598 + Math.random() * 0.01, lon: 73.755 + Math.random() * 0.01, speedKmh: 18 + Math.random() * 15, heading: 0, segId: 1,
+        roadName: 'Wakad Road', roadClass: 'primary', silt: 8, wake: bg + delta, bg, delta, rh: 52 + Math.random() * 6, tempC: 24 + Math.random() * 2,
+        wet: Math.random() < 0.05, packet: pkt++, camDetections: type === 'garbage' && Math.random() < 0.3 ? [{ dumpId: 6, conf: 0.91, falseAlarm: Math.random() < 0.3 }] : [] });
+    }
+  }, 250);
+  setInterval(() => bus.emit('orders', { world: 'after', day: 3, date: '2025-11-04', sweep: Array(14).fill(1), clears: [1, 2, 3], gateFlags: [2], alerts: Array(9).fill(1), falseAlerts: 2, kmCaught: Math.random() < 0.5 ? 0.4 : 0, gates: [{ id: 0, status: 'verified', washing: true }, { id: 1, status: 'flagged', washing: false }, { id: 2, status: 'watch', washing: false }] }), 2500);
+</script>
+</body></html>

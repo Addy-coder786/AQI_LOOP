@@ -1,0 +1,22 @@
+﻿<!doctype html>
+<html><head><meta charset="utf-8"><title>Dashboard harness</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<script src="../vendor/chart.umd.js"></script>
+</head><body><div id="app"><div class="stage"><div id="host" class="view view-page on"></div></div></div>
+<script type="module">
+import { bus } from '../js/bus.js';
+import { buildArea } from '../js/area.js';
+import { createSim } from '../js/sim.js';
+import { mountDashboard } from '../js/dashboard.js';
+const [raw, weather, airquality] = await Promise.all(['../data/area.json', '../data/weather.json', '../data/airquality.json'].map(u => fetch(u).then(r => r.json())));
+const A = buildArea(raw);
+const sim = createSim(A, weather);
+const db = mountDashboard(document.getElementById('host'), { A, sim, fleet: { vehicles: [] }, bus, data: { weather, airquality }, getWorld: () => 'after' });
+sim.runDays(30);
+db.show();
+if (location.hash === '#src') setTimeout(() => document.querySelector('.db-src-btn').click(), 300);
+if (location.hash === '#sweep') setTimeout(() => document.querySelector('.db-tabs button[data-t="sweep"]').click(), 300);
+if (location.hash === '#drawer') setTimeout(() => document.querySelector('.db-open-assume').click(), 300);
+window.__ok = true;
+</script></body></html>

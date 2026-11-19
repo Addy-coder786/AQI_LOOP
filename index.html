@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiltLoop · Wakad digital twin</title>
+  <link rel="preload" href="vendor/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/hardware.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="vendor/chart.umd.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><div class="mark"><i></i><b></b></div>SiltLoop</div>
+      <nav class="nav" id="nav"></nav>
+      <div class="right">
+        <div class="clock"><b id="clockDate">–</b><div id="clockWx">–</div></div>
+        <select class="pillsel" id="speed" title="Speed">
+          <option value="4">Slow</option>
+          <option value="20" selected>1 day = 72 s</option>
+          <option value="60">1 day = 24 s</option>
+          <option value="240">Fast</option>
+        </select>
+        <button class="round light" id="btnFF" title="Skip 7 days">+7</button>
+        <button class="round" id="btnPlay" title="Pause (space)">❚❚</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="view" id="viewTwin">
+        <div class="twin-canvas" id="twinCanvas"></div>
+        <div class="splitter" id="splitter"><div class="hit"></div><div class="bar"></div><div class="knob">⇆</div><div class="side l">Today</div><div class="side r">With SiltLoop</div></div>
+        <div class="modebar">
+          <div class="seg" id="modeSeg"><button data-mode="before">Today</button><button data-mode="compare">Compare</button><button data-mode="after">SiltLoop</button></div>
+          <div class="seg" id="layerSeg"><button data-layer="real">3D</button><button data-layer="heat">Heatmap</button></div>
+          <div class="seg" id="followSeg"></div>
+          <div class="seg"><button id="btnReset" title="Back to this scene's view">Reset</button></div>
+        </div>
+        <div class="col left" id="leftCol"></div>
+        <div class="col right" id="rightCol"></div>
+        <div class="caption" id="caption"></div>
+        <div class="legend" id="legend"></div>
+        <div class="navhint">Drag to move · Right-drag to rotate · Scroll to zoom</div>
+        <div class="attrib">© OpenStreetMap contributors · Open-Meteo · simulated dust and vehicles</div>
+      </div>
+      <div class="view view-page" id="viewHw"></div>
+      <div class="view view-page" id="viewDb"></div>
+      <div class="loading" id="loading"><div class="spinner"></div><div>Building Wakad…</div></div>
+    </main>
+  </div>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('app').innerHTML = '<div style="display:grid;place-content:center;height:100vh;gap:10px;text-align:center;font-family:Segoe UI,sans-serif;color:#16181b;padding:24px"><div style="font-size:22px;font-weight:600">Open SiltLoop with start.bat</div><div style="color:#74777c">This page was opened as a file. Double-click <b>start.bat</b>; it opens at <b>http://localhost:5173</b>.</div></div>';
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

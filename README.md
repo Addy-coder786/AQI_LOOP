@@ -1,0 +1,49 @@
+# SiltLoop digital twin (hackathon demo)
+
+A simulation-based digital twin of Wakad, Pimpri-Chinchwad (Pune). Real roads, buildings and weather; simulated dust, garbage, vehicles and sensor readings. It shows how SiltLoop decides and what it could change under stated assumptions. It is not a measured AQI reduction.
+
+## Run it
+
+1. Install Node.js if it is not installed.
+2. Double-click `start.bat`, or run `node server.js` in this folder and open http://localhost:5173.
+
+Everything runs offline: the libraries (Three.js 0.160, Chart.js 4.4.1) and all data are in this folder. The dashboard tries a live fetch of Copernicus air-quality data and falls back to the saved copy.
+
+Open a screen directly with `#scene=1` … `#scene=6`, for example http://localhost:5173/#scene=5.
+
+Keys: left/right arrows switch screens, 1–6 jump to a screen, space pauses.
+
+## The six screens (from the sketch)
+
+| # | Screen | What it shows |
+|---|---|---|
+| 1 | Before · Road dust | Today's practice: trucks leave sites, roads get dusty, sweepers on fixed beats |
+| 2 | Before · Garbage dumps | Heaps sit for days and get burned, mostly at night |
+| 3 | After · SiltLoop on roads | Rigs on buses and garbage trucks, targeted sweeping, gates flagged for wheel-washing |
+| 4 | After · Burn Watch on dumps | Dashcam alerts, reviewer filters false alarms, crews clear heaps first |
+| 5 | Hardware kit | Planned rig wiring (ESP32 + 2× PMS5003 + NEO-6M + SHT31 + microSD + ESP32-CAM), live simulated readings, serial monitor, data flow to the city bodies, parts and cost |
+| 6 | Dashboard | City operations console: KPIs, dust map, work orders, contractor scorecard, charts, real data, assumption sliders, CSV export |
+
+## What is real and what is simulated
+
+| Input | Status | Source |
+|---|---|---|
+| Roads (1,679 stretches, 84 km) and 1,378 buildings | Real | OpenStreetMap contributors (ODbL), extracted 2026-11-19 via api.openstreetmap.org |
+| Daily rain, temperature, humidity for Wakad | Real | Open-Meteo historical weather archive |
+| PM10 / PM2.5 for Wakad, last 92 days | Real model output, not a station | Copernicus CAMS via Open-Meteo Air Quality API |
+| Schools, colleges, hospitals | Real | OpenStreetMap |
+| Construction sites | 1 from OpenStreetMap, 7 demo placeholders on open plots | Replace with sites mapped from satellite imagery or MahaRERA |
+| Garbage spots | Demo placeholders beside lanes | Replace with spots marked by hand |
+| Dust emission per vehicle-km | Published equation | US EPA AP-42 §13.2.1 (Jan 2011); used to compare scenarios, not to claim tonnes |
+| Silt build-up, track-out, wash-off, burning chance, sweeper pick-up, sensor error | Assumptions | Each is a slider on the dashboard |
+| Roadside PM10 index | Modelled | Scaled so today's practice averages Pune's press-reported 101 µg/m³ over the first 30 days |
+
+## Files
+
+- `js/area.js` – builds the road network, routing graph, construction gates, garbage spots and fleet routes from `data/area.json`
+- `js/sim.js` – the simulation: two worlds (today vs SiltLoop) on the same roads and weather
+- `js/fleet.js` – vehicles on the real roads; rigs emit simulated sensor readings
+- `js/twin3d.js` – the 3D twin (Three.js)
+- `js/hardware.js`, `js/dashboard.js` – screens 5 and 6
+- `tools/build_area.mjs` – rebuilds `data/area.json` from a fresh OpenStreetMap extract (`tools/osm_raw.osm`)
+- `tools/test_sim.mjs` – runs 30 simulated days headless: `node tools/test_sim.mjs`

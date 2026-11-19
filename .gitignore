@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.vercel
+# raw OpenStreetMap extract (4 MB); rebuild data/area.json with tools/build_area.mjs if needed
+tools/osm_raw.osm
+tools/osm_raw.json
