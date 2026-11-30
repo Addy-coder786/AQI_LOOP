@@ -8,7 +8,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const NETS = {
   n12v:    { color: '#b71c1c', kind: 'power', label: '12 V battery', info: 'Into the LM2596 buck converter.' },
   n5v:     { color: '#e53935', kind: 'power', label: '+5 V rail', info: 'ESP32 VIN, both dust sensors, microSD, camera.' },
-  n3v3:    { color: '#fb8c00', kind: 'power', label: '+3.3 V rail', info: 'GPS and SHT31.' },
+  n3v3:    { color: '#fb8c00', kind: 'power', label: '+3.3 V rail', info: 'GPS and DHT22.' },
   ngnd:    { color: '#263238', kind: 'power', label: 'GND', info: 'Common ground.' },
   wake_tx: { color: '#2e7d32', kind: 'uart', label: 'Wake TXD → GPIO16', info: 'UART2, 9600 baud. PM frames.', flow: 'in' },
   wake_rx: { color: '#9ccc65', kind: 'uart', label: 'GPIO17 → Wake RXD', info: 'UART2 TX. Mode commands.', flow: 'out' },
@@ -18,8 +18,8 @@ const NETS = {
   bg_set:  { color: '#a1887f', kind: 'ctrl', label: 'GPIO13 → Background SET', info: 'Sleep control.', flow: 'out' },
   gps_tx:  { color: '#1565c0', kind: 'uart', label: 'NEO-6M TX → GPIO26', info: 'Software serial. NMEA position, speed.', flow: 'in' },
   gps_rx:  { color: '#42a5f5', kind: 'uart', label: 'GPIO27 → NEO-6M RX', info: 'GPS configuration.', flow: 'out' },
-  i2c_sda: { color: '#00897b', kind: 'i2c', label: 'SDA GPIO21 ↔ SHT31', info: 'Humidity and temperature, 0x44.', flow: 'in' },
-  i2c_scl: { color: '#26c6da', kind: 'i2c', label: 'SCL GPIO22 → SHT31', info: 'I2C clock.', flow: 'out' },
+  i2c_sda: { color: '#00897b', kind: 'i2c', label: 'SDA GPIO21 ↔ DHT22', info: 'Humidity and temperature, 0x44.', flow: 'in' },
+  i2c_scl: { color: '#26c6da', kind: 'i2c', label: 'SCL GPIO22 → DHT22', info: 'I2C clock.', flow: 'out' },
   sd_cs:   { color: '#fdd835', kind: 'spi', label: 'CS GPIO5 → microSD', info: 'Offline log.', flow: 'out' },
   sd_sck:  { color: '#ff7043', kind: 'spi', label: 'SCK GPIO18 → microSD', info: 'SPI clock.', flow: 'out' },
   sd_mosi: { color: '#3949ab', kind: 'spi', label: 'MOSI GPIO23 → microSD', info: 'Data to card.', flow: 'out' },
@@ -88,7 +88,7 @@ const COMPONENTS = [
   ['ESP32 DevKit V1', 1, 'Controller', 400, 700],
   ['PMS5003 dust sensor', 2, 'Wake + background', 1200, 2500],
   ['NEO-6M GPS', 1, 'Position, speed', 300, 600],
-  ['SHT31', 1, 'Humidity, temp', 300, 700],
+  ['DHT22', 1, 'Humidity, temp', 300, 700],
   ['microSD + 16 GB', 1, 'Offline log', 300, 600],
   ['LM2596 buck', 1, '12 V → 5 V', 100, 250],
   ['ESP32-CAM', 1, 'Heap dashcam', 500, 900],
@@ -328,8 +328,8 @@ function buildDiagram() {
       <circle cx="536" cy="518" r="3" fill="#fbfcfc" stroke="#cfa8ff"/><circle cx="612" cy="518" r="3" fill="#fbfcfc" stroke="#cfa8ff"/>
       <rect x="566" y="492" width="16" height="16" rx="1" fill="#eceff1" stroke="#9e9e9e"/>
       <rect x="570" y="496" width="8" height="8" fill="#9e9e9e"/>
-      <text x="574" y="520" text-anchor="middle" class="mtitle light" style="font-size:8.5px">SHT31</text>
-      ${pinPads([{ x: 540, name: 'VIN', net: 'n3v3', tip: 'SHT31 VIN (3.3 V)' }, { x: 556, name: 'GND', net: 'ngnd', tip: 'SHT31 GND' }, { x: 588, name: 'SDA', net: 'i2c_sda', tip: 'SHT31 SDA' }, { x: 604, name: 'SCL', net: 'i2c_scl', tip: 'SHT31 SCL' }], 456, 'top').replaceAll('class="plabel"', 'class="plabel light"')}
+      <text x="574" y="520" text-anchor="middle" class="mtitle light" style="font-size:8.5px">DHT22</text>
+      ${pinPads([{ x: 540, name: 'VIN', net: 'n3v3', tip: 'DHT22 VIN (3.3 V)' }, { x: 556, name: 'GND', net: 'ngnd', tip: 'DHT22 GND' }, { x: 588, name: 'SDA', net: 'i2c_sda', tip: 'DHT22 SDA' }, { x: 604, name: 'SCL', net: 'i2c_scl', tip: 'DHT22 SCL' }], 456, 'top').replaceAll('class="plabel"', 'class="plabel light"')}
     </g>
 
     <g class="hw-mod" filter="url(#hwShadow)">
@@ -761,10 +761,13 @@ export function mountHardware(container, ctx) {
   <div class="hw-root">
     <section class="hw-card hw-main">
       <header class="hw-head">
-        <div class="hw-title"><h2>Hardware kit</h2><span class="hw-pill plan">Parts bought · wiring next</span><a class="hw-pill plan" href="circuit3d.html" style="text-decoration:none;background:#134238;color:#fff">3D circuit ↗</a></div>
+        <div class="hw-title"><h2>Hardware kit</h2><span class="hw-pill plan">Parts bought · wiring next</span></div>
         <div class="hw-tabs" role="tablist">
           <button class="on" data-tab="vehicle" role="tab">On the vehicle</button>
           <button data-tab="wiring" role="tab">Wiring</button>
+          <button data-tab="c3d" role="tab">3D circuit</button>
+          <button data-tab="schem" role="tab">Schematic</button>
+          <button data-tab="pins" role="tab">Pin diagram</button>
           <button data-tab="parts" role="tab">Parts &amp; cost</button>
         </div>
       </header>
@@ -803,6 +806,21 @@ export function mountHardware(container, ctx) {
               <span><i style="background:#e53935"></i>5 V</span><span><i style="background:#263238"></i>GND</span><span><i style="background:#1565c0"></i>GPS</span>
               <span><i style="background:#d81b60"></i>Brush current</span><span><i style="background:#00acc1"></i>Pump flow</span><span><i style="background:#fdd835"></i>SPI</span>
             </div>
+          </div>
+        </div>
+        <div class="hw-pane hw-doc" data-pane="c3d" hidden>
+          <div class="hw-doc-bar"><span>Live 3D breadboard with the firmware logic running: sliders, serial monitor and the ESP32-CAM photo trigger.</span><a class="hw-pill plan" href="circuit3d.html" target="_blank" rel="noopener" style="text-decoration:none;background:#134238;color:#fff">Open full screen ↗</a></div>
+          <iframe class="hw-frame" data-src="circuit3d.html" title="Dust Box 3D circuit" loading="lazy"></iframe>
+        </div>
+        <div class="hw-pane hw-doc" data-pane="schem" hidden>
+          <div class="hw-doc-bar"><span>Net-label schematic. Labels with the same name are connected. Dashed parts are still to buy.</span><label>Zoom <input type="range" class="hw-zoom" min="0.6" max="2.5" step="0.1" value="1"></label><a class="hw-pill plan" href="assets/hw/schematic.svg" target="_blank" rel="noopener" style="text-decoration:none">Open SVG ↗</a></div>
+          <div class="hw-scroll"><img class="hw-img" src="assets/hw/schematic.svg" alt="Dust Box schematic" style="width:100%"></div>
+        </div>
+        <div class="hw-pane hw-doc" data-pane="pins" hidden>
+          <div class="hw-doc-bar"><span>Breadboard pin diagram from the hardware guide, with the pin table.</span><label>Zoom <input type="range" class="hw-zoom" min="0.6" max="2.5" step="0.1" value="1"></label></div>
+          <div class="hw-pins-grid">
+            <div class="hw-scroll"><img class="hw-img" src="assets/hw/pin-diagram.png" alt="Dust Box pin diagram" style="width:100%"></div>
+            <div class="hw-scroll"><table class="hw-pintable"><thead><tr><th>ESP32 pin</th><th>Goes to</th><th>Note</th></tr></thead><tbody><tr><td>GPIO16 · D16</td><td>PMS5003 wake TX</td><td>UART2 RX, 9600</td></tr><tr><td>GPIO17 · D17</td><td>PMS5003 wake RX</td><td>UART2 TX</td></tr><tr><td>GPIO4 · D4</td><td>PMS5003 wake SET</td><td>HIGH = awake</td></tr><tr><td>GPIO32 · D32</td><td>PMS5003 background TX</td><td>UART1 RX (second sensor, later)</td></tr><tr><td>GPIO33 · D33</td><td>PMS5003 background RX</td><td>UART1 TX</td></tr><tr><td>GPIO13 · D13</td><td>PMS5003 background SET</td><td></td></tr><tr><td>GPIO26 · D26</td><td>NEO-6M TX</td><td>software serial 9600</td></tr><tr><td>GPIO27 · D27</td><td>NEO-6M RX</td><td></td></tr><tr><td>GPIO21 · D21</td><td>DHT22 DATA</td><td>module has its own pull-up</td></tr><tr><td>GPIO5 · D5</td><td>microSD CS</td><td>SPI</td></tr><tr><td>GPIO18 · D18</td><td>microSD SCK</td><td>SPI</td></tr><tr><td>GPIO23 · D23</td><td>microSD MOSI</td><td>SPI</td></tr><tr><td>GPIO19 · D19</td><td>microSD MISO</td><td>SPI</td></tr><tr><td>GPIO25 · D25</td><td>ESP32-CAM IO13</td><td>200 ms pulse = take a photo</td></tr><tr><td>GPIO2 · D2</td><td>blue status LED</td><td>on the board</td></tr><tr><td>VIN</td><td>5 V rail</td><td>power bank or LM2596</td></tr><tr><td>3V3</td><td>DHT22 VCC only</td><td>the only 3.3 V load</td></tr><tr><td>GND ×2</td><td>GND rails</td><td>one star point</td></tr></tbody></table></div>
           </div>
         </div>
         <div class="hw-pane hw-parts" data-pane="parts" hidden>
@@ -877,7 +895,9 @@ export function mountHardware(container, ctx) {
     tab = b.dataset.tab;
     root.querySelectorAll('.hw-tabs button').forEach(x => x.classList.toggle('on', x === b));
     root.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tab; });
+    if (tab === 'c3d') { const f = root.querySelector('.hw-frame'); if (f && !f.src) f.src = f.dataset.src; }
   }));
+  root.querySelectorAll('.hw-zoom').forEach(z => z.addEventListener('input', () => { const img = z.closest('.hw-pane').querySelector('.hw-img'); img.style.width = (z.value * 100) + '%'; }));
   root.querySelectorAll('[data-veh]').forEach(b => b.addEventListener('click', () => {
     vehView = b.dataset.veh;
     root.querySelectorAll('[data-veh]').forEach(x => x.classList.toggle('on', x === b));
@@ -1223,7 +1243,7 @@ export function mountHardware(container, ctx) {
   setCall('c-truck-cam', 'Scanning');
   log('SiltLoop Dust Box firmware (sim) · ESP32', 'srv');
   log('UART2 wake ok · UART1 bg ok · GPS ok', 'srv');
-  log('SHT31 0x44 ok · microSD mounted', 'srv');
+  log('DHT22 ok · microSD mounted', 'srv');
   log('Wi-Fi → 4G router connected', 'srv');
 
   return {

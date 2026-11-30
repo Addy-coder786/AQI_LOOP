@@ -219,3 +219,19 @@
   .hw-live .hw-pill { display: none; }
   .hw-select { max-width: 140px; }
 }
+
+/* ---- document tabs: 3D circuit, schematic, pin diagram ---- */
+.hw-doc { gap: 10px; }
+.hw-doc-bar { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted, #6b7280); flex: 0 0 auto; }
+.hw-doc-bar span { flex: 1 1 auto; }
+.hw-doc-bar label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.hw-doc-bar input[type=range] { width: 110px; accent-color: #134238; }
+.hw-frame { flex: 1 1 auto; min-height: 0; width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #f3f1ec; }
+.hw-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.hw-img { display: block; max-width: none; }
+.hw-pins-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+.hw-pintable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.hw-pintable th { position: sticky; top: 0; background: #edf6f1; color: #134238; text-align: left; padding: 8px 10px; font-weight: 600; }
+.hw-pintable td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.hw-pintable td:first-child { font-family: Consolas, "Courier New", monospace; white-space: nowrap; color: #134238; }
+@media (max-width: 900px) { .hw-pins-grid { grid-template-columns: 1fr; } }

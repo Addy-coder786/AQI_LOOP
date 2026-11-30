@@ -1,0 +1,442 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1250" viewBox="0 0 1900 1250"><rect width="1900" height="1250" fill="#fbfaf6"/>
+<rect x="20" y="20" width="1860" height="1210" rx="0" fill="none" stroke="#8a9a94" stroke-width="1.2" />
+<text x="40" y="58" font-size="26" font-family="Open Sans, Arial, sans-serif" font-weight="800" fill="#134238" text-anchor="start" >SiltLoop Dust Box · schematic</text>
+<text x="40" y="80" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >ESP32 DevKit V1 (30-pin) · PMS5003 ×2 · NEO-6M GPS · DHT22 · microSD · ESP32-CAM · 5 V power. Net labels with the same name are connected. Pin names Dxx = GPIOxx.</text>
+<rect x="760" y="150" width="300" height="358" rx="2" fill="#fff" stroke="#1b2b26" stroke-width="1.8" />
+<text x="760" y="130" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >U1</text>
+<text x="760" y="144" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >ESP32 DevKit V1 (30-pin, 3.3 V logic)</text>
+<text x="766" y="174" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >3V3</text>
+<line x1="760" y1="170" x2="714" y2="170" stroke="#e07b00" stroke-width="1.8" stroke-linecap="round" />
+<line x1="714" y1="170" x2="708" y2="170" stroke="#e07b00" stroke-width="1.8" stroke-linecap="round" />
+<line x1="708" y1="163" x2="708" y2="177" stroke="#e07b00" stroke-width="2.4" stroke-linecap="round" />
+<text x="703" y="174" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#e07b00" text-anchor="end" >3V3</text>
+<text x="766" y="196" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >GND</text>
+<line x1="760" y1="192" x2="714" y2="192" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="714" y1="192" x2="706" y2="192" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="706" y1="184" x2="706" y2="200" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="702" y1="187" x2="702" y2="197" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="698" y1="190" x2="698" y2="194" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="766" y="218" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D15</text>
+<line x1="760" y1="214" x2="746" y2="214" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="742" y1="210" x2="750" y2="218" stroke="#999" stroke-width="1.4"/>
+<text x="766" y="240" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D2</text>
+<line x1="760" y1="236" x2="714" y2="236" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 236 l-6 -8 h-42.599999999999994 v16 h42.599999999999994 z" fill="#fff" stroke="#1b2b26" stroke-width="1.4"/>
+<text x="667.4" y="240" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1b2b26" text-anchor="start" >LED_D2</text>
+<text x="766" y="262" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D4</text>
+<line x1="760" y1="258" x2="714" y2="258" stroke="#1f5fd0" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 258 l-6 -8 h-36 v16 h36 z" fill="#fff" stroke="#1f5fd0" stroke-width="1.4"/>
+<text x="674" y="262" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f5fd0" text-anchor="start" >SET_W</text>
+<text x="766" y="284" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D16 RX2</text>
+<line x1="760" y1="280" x2="714" y2="280" stroke="#b58b00" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 280 l-6 -8 h-29.4 v16 h29.4 z" fill="#fff" stroke="#b58b00" stroke-width="1.4"/>
+<text x="680.6" y="284" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#b58b00" text-anchor="start" >TX_W</text>
+<text x="766" y="306" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D17 TX2</text>
+<line x1="760" y1="302" x2="714" y2="302" stroke="#1f8a3a" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 302 l-6 -8 h-29.4 v16 h29.4 z" fill="#fff" stroke="#1f8a3a" stroke-width="1.4"/>
+<text x="680.6" y="306" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f8a3a" text-anchor="start" >RX_W</text>
+<text x="766" y="328" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D5</text>
+<line x1="760" y1="324" x2="714" y2="324" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 324 l-6 -8 h-42.599999999999994 v16 h42.599999999999994 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="667.4" y="328" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_CS</text>
+<text x="766" y="350" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D18</text>
+<line x1="760" y1="346" x2="714" y2="346" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 346 l-6 -8 h-49.199999999999996 v16 h49.199999999999996 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="660.8" y="350" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_SCK</text>
+<text x="766" y="372" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D19</text>
+<line x1="760" y1="368" x2="714" y2="368" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 368 l-6 -8 h-55.8 v16 h55.8 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="654.2" y="372" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_MISO</text>
+<text x="766" y="394" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D21</text>
+<line x1="760" y1="390" x2="714" y2="390" stroke="#7b2cbf" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 390 l-6 -8 h-55.8 v16 h55.8 z" fill="#fff" stroke="#7b2cbf" stroke-width="1.4"/>
+<text x="654.2" y="394" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#7b2cbf" text-anchor="start" >DATA_DHT</text>
+<text x="766" y="416" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >RX0</text>
+<line x1="760" y1="412" x2="714" y2="412" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 412 l-6 -8 h-22.799999999999997 v16 h22.799999999999997 z" fill="#fff" stroke="#1b2b26" stroke-width="1.4"/>
+<text x="687.2" y="416" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1b2b26" text-anchor="start" >USB</text>
+<text x="766" y="438" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >TX0</text>
+<line x1="760" y1="434" x2="714" y2="434" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 434 l-6 -8 h-22.799999999999997 v16 h22.799999999999997 z" fill="#fff" stroke="#1b2b26" stroke-width="1.4"/>
+<text x="687.2" y="438" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1b2b26" text-anchor="start" >USB</text>
+<text x="766" y="460" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D22</text>
+<line x1="760" y1="456" x2="746" y2="456" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="742" y1="452" x2="750" y2="460" stroke="#999" stroke-width="1.4"/>
+<text x="766" y="482" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >D23</text>
+<line x1="760" y1="478" x2="714" y2="478" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M714 478 l-6 -8 h-55.8 v16 h55.8 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="654.2" y="482" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_MOSI</text>
+<text x="1054" y="174" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >VIN</text>
+<line x1="1060" y1="170" x2="1106" y2="170" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1106" y1="170" x2="1112" y2="170" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1112" y1="163" x2="1112" y2="177" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="1117" y="174" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<text x="1054" y="196" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >GND</text>
+<line x1="1060" y1="192" x2="1106" y2="192" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1106" y1="192" x2="1114" y2="192" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1114" y1="184" x2="1114" y2="200" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1118" y1="187" x2="1118" y2="197" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1122" y1="190" x2="1122" y2="194" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="1054" y="218" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D13</text>
+<line x1="1060" y1="214" x2="1106" y2="214" stroke="#1f5fd0" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1106 214 l6 -8 h36 v16 h-36 z" fill="#fff" stroke="#1f5fd0" stroke-width="1.4"/>
+<text x="1114" y="218" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f5fd0" text-anchor="start" >SET_B</text>
+<text x="1054" y="240" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D12</text>
+<line x1="1060" y1="236" x2="1074" y2="236" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1074" y1="232" x2="1082" y2="240" stroke="#999" stroke-width="1.4"/>
+<text x="1054" y="262" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D14</text>
+<line x1="1060" y1="258" x2="1074" y2="258" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1074" y1="254" x2="1082" y2="262" stroke="#999" stroke-width="1.4"/>
+<text x="1054" y="284" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D27</text>
+<line x1="1060" y1="280" x2="1106" y2="280" stroke="#1f8a3a" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1106 280 l6 -8 h42.599999999999994 v16 h-42.599999999999994 z" fill="#fff" stroke="#1f8a3a" stroke-width="1.4"/>
+<text x="1114" y="284" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f8a3a" text-anchor="start" >RX_GPS</text>
+<text x="1054" y="306" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D26</text>
+<line x1="1060" y1="302" x2="1106" y2="302" stroke="#b58b00" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1106 302 l6 -8 h42.599999999999994 v16 h-42.599999999999994 z" fill="#fff" stroke="#b58b00" stroke-width="1.4"/>
+<text x="1114" y="306" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#b58b00" text-anchor="start" >TX_GPS</text>
+<text x="1054" y="328" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D25</text>
+<line x1="1060" y1="324" x2="1106" y2="324" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1106 324 l6 -8 h55.8 v16 h-55.8 z" fill="#fff" stroke="#1b2b26" stroke-width="1.4"/>
+<text x="1114" y="328" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1b2b26" text-anchor="start" >CAM_TRIG</text>
+<text x="1054" y="350" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D33</text>
+<line x1="1060" y1="346" x2="1106" y2="346" stroke="#1f8a3a" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1106 346 l6 -8 h29.4 v16 h-29.4 z" fill="#fff" stroke="#1f8a3a" stroke-width="1.4"/>
+<text x="1114" y="350" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f8a3a" text-anchor="start" >RX_B</text>
+<text x="1054" y="372" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D32</text>
+<line x1="1060" y1="368" x2="1106" y2="368" stroke="#b58b00" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1106 368 l6 -8 h29.4 v16 h-29.4 z" fill="#fff" stroke="#b58b00" stroke-width="1.4"/>
+<text x="1114" y="372" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#b58b00" text-anchor="start" >TX_B</text>
+<text x="1054" y="394" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D35</text>
+<line x1="1060" y1="390" x2="1074" y2="390" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1074" y1="386" x2="1082" y2="394" stroke="#999" stroke-width="1.4"/>
+<text x="1054" y="416" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >D34</text>
+<line x1="1060" y1="412" x2="1074" y2="412" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1074" y1="408" x2="1082" y2="416" stroke="#999" stroke-width="1.4"/>
+<text x="1054" y="438" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >VN</text>
+<line x1="1060" y1="434" x2="1074" y2="434" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1074" y1="430" x2="1082" y2="438" stroke="#999" stroke-width="1.4"/>
+<text x="1054" y="460" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >VP</text>
+<line x1="1060" y1="456" x2="1074" y2="456" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1074" y1="452" x2="1082" y2="460" stroke="#999" stroke-width="1.4"/>
+<text x="1054" y="482" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >EN</text>
+<line x1="1060" y1="478" x2="1074" y2="478" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1074" y1="474" x2="1082" y2="482" stroke="#999" stroke-width="1.4"/>
+<text x="910" y="538" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >micro-USB at the bottom: programming + Serial Monitor (115200). Blue LED on D2.</text>
+<rect x="880" y="506" width="60" height="14" rx="0" fill="#cfd6d4" stroke="#8a9a94" stroke-width="1.6" />
+<text x="910" y="517" font-size="8" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="middle" >USB</text>
+<rect x="120" y="150" width="170" height="204" rx="2" fill="#fff" stroke="#1b2b26" stroke-width="1.8" />
+<text x="120" y="130" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >J1</text>
+<text x="120" y="144" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >PMS5003 WAKE (behind rear tyre)</text>
+<text x="284" y="174" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >VCC</text>
+<line x1="290" y1="170" x2="336" y2="170" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="170" x2="342" y2="170" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="342" y1="163" x2="342" y2="177" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="347" y="174" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<text x="284" y="196" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >GND</text>
+<line x1="290" y1="192" x2="336" y2="192" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="192" x2="344" y2="192" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="344" y1="184" x2="344" y2="200" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="348" y1="187" x2="348" y2="197" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="352" y1="190" x2="352" y2="194" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="284" y="218" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >SET</text>
+<line x1="290" y1="214" x2="336" y2="214" stroke="#1f5fd0" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 214 l6 -8 h36 v16 h-36 z" fill="#fff" stroke="#1f5fd0" stroke-width="1.4"/>
+<text x="344" y="218" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f5fd0" text-anchor="start" >SET_W</text>
+<text x="284" y="240" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >RX</text>
+<line x1="290" y1="236" x2="336" y2="236" stroke="#1f8a3a" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 236 l6 -8 h29.4 v16 h-29.4 z" fill="#fff" stroke="#1f8a3a" stroke-width="1.4"/>
+<text x="344" y="240" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f8a3a" text-anchor="start" >RX_W</text>
+<text x="284" y="262" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >TX</text>
+<line x1="290" y1="258" x2="336" y2="258" stroke="#b58b00" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 258 l6 -8 h29.4 v16 h-29.4 z" fill="#fff" stroke="#b58b00" stroke-width="1.4"/>
+<text x="344" y="262" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#b58b00" text-anchor="start" >TX_W</text>
+<text x="284" y="284" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >RESET</text>
+<line x1="290" y1="280" x2="304" y2="280" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="304" y1="276" x2="312" y2="284" stroke="#999" stroke-width="1.4"/>
+<text x="284" y="306" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >NC</text>
+<line x1="290" y1="302" x2="304" y2="302" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="304" y1="298" x2="312" y2="306" stroke="#999" stroke-width="1.4"/>
+<text x="284" y="328" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >NC</text>
+<line x1="290" y1="324" x2="304" y2="324" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="304" y1="320" x2="312" y2="328" stroke="#999" stroke-width="1.4"/>
+<text x="205" y="368" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >laser dust sensor, 5 V fan, 3.3 V UART 9600 · TX_W → D16, RX_W ← D17</text>
+<rect x="120" y="425" width="170" height="204" rx="2" fill="#fff" stroke="#1b2b26" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="120" y="405" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >J2</text>
+<text x="120" y="419" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >PMS5003 BACKGROUND (roof pod)</text>
+<text x="284" y="449" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >VCC</text>
+<line x1="290" y1="445" x2="336" y2="445" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="445" x2="342" y2="445" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="342" y1="438" x2="342" y2="452" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="347" y="449" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<text x="284" y="471" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >GND</text>
+<line x1="290" y1="467" x2="336" y2="467" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="467" x2="344" y2="467" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="344" y1="459" x2="344" y2="475" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="348" y1="462" x2="348" y2="472" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="352" y1="465" x2="352" y2="469" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="284" y="493" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >SET</text>
+<line x1="290" y1="489" x2="336" y2="489" stroke="#1f5fd0" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 489 l6 -8 h36 v16 h-36 z" fill="#fff" stroke="#1f5fd0" stroke-width="1.4"/>
+<text x="344" y="493" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f5fd0" text-anchor="start" >SET_B</text>
+<text x="284" y="515" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >RX</text>
+<line x1="290" y1="511" x2="336" y2="511" stroke="#1f8a3a" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 511 l6 -8 h29.4 v16 h-29.4 z" fill="#fff" stroke="#1f8a3a" stroke-width="1.4"/>
+<text x="344" y="515" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f8a3a" text-anchor="start" >RX_B</text>
+<text x="284" y="537" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >TX</text>
+<line x1="290" y1="533" x2="336" y2="533" stroke="#b58b00" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 533 l6 -8 h29.4 v16 h-29.4 z" fill="#fff" stroke="#b58b00" stroke-width="1.4"/>
+<text x="344" y="537" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#b58b00" text-anchor="start" >TX_B</text>
+<text x="284" y="559" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >RESET</text>
+<line x1="290" y1="555" x2="304" y2="555" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="304" y1="551" x2="312" y2="559" stroke="#999" stroke-width="1.4"/>
+<text x="284" y="581" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >NC</text>
+<line x1="290" y1="577" x2="304" y2="577" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="304" y1="573" x2="312" y2="581" stroke="#999" stroke-width="1.4"/>
+<text x="284" y="603" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >NC</text>
+<line x1="290" y1="599" x2="304" y2="599" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="304" y1="595" x2="312" y2="603" stroke="#999" stroke-width="1.4"/>
+<text x="205" y="643" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >second sensor, optional at first · TX_B → D32, RX_B ← D33</text>
+<text x="120" y="652" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="600" fill="#b5611d" text-anchor="start" >J2 not bought yet: leave D32/D33/D13 open; firmware HAVE_BACK_SENSOR 0</text>
+<rect x="120" y="705" width="170" height="116" rx="2" fill="#fff" stroke="#1b2b26" stroke-width="1.8" />
+<text x="120" y="685" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >U3</text>
+<text x="120" y="699" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >NEO-6M GPS (GY-GPS6MV2)</text>
+<text x="284" y="729" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >VCC</text>
+<line x1="290" y1="725" x2="336" y2="725" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="725" x2="342" y2="725" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="342" y1="718" x2="342" y2="732" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="347" y="729" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<text x="284" y="751" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >GND</text>
+<line x1="290" y1="747" x2="336" y2="747" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="747" x2="344" y2="747" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="344" y1="739" x2="344" y2="755" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="348" y1="742" x2="348" y2="752" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="352" y1="745" x2="352" y2="749" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="284" y="773" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >TX</text>
+<line x1="290" y1="769" x2="336" y2="769" stroke="#b58b00" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 769 l6 -8 h42.599999999999994 v16 h-42.599999999999994 z" fill="#fff" stroke="#b58b00" stroke-width="1.4"/>
+<text x="344" y="773" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#b58b00" text-anchor="start" >TX_GPS</text>
+<text x="284" y="795" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >RX</text>
+<line x1="290" y1="791" x2="336" y2="791" stroke="#1f8a3a" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 791 l6 -8 h42.599999999999994 v16 h-42.599999999999994 z" fill="#fff" stroke="#1f8a3a" stroke-width="1.4"/>
+<text x="344" y="795" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1f8a3a" text-anchor="start" >RX_GPS</text>
+<text x="205" y="835" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >NMEA 9600 · software serial on D26/D27 · ceramic antenna needs sky</text>
+<rect x="120" y="880" width="170" height="94" rx="2" fill="#fff" stroke="#1b2b26" stroke-width="1.8" />
+<text x="120" y="860" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >U4</text>
+<text x="120" y="874" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >DHT22 temp + humidity module</text>
+<text x="284" y="904" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >VCC</text>
+<line x1="290" y1="900" x2="336" y2="900" stroke="#e07b00" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="900" x2="342" y2="900" stroke="#e07b00" stroke-width="1.8" stroke-linecap="round" />
+<line x1="342" y1="893" x2="342" y2="907" stroke="#e07b00" stroke-width="2.4" stroke-linecap="round" />
+<text x="347" y="904" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#e07b00" text-anchor="start" >3V3</text>
+<text x="284" y="926" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >DATA</text>
+<line x1="290" y1="922" x2="336" y2="922" stroke="#7b2cbf" stroke-width="1.8" stroke-linecap="round" />
+<path d="M336 922 l6 -8 h55.8 v16 h-55.8 z" fill="#fff" stroke="#7b2cbf" stroke-width="1.4"/>
+<text x="344" y="926" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#7b2cbf" text-anchor="start" >DATA_DHT</text>
+<text x="284" y="948" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="end" >GND</text>
+<line x1="290" y1="944" x2="336" y2="944" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="336" y1="944" x2="344" y2="944" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="344" y1="936" x2="344" y2="952" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="348" y1="939" x2="348" y2="949" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="352" y1="942" x2="352" y2="946" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="205" y="988" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >3-pin module with its own 10 kΩ pull-up · one reading per 2 s</text>
+<rect x="1400" y="150" width="190" height="160" rx="2" fill="#fff" stroke="#1b2b26" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="1400" y="130" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >U5</text>
+<text x="1400" y="144" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >microSD module (5 V type, level-shifted)</text>
+<text x="1406" y="174" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >GND</text>
+<line x1="1400" y1="170" x2="1354" y2="170" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1354" y1="170" x2="1346" y2="170" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1346" y1="162" x2="1346" y2="178" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1342" y1="165" x2="1342" y2="175" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1338" y1="168" x2="1338" y2="172" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="1406" y="196" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >VCC</text>
+<line x1="1400" y1="192" x2="1354" y2="192" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1354" y1="192" x2="1348" y2="192" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1348" y1="185" x2="1348" y2="199" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="1343" y="196" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="end" >5V</text>
+<text x="1406" y="218" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >MISO</text>
+<line x1="1400" y1="214" x2="1354" y2="214" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1354 214 l-6 -8 h-55.8 v16 h55.8 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="1294.2" y="218" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_MISO</text>
+<text x="1406" y="240" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >MOSI</text>
+<line x1="1400" y1="236" x2="1354" y2="236" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1354 236 l-6 -8 h-55.8 v16 h55.8 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="1294.2" y="240" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_MOSI</text>
+<text x="1406" y="262" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >SCK</text>
+<line x1="1400" y1="258" x2="1354" y2="258" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1354 258 l-6 -8 h-49.199999999999996 v16 h49.199999999999996 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="1300.8" y="262" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_SCK</text>
+<text x="1406" y="284" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >CS</text>
+<line x1="1400" y1="280" x2="1354" y2="280" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1354 280 l-6 -8 h-42.599999999999994 v16 h42.599999999999994 z" fill="#fff" stroke="#5c5c5c" stroke-width="1.4"/>
+<text x="1307.4" y="284" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#5c5c5c" text-anchor="start" >SPI_CS</text>
+<text x="1495" y="324" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >card FAT32 ≤ 32 GB · to be bought (firmware HAVE_SD 0 until then)</text>
+<rect x="1400" y="370" width="190" height="138" rx="2" fill="#fff" stroke="#1b2b26" stroke-width="1.8" />
+<text x="1400" y="350" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >U6</text>
+<text x="1400" y="364" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >ESP32-CAM (OV2640) on ESP32-CAM-MB base</text>
+<text x="1406" y="394" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >5V</text>
+<line x1="1400" y1="390" x2="1354" y2="390" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1354" y1="390" x2="1348" y2="390" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1348" y1="383" x2="1348" y2="397" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="1343" y="394" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="end" >5V</text>
+<text x="1406" y="416" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >GND</text>
+<line x1="1400" y1="412" x2="1354" y2="412" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1354" y1="412" x2="1346" y2="412" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1346" y1="404" x2="1346" y2="420" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1342" y1="407" x2="1342" y2="417" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1338" y1="410" x2="1338" y2="414" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="1406" y="438" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >IO13</text>
+<line x1="1400" y1="434" x2="1354" y2="434" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<path d="M1354 434 l-6 -8 h-55.8 v16 h55.8 z" fill="#fff" stroke="#1b2b26" stroke-width="1.4"/>
+<text x="1294.2" y="438" font-size="9.5" font-family="Consolas, monospace" font-weight="700" fill="#1b2b26" text-anchor="start" >CAM_TRIG</text>
+<text x="1406" y="460" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >U0R</text>
+<line x1="1400" y1="456" x2="1386" y2="456" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1382" y1="452" x2="1390" y2="460" stroke="#999" stroke-width="1.4"/>
+<text x="1406" y="482" font-size="9.5" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >U0T</text>
+<line x1="1400" y1="478" x2="1386" y2="478" stroke="#999" stroke-width="1.2" stroke-linecap="round" />
+<line x1="1382" y1="474" x2="1390" y2="482" stroke="#999" stroke-width="1.4"/>
+<text x="1495" y="522" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >own Wi-Fi stream · programmed once over the base USB · IO13 ← D25 photo trigger (pilot sketch)</text>
+<rect x="1400" y="560" width="190" height="36" rx="3" fill="#eef2f0" stroke="#8a9a94" stroke-width="1.6" />
+<text x="1495" y="582" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="middle" >ESP32-CAM-MB base: micro-USB, CH340, IO0 + RST</text>
+<rect x="120" y="1000" width="1000" height="180" rx="3" fill="#fff" stroke="#1b2b26" stroke-width="1.8" />
+<text x="132" y="1020" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >POWER · bench</text>
+<rect x="150" y="1050" width="110" height="60" rx="4" fill="#2b2b2b" stroke="#111" stroke-width="1.6" />
+<text x="205" y="1085" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#fff" text-anchor="middle" >POWER BANK</text>
+<text x="205" y="1098" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#ddd" text-anchor="middle" >5 V · 2 A USB</text>
+<text x="205" y="1125" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="middle" >J3 · cut USB cable: red = 5 V, black = GND</text>
+<line x1="260" y1="1065" x2="330" y2="1065" stroke="#c81e1e" stroke-width="2.2" stroke-linecap="round" />
+<line x1="330" y1="1065" x2="376" y2="1065" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="376" y1="1065" x2="382" y2="1065" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="382" y1="1058" x2="382" y2="1072" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="387" y="1069" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<line x1="260" y1="1095" x2="330" y2="1095" stroke="#111" stroke-width="2.2" stroke-linecap="round" />
+<line x1="330" y1="1095" x2="376" y2="1095" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="376" y1="1095" x2="384" y2="1095" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="384" y1="1087" x2="384" y2="1103" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="388" y1="1090" x2="388" y2="1100" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="392" y1="1093" x2="392" y2="1097" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="470" y1="1040" x2="470" y2="1058" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="458" y1="1058" x2="482" y2="1058" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="458" y1="1066" x2="482" y2="1066" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="470" y1="1066" x2="470" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<text x="486" y="1058" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >C1</text>
+<text x="486" y="1071" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >470 µF 16 V</text>
+<line x1="470" y1="1040" x2="516" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="516" y1="1040" x2="522" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="522" y1="1033" x2="522" y2="1047" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="527" y="1044" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<line x1="470" y1="1084" x2="516" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="516" y1="1084" x2="524" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="524" y1="1076" x2="524" y2="1092" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="528" y1="1079" x2="528" y2="1089" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="532" y1="1082" x2="532" y2="1086" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="470" y="1110" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >at the 5 V entry (star point)</text>
+<line x1="640" y1="1040" x2="640" y2="1058" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="628" y1="1058" x2="652" y2="1058" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="628" y1="1066" x2="652" y2="1066" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="640" y1="1066" x2="640" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<text x="656" y="1058" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >C2</text>
+<text x="656" y="1071" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >100 nF</text>
+<line x1="640" y1="1040" x2="686" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="686" y1="1040" x2="692" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="692" y1="1033" x2="692" y2="1047" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="697" y="1044" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<line x1="640" y1="1084" x2="686" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="686" y1="1084" x2="694" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="694" y1="1076" x2="694" y2="1092" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="698" y1="1079" x2="698" y2="1089" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="702" y1="1082" x2="702" y2="1086" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="810" y1="1040" x2="810" y2="1058" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="798" y1="1058" x2="822" y2="1058" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="798" y1="1066" x2="822" y2="1066" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="810" y1="1066" x2="810" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<text x="826" y="1058" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >C3</text>
+<text x="826" y="1071" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >100 µF 10 V</text>
+<line x1="810" y1="1040" x2="856" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="856" y1="1040" x2="862" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="862" y1="1033" x2="862" y2="1047" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="867" y="1044" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<line x1="810" y1="1084" x2="856" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="856" y1="1084" x2="864" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="864" y1="1076" x2="864" y2="1092" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="868" y1="1079" x2="868" y2="1089" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="872" y1="1082" x2="872" y2="1086" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="810" y="1110" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >within 5 cm of J1 VCC</text>
+<line x1="980" y1="1040" x2="980" y2="1058" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="968" y1="1058" x2="992" y2="1058" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="968" y1="1066" x2="992" y2="1066" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<line x1="980" y1="1066" x2="980" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<text x="996" y="1058" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >C4</text>
+<text x="996" y="1071" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >100 µF 10 V</text>
+<line x1="980" y1="1040" x2="1026" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1026" y1="1040" x2="1032" y2="1040" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1032" y1="1033" x2="1032" y2="1047" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="1037" y="1044" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<line x1="980" y1="1084" x2="1026" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1026" y1="1084" x2="1034" y2="1084" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1034" y1="1076" x2="1034" y2="1092" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1038" y1="1079" x2="1038" y2="1089" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1042" y1="1082" x2="1042" y2="1086" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="980" y="1110" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >within 5 cm of J2 VCC</text>
+<text x="132" y="1160" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="600" fill="#b5611d" text-anchor="start" >One power source at a time: power bank on the rails OR the ESP32 USB, never both. The 4 × 14500 “AA 3.7 V” holder is NOT a supply for this circuit (14.8 V in series).</text>
+<rect x="1160" y="1000" width="700" height="180" rx="3" fill="#fff" stroke="#1b2b26" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1172" y="1020" font-size="12" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="start" >POWER · vehicle (pilot only, replaces the power bank)</text>
+<line x1="1230" y1="1075" x2="1184" y2="1075" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1184" y1="1075" x2="1178" y2="1075" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1178" y1="1068" x2="1178" y2="1082" stroke="#1b2b26" stroke-width="2.4" stroke-linecap="round" />
+<text x="1173" y="1079" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="end" >12V</text>
+<line x1="1230" y1="1075" x2="1270" y2="1075" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<rect x="1270" y="1066" width="50" height="18" rx="0" fill="#fff" stroke="#1b2b26" stroke-width="1.6" />
+<text x="1295" y="1079" font-size="9" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="middle" >F1 1 A</text>
+<line x1="1320" y1="1075" x2="1360" y2="1075" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<polygon points="1360,1065 1360,1085 1380,1075" fill="#fff" stroke="#1b2b26" stroke-width="1.8"/>
+<line x1="1380" y1="1065" x2="1380" y2="1085" stroke="#1b2b26" stroke-width="2.2" stroke-linecap="round" />
+<text x="1370" y="1059" font-size="9" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="middle" >D1 1N5822</text>
+<line x1="1380" y1="1075" x2="1460" y2="1075" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1420" y1="1075" x2="1420" y2="1100" stroke="#1b2b26" stroke-width="1.8" stroke-linecap="round" />
+<polygon points="1410,1100 1430,1100 1420,1120" fill="#fff" stroke="#1b2b26" stroke-width="1.8"/>
+<line x1="1410" y1="1120" x2="1430" y2="1120" stroke="#1b2b26" stroke-width="2.2" stroke-linecap="round" />
+<line x1="1420" y1="1120" x2="1466" y2="1120" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1466" y1="1120" x2="1474" y2="1120" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1474" y1="1112" x2="1474" y2="1128" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1478" y1="1115" x2="1478" y2="1125" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1482" y1="1118" x2="1482" y2="1122" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="1445" y="1111" font-size="9" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="start" >TVS P6KE18A</text>
+<rect x="1460" y="1045" width="130" height="60" rx="3" fill="#fff" stroke="#1b2b26" stroke-width="1.6" />
+<text x="1525" y="1067" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#1b2b26" text-anchor="middle" >U7 LM2596 buck</text>
+<text x="1525" y="1083" font-size="9" font-family="Consolas, monospace" font-weight="400" fill="#1b2b26" text-anchor="middle" >IN 12 V → OUT 5.05 V</text>
+<text x="1525" y="1097" font-size="9" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="middle" >+ heatsink</text>
+<line x1="1590" y1="1065" x2="1630" y2="1065" stroke="#c81e1e" stroke-width="2" stroke-linecap="round" />
+<line x1="1630" y1="1065" x2="1676" y2="1065" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1676" y1="1065" x2="1682" y2="1065" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1682" y1="1058" x2="1682" y2="1072" stroke="#c81e1e" stroke-width="2.4" stroke-linecap="round" />
+<text x="1687" y="1069" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#c81e1e" text-anchor="start" >5V</text>
+<line x1="1590" y1="1087" x2="1630" y2="1087" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1630" y1="1087" x2="1676" y2="1087" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1676" y1="1087" x2="1684" y2="1087" stroke="#111" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1684" y1="1079" x2="1684" y2="1095" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1688" y1="1082" x2="1688" y2="1092" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<line x1="1692" y1="1085" x2="1692" y2="1089" stroke="#111" stroke-width="2" stroke-linecap="round" />
+<text x="1172" y="1160" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#3b4f49" text-anchor="start" >12 V from the bus accessory socket, chassis GND. Set the buck to 5.05 V with the multimeter BEFORE connecting any board.</text>
+<rect x="1620" y="640" width="240" height="300" rx="6" fill="#f3f1ea" stroke="#c9c3b4" stroke-width="1" />
+<text x="1632" y="662" font-size="11" font-family="Open Sans, Arial, sans-serif" font-weight="700" fill="#134238" text-anchor="start" >Net colours</text>
+<line x1="1634" y1="686" x2="1664" y2="686" stroke="#c81e1e" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="690" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >5 V power (fan, GPS, SD, CAM)</text>
+<line x1="1634" y1="712" x2="1664" y2="712" stroke="#e07b00" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="716" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >3.3 V (DHT22 only)</text>
+<line x1="1634" y1="738" x2="1664" y2="738" stroke="#111" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="742" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >ground, one star point</text>
+<line x1="1634" y1="764" x2="1664" y2="764" stroke="#b58b00" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="768" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >TX: sensor → ESP32</text>
+<line x1="1634" y1="790" x2="1664" y2="790" stroke="#1f8a3a" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="794" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >RX: ESP32 → sensor</text>
+<line x1="1634" y1="816" x2="1664" y2="816" stroke="#1f5fd0" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="820" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >SET: sleep / wake</text>
+<line x1="1634" y1="842" x2="1664" y2="842" stroke="#7b2cbf" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="846" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >DHT22 single data wire</text>
+<line x1="1634" y1="868" x2="1664" y2="868" stroke="#5c5c5c" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="872" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >SPI to microSD</text>
+<line x1="1634" y1="894" x2="1664" y2="894" stroke="#999" stroke-width="3" stroke-linecap="round" />
+<text x="1672" y="898" font-size="9.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#1b2b26" text-anchor="start" >not connected</text>
+<text x="1632" y="930" font-size="8.5" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="start" >Every ESP32 signal pin is 3.3 V; 5 V only on VCC pins.</text>
+<text x="40" y="1218" font-size="10" font-family="Open Sans, Arial, sans-serif" font-weight="400" fill="#6b7c76" text-anchor="start" >Team BIT FLARE · Keystone School of Engineering · Drawn from the Dust Box hardware guide (pin table p.4). Parts bought: ESP32 30-pin, 1 × PMS5003, DHT22, NEO-6M, ESP32-CAM + base, breadboard, jumpers. Still to buy: microSD module + card, C1–C4.</text></svg>
