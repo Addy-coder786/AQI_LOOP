@@ -761,7 +761,7 @@ export function mountHardware(container, ctx) {
   <div class="hw-root">
     <section class="hw-card hw-main">
       <header class="hw-head">
-        <div class="hw-title"><h2>Hardware kit</h2><span class="hw-pill plan">Planned · not built</span></div>
+        <div class="hw-title"><h2>Hardware kit</h2><span class="hw-pill plan">Parts bought · wiring next</span><a class="hw-pill plan" href="circuit3d.html" style="text-decoration:none;background:#134238;color:#fff">3D circuit ↗</a></div>
         <div class="hw-tabs" role="tablist">
           <button class="on" data-tab="vehicle" role="tab">On the vehicle</button>
           <button data-tab="wiring" role="tab">Wiring</button>

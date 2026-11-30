@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dust Box · 3D circuit</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js" } }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; background: #f3f1ec; font-family: var(--font, "Inter", system-ui, sans-serif); color: #17271f; }
+    #c3 { position: fixed; inset: 0; }
+    .ui { position: fixed; left: 16px; top: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 330px; pointer-events: none; }
+    .ui > * { pointer-events: auto; }
+    .c3card { background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border-radius: 14px; box-shadow: 0 6px 24px rgba(20,40,30,.12); padding: 12px 14px; }
+    h1 { font-size: 16px; margin: 0 0 2px; letter-spacing: -.2px; }
+    .sub { font-size: 12px; color: #5d6d67; margin: 0; }
+    .c3legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 11.5px; }
+    .c3legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+    .c3parts { font-size: 12px; line-height: 1.5; }
+    .c3parts b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #2c7562; margin-bottom: 4px; }
+    .c3parts .ok::before { content: "✓ "; color: #2c7562; font-weight: 700; }
+    .c3parts .todo::before { content: "○ "; color: #b5611d; font-weight: 700; }
+    #info { min-height: 54px; }
+    #info h2 { font-size: 14px; margin: 0 0 4px; }
+    #info table { font-size: 11.5px; border-collapse: collapse; width: 100%; }
+    #info td { padding: 2px 6px 2px 0; border-bottom: 1px solid #e6ebe8; vertical-align: top; }
+    #info td:first-child { font-family: Consolas, monospace; color: #134238; white-space: nowrap; }
+    .hint { font-size: 11px; color: #6e7f79; }
+    a.back { position: fixed; right: 16px; top: 16px; background: #134238; color: #fff; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 999px; }
+    .views { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 6px; }
+    .views button { background: #fff; border: 1px solid #d4e4dc; border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .views button:hover { background: #edf6f1; }
+  </style>
+</head>
+<body>
+  <canvas id="c3"></canvas>
+  <div class="ui">
+    <div class="c3card">
+      <h1>Dust Box · 3D circuit</h1>
+      <p class="sub">Exactly the bench wiring from the hardware guide, with the parts you bought. Drag to orbit, scroll to zoom, right-drag to pan. Hover a part for its pins.</p>
+    </div>
+    <div class="c3card" id="info"><span class="hint">Hover a board or wire…</span></div>
+    <div class="c3card c3legend" id="legend"></div>
+    <div class="c3card c3parts" id="parts"></div>
+  </div>
+  <a class="back" href="index.html">← Digital twin</a>
+  <div class="views"><button data-v="iso">Isometric</button><button data-v="top">Top</button><button data-v="esp">ESP32 pins</button><button data-v="pms">Dust sensor</button><button data-v="cam">Camera</button></div>
+  <script type="module" src="js/circuit3d.js"></script>
+</body>
+</html>
