@@ -75,7 +75,7 @@ function register(group, name, pins, where) { group.userData.part = { name, pins
   g.add(box(6, 0.4, 20, 0x2c2f33, x0 - 25, 11, z0));                                       // antenna area
   g.add(box(7.5, 2.8, 5.6, 0xb8bcc2, x0 + 24, 11, z0, { m: 0.8, r: 0.3 }));              // micro-USB
   g.add(box(4, 1, 4, 0x3a3a3a, x0 + 8, 11, z0 + 6)); g.add(box(4, 1, 4, 0x3a3a3a, x0 + 8, 11, z0 - 6)); // buttons
-  g.add(box(2, 0.6, 1.2, 0xff3b30, x0 + 2, 11, z0 + 8)); g.add(box(2, 0.6, 1.2, 0x3b82f6, x0 + 6, 11, z0 + 8));
+  g.add(box(2, 0.6, 1.2, 0xff3b30, x0 + 2, 11, z0 + 8)); const bl = box(2, 0.6, 1.2, 0x3b82f6, x0 + 6, 11, z0 + 8); bl.material.emissive = new THREE.Color(0x1d4ed8); bl.material.emissiveIntensity = 0; g.add(bl); window.__c3led = bl;
   headerPins(g, 3, 15, 'b', 9.4); headerPins(g, 3, 15, 'j', 9.4);
   g.add(label('U1 ESP32 DevKit V1', x0, 24, z0));
   register(g, 'U1 · ESP32 DevKit V1 (30-pin)', [['3V3', 'DHT22 VCC'], ['GND', 'rails'], ['D4', 'PMS SET'], ['D16', 'PMS TX'], ['D17', 'PMS RX'], ['D5/18/19/23', 'microSD CS/SCK/MISO/MOSI'], ['D21', 'DHT22 DATA'], ['D26/D27', 'GPS TX/RX'], ['VIN', '5 V rail'], ['D2', 'blue LED (on board)']], 'columns 3-17, straddling the channel, USB at the right');
@@ -137,10 +137,10 @@ register(capacitor(59, 'C3 100 µF', 10, 3.2), 'C3 · 100 µF 10 V (to buy)', [[
   const g = new THREE.Group(); const x0 = 130, z0 = 0;
   g.add(box(27, 1.6, 48, 0x1b1b1f, x0, -8.6, z0)); g.add(box(7.5, 2.8, 5.6, 0xb8bcc2, x0, -7, z0 + 23, { m: 0.8 }));
   g.add(box(27, 1.6, 40, 0x1b1b1f, x0, 1, z0 - 2)); g.add(box(16, 3, 16, 0xd9dde2, x0, 2.6, z0 - 12, { m: 0.7, r: 0.35 }));
-  g.add(cyl(4, 5, 0x222, x0, 2.6, z0 + 6)); g.add(cyl(2.2, 1, 0x4466aa, x0, 7.6, z0 + 6, { m: 0.4, r: 0.2 }));
+  g.add(cyl(4, 5, 0x222, x0, 2.6, z0 + 6)); g.add(cyl(2.2, 1, 0x4466aa, x0, 7.6, z0 + 6, { m: 0.4, r: 0.2 })); const fl = box(3, 0.6, 3, 0xffffff, x0 + 9, 2.6, z0 + 6); fl.material.emissive = new THREE.Color(0xffffff); fl.material.emissiveIntensity = 0; g.add(fl); window.__c3flash = fl;
   g.add(box(10, 2, 12, 0xb8bcc2, x0, 2.6, z0 + 16, { m: 0.6 }));
   g.add(label('U6 ESP32-CAM + base', x0, 22, z0));
-  register(g, 'U6 · ESP32-CAM (OV2640) on ESP32-CAM-MB base', [['5V', '5 V rail (red)'], ['GND', 'GND rail (black)'], ['IO13', 'D25 trigger (pilot, not wired yet)'], ['USB', 'base micro-USB: programming only']], 'off the board; Wi-Fi stream, powered from the rails');
+  register(g, 'U6 · ESP32-CAM (OV2640) on ESP32-CAM-MB base', [['5V', '5 V rail (red)'], ['GND', 'GND rail (black)'], ['IO13', 'D25 photo trigger (magenta)'], ['USB', 'base micro-USB: programming only']], 'off the board; Wi-Fi stream, powered from the rails');
 }
 // ---------- power bank, off the left end ----------
 {
@@ -180,11 +180,12 @@ const W = [ // [from, to, colour, description]
   [new THREE.Vector3(-131, 5.5, 32), rail('top-', 2), C.gnd, 'power bank − → GND rail'],
   [new THREE.Vector3(118, 2, -14), rail('bot+', 58), C.v5, 'CAM 5V ← 5 V rail'],
   [new THREE.Vector3(118, 2, -11), rail('bot-', 57), C.gnd, 'CAM GND'],
+  [hole(ESP_B.D25, 'a'), new THREE.Vector3(118, 2, -5), 0xd0218f, 'D25 -> CAM IO13 photo trigger'],
 ];
 W.forEach(([a, b, c, d]) => { const m = addWire(a, b, c); m.userData.wire = d; });
 
 // ---------- UI: legend, parts, hover ----------
-document.getElementById('legend').innerHTML = [['5 V', C.v5], ['GND', C.gnd], ['3.3 V', C.v33], ['TX (sensor → ESP32)', C.tx], ['RX (ESP32 → sensor)', C.rx], ['SET', C.set], ['DHT22 data', C.data], ['SPI (microSD)', C.spi]].map(([t, c]) => `<div><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</div>`).join('');
+document.getElementById('legend').innerHTML = [['5 V', C.v5], ['GND', C.gnd], ['3.3 V', C.v33], ['TX (sensor → ESP32)', C.tx], ['RX (ESP32 → sensor)', C.rx], ['SET', C.set], ['DHT22 data', C.data], ['SPI (microSD)', C.spi], ['Photo trigger', 0xd0218f]].map(([t, c]) => `<div><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</div>`).join('');
 document.getElementById('parts').innerHTML = '<b>Parts</b>' + ['<span class="ok">ESP32 DevKit V1, 30-pin</span>', '<span class="ok">PMS5003 dust sensor ×1 (+ breakout)</span>', '<span class="ok">DHT22 module</span>', '<span class="ok">NEO-6M GPS</span>', '<span class="ok">ESP32-CAM + base board</span>', '<span class="ok">Breadboard, jumpers</span>', '<span class="todo">microSD module + card</span>', '<span class="todo">470 µF + 100 µF capacitors</span>', '<span class="todo">Power bank 5 V 2 A</span>'].join('<br>');
 const info = document.getElementById('info'); const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2(-9, -9);
 canvas.addEventListener('pointermove', e => { mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
@@ -207,3 +208,56 @@ setView('iso');
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 renderer.setAnimationLoop(() => { controls.update(); pick(); renderer.render(scene, camera); });
+
+// ======================= BENCH SIMULATOR: the firmware logic in JavaScript, driving the 3D LEDs =======================
+const $ = id => document.getElementById(id);
+const S = { run: true, speed: 1, t: 0, lastRec: -10, lastBlink: 0, blinkGap: 1000, ledOn: false, lon: 73.7652, lat: 18.5979, shots: 0, rows: [], camUntil: 0 };
+const PERIOD = 10, WET_RH = 85, PHOTO_DELTA = 150;
+const ctl = { wake: $('sWake'), back: $('sBack'), rh: $('sRh'), fix: $('sFix'), spd: $('sSpd') };
+const out = { wake: $('vWake'), back: $('vBack'), rh: $('vRh'), spd: $('vSpd') };
+const mon = $('mon'); const camCv = $('camCv'); const cg = camCv.getContext('2d');
+function log(line) { const d = document.createElement('div'); d.textContent = line; if (line.startsWith('#')) d.className = 'note'; mon.appendChild(d); while (mon.childElementCount > 60) mon.firstChild.remove(); mon.scrollTop = mon.scrollHeight; }
+function record() {
+  const wake = +ctl.wake.value, back = +ctl.back.value, rh = +ctl.rh.value, fix = ctl.fix.checked;
+  const delta = Math.max(0, wake - back), wet = rh >= WET_RH;
+  const lat = fix ? S.lat : 0, lon = fix ? S.lon : 0;
+  const line = `${Math.round(S.t)},${lat.toFixed(5)},${lon.toFixed(5)},${fix ? 1 : 0},${wake},${back},${delta},${Math.round(wake / 3)},${rh.toFixed(1)},31.0,${wet ? 1 : 0}`;
+  log(line); S.rows.push(line);
+  S.blinkGap = wet ? 0 : Math.min(1000, Math.max(200, 1000 - delta * 4));
+  $('kDelta').textContent = delta; $('kState').textContent = wet ? 'WET · scoring paused' : delta >= PHOTO_DELTA ? 'DUSTY · photo' : delta > 60 ? 'dusty' : 'clean';
+  $('kState').className = wet ? 'k wet' : delta >= PHOTO_DELTA ? 'k hot' : 'k';
+  if (!wet && delta >= PHOTO_DELTA) { log('# photo trigger -> ESP32-CAM'); takePhoto(delta, lat, lon, fix); }
+}
+function takePhoto(delta, lat, lon, fix) {
+  S.shots++; S.camUntil = S.t + 0.3; if (window.__c3flash) window.__c3flash.material.emissiveIntensity = 3;
+  const w = camCv.width, h = camCv.height;
+  const sky = cg.createLinearGradient(0, 0, 0, h * 0.5); sky.addColorStop(0, '#9fc3e6'); sky.addColorStop(1, '#e8e2d4'); cg.fillStyle = sky; cg.fillRect(0, 0, w, h);
+  cg.fillStyle = '#4b5a3a'; cg.fillRect(0, h * 0.42, w, h * 0.1);
+  cg.fillStyle = '#6c6a66'; cg.beginPath(); cg.moveTo(0, h); cg.lineTo(w, h); cg.lineTo(w * 0.62, h * 0.5); cg.lineTo(w * 0.38, h * 0.5); cg.fill();
+  cg.fillStyle = '#b9a884'; cg.beginPath(); cg.moveTo(0, h); cg.lineTo(w * 0.38, h * 0.5); cg.lineTo(w * 0.3, h * 0.5); cg.lineTo(0, h * 0.7); cg.fill();
+  cg.strokeStyle = '#eee'; cg.setLineDash([12, 14]); cg.lineWidth = 2; cg.beginPath(); cg.moveTo(w / 2, h); cg.lineTo(w / 2, h * 0.5); cg.stroke(); cg.setLineDash([]);
+  const haze = Math.min(0.75, delta / 400); cg.fillStyle = `rgba(200,180,140,${haze})`; cg.fillRect(0, h * 0.35, w, h * 0.65);
+  for (let i = 0; i < delta / 2; i++) { cg.fillStyle = `rgba(230,215,180,${0.3 + Math.random() * 0.4})`; cg.beginPath(); cg.arc(Math.random() * w, h * 0.45 + Math.random() * h * 0.55, 1 + Math.random() * 3, 0, 7); cg.fill(); }
+  cg.fillStyle = 'rgba(0,0,0,.55)'; cg.fillRect(0, h - 22, w, 22); cg.fillStyle = '#fff'; cg.font = '11px Consolas, monospace';
+  cg.fillText(`#${S.shots}  t+${Math.round(S.t)}s  ${fix ? lat.toFixed(5) + ', ' + lon.toFixed(5) : 'no GPS fix'}  delta ${delta} ug/m3`, 6, h - 7);
+  cg.fillStyle = '#ff3b30'; cg.beginPath(); cg.arc(w - 12, 12, 5, 0, 7); cg.fill();
+  $('camMeta').textContent = `${S.shots} photo${S.shots > 1 ? 's' : ''} · last at t+${Math.round(S.t)} s · saved on the camera's microSD as IMG_${String(S.shots).padStart(4, '0')}.jpg (simulated frame)`;
+}
+let last = performance.now();
+function simTick() {
+  const now = performance.now(); const dt = Math.min(0.1, (now - last) / 1000) * (S.run ? S.speed : 0); last = now; S.t += dt;
+  if (S.run) S.lon += (+ctl.spd.value / 3600) / 105 * dt;
+  if (S.t - S.lastRec >= PERIOD) { S.lastRec = S.t; record(); }
+  if (S.blinkGap === 0) S.ledOn = true; else if (S.t - S.lastBlink >= S.blinkGap / 1000) { S.lastBlink = S.t; S.ledOn = !S.ledOn; }
+  if (window.__c3led) window.__c3led.material.emissiveIntensity = S.ledOn ? 2.5 : 0;
+  if (window.__c3flash && S.t > S.camUntil) window.__c3flash.material.emissiveIntensity = 0;
+  $('led').className = 'led' + (S.ledOn ? ' on' : ''); $('simT').textContent = `t+${Math.round(S.t)} s`;
+  requestAnimationFrame(simTick);
+}
+for (const k of ['wake', 'back', 'rh', 'spd']) { const f = () => out[k].textContent = ctl[k].value; ctl[k].addEventListener('input', f); f(); }
+$('bRun').onclick = () => { S.run = !S.run; $('bRun').textContent = S.run ? 'Pause' : 'Run'; };
+$('bSpeed').onclick = () => { S.speed = S.speed === 1 ? 10 : 1; $('bSpeed').textContent = `x${S.speed}`; };
+$('bCsv').onclick = () => { const b = new Blob(['secs,lat,lon,fix,pm10_wake,pm10_back,delta,pm25_wake,rh,temp,wet\n' + S.rows.join('\n') + '\n'], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'dustlog.csv'; a.click(); };
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const [w, bk, rh] = b.dataset.preset.split(',').map(Number); ctl.wake.value = w; ctl.back.value = bk; ctl.rh.value = rh; for (const k of ['wake', 'back', 'rh']) out[k].textContent = ctl[k].value; S.lastRec = S.t - PERIOD; });
+log('# SiltLoop Dust Box v0.1 starting'); log('# warming up the dust sensors for 3 s (fan needs to settle)'); log('# microSD OK');
+simTick();

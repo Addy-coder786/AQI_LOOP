@@ -32,6 +32,22 @@
     .views { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 6px; }
     .views button { background: #fff; border: 1px solid #d4e4dc; border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
     .views button:hover { background: #edf6f1; }
+    .sim { position: fixed; right: 16px; top: 64px; width: 330px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100% - 130px); overflow: auto; }
+    .sim h2 { font-size: 12px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .6px; color: #2c7562; }
+    .row { display: grid; grid-template-columns: 100px 1fr 40px; align-items: center; gap: 8px; font-size: 12px; margin: 3px 0; }
+    .row input[type=range] { width: 100%; accent-color: #134238; }
+    .row output { text-align: right; font-family: Consolas, monospace; font-size: 12px; }
+    .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .btns button { background: #134238; color: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .btns button.alt { background: #edf6f1; color: #134238; border: 1px solid #d4e4dc; }
+    .kpi { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-top: 8px; }
+    .kpi b { font-size: 22px; font-family: Consolas, monospace; color: #134238; }
+    .k { font-weight: 600; color: #2c7562; } .k.hot { color: #b5611d; } .k.wet { color: #1d4ed8; }
+    .led { width: 12px; height: 12px; border-radius: 50%; background: #c9d1e8; display: inline-block; } .led.on { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
+    #mon { background: #0f1a16; color: #cfe6da; font-family: Consolas, monospace; font-size: 10.5px; line-height: 1.45; height: 150px; overflow: auto; border-radius: 8px; padding: 8px; white-space: pre; }
+    #mon .note { color: #f2c84b; }
+    #camCv { width: 100%; border-radius: 8px; display: block; background: #222; }
+    .meta { font-size: 11px; color: #5d6d67; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -39,11 +55,25 @@
   <div class="ui">
     <div class="c3card">
       <h1>Dust Box · 3D circuit</h1>
-      <p class="sub">Exactly the bench wiring from the hardware guide, with the parts you bought. Drag to orbit, scroll to zoom, right-drag to pan. Hover a part for its pins.</p>
+      <p class="sub">The bench wiring from the hardware guide with the parts you bought, running the firmware logic live. Drag to orbit, scroll to zoom, right-drag to pan. Hover a part for its pins; use the sliders on the right.</p>
     </div>
     <div class="c3card" id="info"><span class="hint">Hover a board or wire…</span></div>
     <div class="c3card c3legend" id="legend"></div>
     <div class="c3card c3parts" id="parts"></div>
+  </div>
+  <div class="sim">
+    <div class="c3card">
+      <h2>Bench simulator</h2>
+      <div class="row"><span>Wake PM10</span><input id="sWake" type="range" min="0" max="500" step="5" value="180"><output id="vWake"></output></div>
+      <div class="row"><span>Background PM10</span><input id="sBack" type="range" min="0" max="300" step="5" value="60"><output id="vBack"></output></div>
+      <div class="row"><span>Humidity %</span><input id="sRh" type="range" min="20" max="100" step="1" value="55"><output id="vRh"></output></div>
+      <div class="row"><span>Bus speed km/h</span><input id="sSpd" type="range" min="0" max="60" step="5" value="30"><output id="vSpd"></output></div>
+      <div class="row"><span>GPS fix</span><label style="font-size:12px"><input id="sFix" type="checkbox" checked> satellites locked (off = indoors)</label><span></span></div>
+      <div class="btns"><button id="bRun">Pause</button><button id="bSpeed" class="alt">x1</button><button class="alt" data-preset="60,60,55">clean road</button><button class="alt" data-preset="320,60,50">dusty stretch</button><button class="alt" data-preset="90,60,92">after rain</button></div>
+      <div class="kpi"><span>delta</span><b id="kDelta">0</b><span id="kState" class="k">clean</span><span style="margin-left:auto" class="led" id="led"></span><span id="simT" style="font-family:Consolas,monospace">t+0 s</span></div>
+    </div>
+    <div class="c3card"><h2>Serial monitor · 115200</h2><div id="mon"></div><div class="btns"><button id="bCsv" class="alt">Download dustlog.csv</button></div></div>
+    <div class="c3card"><h2>ESP32-CAM · last photo</h2><canvas id="camCv" width="320" height="200"></canvas><div class="meta" id="camMeta">No photo yet. The ESP32 pulses D25 when delta is 150 µg/m³ or more on a dry road; the camera then saves one still. Simulated frame.</div></div>
   </div>
   <a class="back" href="index.html">← Digital twin</a>
   <div class="views"><button data-v="iso">Isometric</button><button data-v="top">Top</button><button data-v="esp">ESP32 pins</button><button data-v="pms">Dust sensor</button><button data-v="cam">Camera</button></div>
