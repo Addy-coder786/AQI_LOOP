@@ -766,6 +766,7 @@ export function mountHardware(container, ctx) {
           <button class="on" data-tab="vehicle" role="tab">On the vehicle</button>
           <button data-tab="wiring" role="tab">Wiring</button>
           <button data-tab="c3d" role="tab">3D circuit</button>
+          <button data-tab="live" role="tab">Live readings</button>
           <button data-tab="schem" role="tab">Schematic</button>
           <button data-tab="pins" role="tab">Pin diagram</button>
           <button data-tab="parts" role="tab">Parts &amp; cost</button>
@@ -811,6 +812,10 @@ export function mountHardware(container, ctx) {
         <div class="hw-pane hw-doc" data-pane="c3d" hidden>
           <div class="hw-doc-bar"><span>Live 3D breadboard with the firmware logic running: sliders, serial monitor and the ESP32-CAM photo trigger.</span><a class="hw-pill plan" href="circuit3d.html" target="_blank" rel="noopener" style="text-decoration:none;background:#134238;color:#fff">Open full screen ↗</a></div>
           <iframe class="hw-frame" data-src="circuit3d.html" title="Dust Box 3D circuit" loading="lazy"></iframe>
+        </div>
+        <div class="hw-pane hw-doc" data-pane="live" hidden>
+          <div class="hw-doc-bar"><span>Real readings from the box. By USB: Chrome/Edge, Connect, pick the ESP32 port. By Wi-Fi: join DustBox-BITFLARE (dustbox123) and open http://192.168.4.1 on any phone.</span><a class="hw-pill plan" href="live.html" target="_blank" rel="noopener" style="text-decoration:none;background:#134238;color:#fff">Open full screen ↗</a></div>
+          <iframe class="hw-frame hw-frame-live" data-src="live.html" allow="serial" title="Dust Box live readings" loading="lazy"></iframe>
         </div>
         <div class="hw-pane hw-doc" data-pane="schem" hidden>
           <div class="hw-doc-bar"><span>Net-label schematic. Labels with the same name are connected. Dashed parts are still to buy.</span><label>Zoom <input type="range" class="hw-zoom" min="0.6" max="2.5" step="0.1" value="1"></label><a class="hw-pill plan" href="assets/hw/schematic.svg" target="_blank" rel="noopener" style="text-decoration:none">Open SVG ↗</a></div>
@@ -895,7 +900,7 @@ export function mountHardware(container, ctx) {
     tab = b.dataset.tab;
     root.querySelectorAll('.hw-tabs button').forEach(x => x.classList.toggle('on', x === b));
     root.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tab; });
-    if (tab === 'c3d') { const f = root.querySelector('.hw-frame'); if (f && !f.src) f.src = f.dataset.src; }
+    if (tab === 'c3d' || tab === 'live') { const f = root.querySelector(`[data-pane="${tab}"] .hw-frame`); if (f && !f.src) f.src = f.dataset.src; }
   }));
   root.querySelectorAll('.hw-zoom').forEach(z => z.addEventListener('input', () => { const img = z.closest('.hw-pane').querySelector('.hw-img'); img.style.width = (z.value * 100) + '%'; }));
   root.querySelectorAll('[data-veh]').forEach(b => b.addEventListener('click', () => {

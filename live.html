@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dust Box · live readings</title>
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    html, body { height: 100%; margin: 0; background: #f3f1ec; font-family: var(--font, "Inter", system-ui, sans-serif); color: #17271f; overflow: auto; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
+    header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    header h1 { font-size: 20px; margin: 0; letter-spacing: -.2px; }
+    header p { margin: 2px 0 0; font-size: 12.5px; color: #5d6d67; }
+    .spacer { flex: 1; }
+    .btn { background: #134238; color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .btn.alt { background: #fff; color: #134238; border: 1px solid #d4e4dc; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; background: #fff; border-radius: 999px; padding: 7px 12px; border: 1px solid #e6ebe8; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #c9d1e8; }
+    .dot.on { background: #2c7562; box-shadow: 0 0 8px #2c7562; }
+    .dot.warn { background: #b5611d; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    .tile { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 4px 16px rgba(20,40,30,.06); }
+    .tile b { display: block; font-size: 28px; font-family: Consolas, monospace; color: #134238; line-height: 1.1; }
+    .tile span { font-size: 11.5px; color: #5d6d67; }
+    .tile.hot b { color: #b5611d; } .tile.wet b { color: #1d4ed8; } .tile.bad b { color: #b00020; font-size: 16px; }
+    .panel { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 4px 16px rgba(20,40,30,.06); margin-bottom: 12px; }
+    .panel h2 { font-size: 12px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .6px; color: #2c7562; display: flex; align-items: center; gap: 10px; }
+    .panel h2 .spacer { flex: 1; }
+    canvas { width: 100%; height: 220px; display: block; }
+    #mon { background: #0f1a16; color: #cfe6da; font-family: Consolas, monospace; font-size: 11px; line-height: 1.45; height: 180px; overflow: auto; border-radius: 8px; padding: 8px; white-space: pre; }
+    #mon .note { color: #f2c84b; } #mon .err { color: #ff8a80; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: Consolas, monospace; }
+    th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid #e6ebe8; }
+    th { font-family: inherit; font-weight: 600; color: #5d6d67; font-size: 11px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+    .help { font-size: 12.5px; line-height: 1.55; color: #3b4a44; }
+    .help b { color: #134238; }
+    .help code { background: #edf6f1; padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+    .help ol { padding-left: 18px; margin: 6px 0; }
+    .nosup { background: #fff4e5; border: 1px solid #f5d3a6; color: #7a4a10; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 12px; display: none; }
+    a.back { color: #134238; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Dust Box · live readings</h1>
+      <p>Plug the ESP32 into this laptop by USB, press Connect, pick the ESP32's COM port. One row arrives every 10 s.</p>
+    </div>
+    <div class="spacer"></div>
+    <span class="status"><i class="dot" id="dot"></i><span id="st">not connected</span></span>
+    <button class="btn" id="bConn">Connect USB</button>
+    <button class="btn alt" id="bDemo">Demo data</button>
+    <button class="btn alt" id="bCsv" disabled>Download CSV</button>
+    <a class="back" href="index.html#scene=5">← Digital twin</a>
+  </header>
+
+  <div class="nosup" id="nosup">This browser cannot talk to USB ports. Open this page in <b>Chrome</b> or <b>Edge</b> on the laptop (not Firefox, not a phone). On a phone use the box's own Wi-Fi page instead: join <code>DustBox-BITFLARE</code> and open <code>http://192.168.4.1</code>.</div>
+
+  <div class="grid">
+    <div class="tile" id="tD"><b id="vD">–</b><span>delta µg/m³ · road dust (wake − background)</span></div>
+    <div class="tile"><b id="vW">–</b><span>wake PM10 (behind tyre)</span></div>
+    <div class="tile"><b id="vB">–</b><span>background PM10</span></div>
+    <div class="tile"><b id="vP">–</b><span>PM2.5</span></div>
+    <div class="tile" id="tH"><b id="vH">–</b><span>humidity % (≥ 85 = wet road)</span></div>
+    <div class="tile"><b id="vT">–</b><span>temperature °C</span></div>
+    <div class="tile" id="tG"><b id="vG">–</b><span id="lG">GPS</span></div>
+    <div class="tile"><b id="vN">0</b><span>rows received · <span id="vS">0</span> photo triggers</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Delta over time <span class="spacer"></span><span style="font-weight:400;text-transform:none;letter-spacing:0;color:#5d6d67">dashed = photo threshold 150 µg/m³ · blue band = wet, score suspended</span></h2>
+    <canvas id="ch" width="1100" height="240"></canvas>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h2>Serial monitor · 115200 <span class="spacer"></span><button class="btn alt" id="bClr" style="padding:4px 10px;font-size:11px">clear</button></h2>
+      <div id="mon"></div>
+    </div>
+    <div class="panel">
+      <h2>Last rows</h2>
+      <div style="max-height:180px;overflow:auto"><table><thead><tr><th>secs</th><th>wake</th><th>back</th><th>delta</th><th>PM2.5</th><th>RH</th><th>°C</th><th>fix</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="panel help">
+    <h2>Reading the numbers</h2>
+    <b>delta</b> is the only number that matters for the pitch: dust the road itself throws up. Under 50 is a clean road, 150 and above triggers a photo, and when humidity is 85 % or more the road is wet, so the score is paused (tile turns blue).
+    <b>−1</b> in wake PM10 means the dust sensor is not answering: check its TX goes to D16, RX to D17, and that it has a real 5 V. <b>−1</b> in humidity means the DHT22 is not answering on D21.
+    GPS shows <i>searching</i> while the module is alive but has no satellites yet (indoors this never ends: go outside, 2 to 15 minutes the first time). It shows <i>no data</i> when no text at all arrives from the module: then the module is unpowered or its TX is not on D26.
+    <ol>
+      <li>Close the Arduino Serial Monitor first. Only one program can hold the COM port.</li>
+      <li>Press <b>Connect USB</b>, choose the port named CP210x, CH340 or CH9102, nothing else.</li>
+      <li>If nothing appears for 40 s, press the EN button on the ESP32 once; the start-up lines and the warm-up message should print.</li>
+    </ol>
+    Without the laptop: the box makes its own Wi-Fi <code>DustBox-BITFLARE</code> (password <code>dustbox123</code>). Join it from any phone and open <code>http://192.168.4.1</code> for the same tiles and a CSV download from the microSD.
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const hist = [], rows = [];
+let port = null, reader = null, keepReading = false, demoTimer = null, shots = 0, nLines = 0, lastLineAt = 0;
+
+if (!('serial' in navigator)) { $('nosup').style.display = 'block'; $('bConn').disabled = true; }
+
+function log(s, cls) {
+  const m = $('mon'); const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = s; m.appendChild(d);
+  while (m.children.length > 400) m.removeChild(m.firstChild); m.scrollTop = m.scrollHeight;
+}
+function setStatus(txt, cls) { $('st').textContent = txt; $('dot').className = 'dot' + (cls ? ' ' + cls : ''); }
+
+function handleLine(line) {
+  line = line.replace(/\r/g, '').trim(); if (!line) return;
+  if (line.startsWith('#')) { log(line, 'note'); if (/photo trigger/.test(line)) { shots++; $('vS').textContent = shots; } return; }
+  if (line.startsWith('$GP') || line.startsWith('$GN')) { log(line); return; }         // raw GPS when DEBUG_GPS 1
+  const f = line.split(',');
+  if (f.length < 11 || f[0] === 'secs') { log(line); return; }
+  log(line);
+  const r = { secs: +f[0], lat: +f[1], lon: +f[2], fix: f[3] === '1', wake: +f[4], back: +f[5], delta: +f[6], pm25: +f[7], rh: +f[8], temp: +f[9], wet: f[10] === '1' };
+  if (Number.isNaN(r.delta)) return;
+  rows.push(r); hist.push(r); if (hist.length > 180) hist.shift(); nLines++; lastLineAt = Date.now();
+  render(r); $('bCsv').disabled = false;
+}
+
+function render(r) {
+  $('vD').textContent = r.delta; $('vW').textContent = r.wake < 0 ? 'no sensor' : r.wake; $('vB').textContent = r.back; $('vP').textContent = r.pm25;
+  $('vH').textContent = r.rh < 0 ? 'no DHT' : r.rh.toFixed(0); $('vT').textContent = r.temp < 0 ? '–' : r.temp.toFixed(1); $('vN').textContent = nLines;
+  $('tD').className = 'tile' + (r.wet ? ' wet' : r.delta >= 150 ? ' hot' : ''); $('tH').className = 'tile' + (r.wet ? ' wet' : '');
+  if (r.fix) { $('vG').textContent = r.lat.toFixed(4) + ', ' + r.lon.toFixed(4); $('vG').style.fontSize = '15px'; $('lG').textContent = 'GPS fix'; $('tG').className = 'tile'; }
+  else { $('vG').textContent = 'no fix'; $('vG').style.fontSize = ''; $('lG').textContent = 'GPS (indoors = never; go outside)'; $('tG').className = 'tile bad'; }
+  const tb = $('rows'); const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${r.secs}</td><td>${r.wake}</td><td>${r.back}</td><td><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
+  tb.insertBefore(tr, tb.firstChild); while (tb.children.length > 60) tb.removeChild(tb.lastChild);
+  chart();
+}
+
+function chart() {
+  const c = $('ch'), x = c.getContext('2d'), W = c.width, H = c.height, L = 44, T = 14, B = 26;
+  x.clearRect(0, 0, W, H);
+  const m = Math.max(100, ...hist.map(h => h.delta)) * 1.1;
+  const px = i => L + (W - L - 10) * i / Math.max(1, hist.length - 1), py = v => T + (H - T - B) * (1 - v / m);
+  hist.forEach((h, i) => { if (h.wet) { x.fillStyle = 'rgba(29,78,216,.08)'; const w = (W - L - 10) / Math.max(1, hist.length - 1); x.fillRect(px(i) - w / 2, T, w, H - T - B); } });
+  x.strokeStyle = '#e1e9e4'; x.beginPath(); for (let k = 0; k <= 4; k++) { const y = T + (H - T - B) * k / 4; x.moveTo(L, y); x.lineTo(W - 10, y); } x.stroke();
+  x.fillStyle = '#5d6d67'; x.font = '11px Consolas, monospace'; for (let k = 0; k <= 4; k++) x.fillText(Math.round(m * (1 - k / 4)), 4, T + 4 + (H - T - B) * k / 4);
+  x.strokeStyle = '#b5611d'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(L, py(150)); x.lineTo(W - 10, py(150)); x.stroke(); x.setLineDash([]);
+  if (hist.length) {
+    x.strokeStyle = '#134238'; x.lineWidth = 2.5; x.beginPath(); hist.forEach((h, i) => i ? x.lineTo(px(i), py(h.delta)) : x.moveTo(px(i), py(h.delta))); x.stroke();
+    x.fillStyle = '#134238'; hist.forEach((h, i) => { if (h.delta >= 150 && !h.wet) { x.beginPath(); x.arc(px(i), py(h.delta), 3.5, 0, 7); x.fill(); } });
+    x.fillStyle = '#5d6d67'; x.font = '11px Inter, system-ui'; x.fillText('last ' + hist.length + ' rows (' + Math.round(hist.length * 10 / 60) + ' min) · dots = photo taken', L + 2, H - 8);
+  } else { x.fillStyle = '#9aa8a2'; x.font = '13px Inter, system-ui'; x.fillText('waiting for the first row…', L + 10, H / 2); }
+}
+chart();
+
+async function connect() {
+  if (port) { await disconnect(); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    stopDemo();
+    setStatus('connected · waiting for rows', 'on'); $('bConn').textContent = 'Disconnect'; log('# port opened at 115200', 'note');
+    keepReading = true; readLoop();
+  } catch (e) { port = null; setStatus('could not open port: ' + e.message, 'warn'); log('# ' + e.message, 'err'); }
+}
+async function readLoop() {
+  const dec = new TextDecoder(); let buf = '';
+  while (port && keepReading && port.readable) {
+    reader = port.readable.getReader();
+    try {
+      for (;;) { const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); let i;
+        while ((i = buf.indexOf('\n')) >= 0) { handleLine(buf.slice(0, i)); buf = buf.slice(i + 1); }
+        if (nLines) setStatus('live · ' + nLines + ' rows', 'on');
+      }
+    } catch (e) { log('# read error: ' + e.message, 'err'); }
+    finally { reader.releaseLock(); reader = null; }
+  }
+}
+async function disconnect() {
+  keepReading = false; try { if (reader) await reader.cancel(); } catch {} try { if (port) await port.close(); } catch {}
+  port = null; setStatus('not connected'); $('bConn').textContent = 'Connect USB'; log('# port closed', 'note');
+}
+$('bConn').onclick = connect;
+$('bClr').onclick = () => { $('mon').innerHTML = ''; };
+$('bCsv').onclick = () => {
+  const head = 'secs,lat,lon,fix,pm10_wake,pm10_back,delta,pm25_wake,rh,temp,wet\n';
+  const body = rows.map(r => [r.secs, r.lat.toFixed(5), r.lon.toFixed(5), r.fix ? 1 : 0, r.wake, r.back, r.delta, r.pm25, r.rh.toFixed(1), r.temp.toFixed(1), r.wet ? 1 : 0].join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([head + body], { type: 'text/csv' })); a.download = 'dustlog.csv'; a.click();
+};
+
+// demo: fake rows every 2 s so the page can be shown without the box
+let demoT = 0;
+function stopDemo() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; $('bDemo').textContent = 'Demo data'; } }
+$('bDemo').onclick = () => {
+  if (demoTimer) { stopDemo(); setStatus('not connected'); return; }
+  if (port) disconnect();
+  setStatus('demo · fake rows every 2 s', 'warn'); $('bDemo').textContent = 'Stop demo';
+  log('# SiltLoop Dust Box v0.2 starting', 'note'); log('# demo mode: numbers are invented', 'note');
+  demoTimer = setInterval(() => {
+    demoT += 10; const phase = (demoT / 10) % 40;
+    const wake = phase < 12 ? 70 + Math.random() * 30 : phase < 24 ? 250 + Math.random() * 120 : 90 + Math.random() * 20;
+    const rh = phase >= 30 ? 90 : 55 + Math.random() * 5, back = 60, delta = Math.max(0, Math.round(wake - back));
+    handleLine([demoT, (18.5979 + demoT * 1e-5).toFixed(5), (73.7652 + demoT * 2e-5).toFixed(5), 1, Math.round(wake), back, delta, Math.round(wake / 3), rh.toFixed(1), (31 + Math.random()).toFixed(1), rh >= 85 ? 1 : 0].join(','));
+    if (delta >= 150 && rh < 85) handleLine('# photo trigger -> ESP32-CAM');
+  }, 2000);
+};
+</script>
+</body>
+</html>
