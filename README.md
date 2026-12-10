@@ -45,5 +45,7 @@ Keys: left/right arrows switch screens, 1–6 jump to a screen, space pauses.
 - `js/fleet.js` – vehicles on the real roads; rigs emit simulated sensor readings
 - `js/twin3d.js` – the 3D twin (Three.js)
 - `js/hardware.js`, `js/dashboard.js` – screens 5 and 6
+- `live.html` – live Dust Box readings: **Online** (rows the box uploaded) or **USB** (Web Serial in Chrome/Edge)
+- `api/readings.js` – Vercel function the box posts to (`POST`, needs the device key) and `live.html` reads from (`GET ?id=dustbox-1&n=180`). Stores the last 24 h per box in Upstash Redis: in Vercel open Storage -> Upstash for Redis -> connect to this project, then redeploy. `node server.js` runs it locally with rows kept in memory.
 - `tools/build_area.mjs` – rebuilds `data/area.json` from a fresh OpenStreetMap extract (`tools/osm_raw.osm`)
 - `tools/test_sim.mjs` – runs 30 simulated days headless: `node tools/test_sim.mjs`
