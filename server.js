@@ -13,10 +13,12 @@ const types = {
 };
 
 const readings = require('./api/readings.js');   // same code Vercel runs; rows stay in memory locally
+const dispatch = require('./api/dispatch.js');   // cleaning orders, same idea
 
 http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   if (url === '/api/readings') return readings(req, res);
+  if (url === '/api/dispatch') return dispatch(req, res);
   let file = path.normalize(path.join(root, url === '/' ? 'index.html' : url));
   if (!file.startsWith(root)) { res.writeHead(403); return res.end('Forbidden'); }
   fs.readFile(file, (err, data) => {

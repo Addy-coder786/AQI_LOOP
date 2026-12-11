@@ -213,7 +213,7 @@
   </section>
 
   <section class="card">
-    <div class="card-h"><h2>Cleaning dispatch</h2><div class="actions"><span class="tag soft" id="tagDsp">no orders</span><button class="btn-mini" id="bDsp">Dispatch to current spot</button></div></div>
+    <div class="card-h"><h2>Cleaning dispatch</h2><div class="actions"><span class="tag soft" id="tagDsp">no orders</span><button class="btn-mini" id="bDsp">Dispatch to current spot</button><button class="btn-mini" id="bDspClr" hidden>clear</button></div></div>
     <div class="dsp-sub muted">Road dust at 150 µg/m³ or more on a dry road raises an order: the nearest free sweeper is sent to that spot, with a message for its driver.</div>
     <div class="dsp-list" id="dspList"><div class="dsp-empty">No orders yet. They appear here when the box finds a dusty stretch.</div></div>
   </section>
@@ -411,7 +411,7 @@ $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { chartKey =
 
 // route map on the real Wakad roads (data/area.json, OpenStreetMap)
 let AREA = null;
-fetch('data/area.json').then(r => r.json()).then(a => { AREA = a; drawMap(); }).catch(() => {});
+fetch('data/area.json').then(r => r.json()).then(a => { AREA = a; drawMap(); renderDispatch(); }).catch(() => {});
 const DRAMP = [[0, [133, 201, 155]], [50, [240, 207, 98]], [100, [240, 156, 84]], [150, [229, 72, 77]], [250, [160, 40, 60]]];
 function dColor(v) {
   if (v <= DRAMP[0][0]) return `rgb(${DRAMP[0][1]})`;
@@ -550,8 +550,11 @@ async function startNet() {
 $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
 
 // ---------- cleaning dispatch: dusty spot -> order for the nearest free sweeper, with a message for its driver ----------
-const DSP_LINE = 150, DSP_MERGE_M = 300, FLEET = ['SW-01', 'SW-02'];
-const orders = []; let dspSeq = 0;
+// Orders live on the server (/api/dispatch), so every laptop sees the same list. Who raises them:
+// the server for rows the box uploads; this page for USB rows and for simulated dust it is steering.
+const DSP_LINE = 150, DSP_MERGE_M = 300;
+const DSP_API = location.protocol === 'file:' ? 'https://siltloop.vercel.app/api/dispatch' : '/api/dispatch';
+let orders = [], dspErr = null, raising = false;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const distM = (a, b) => Math.hypot((a.lat - b.lat) * 111320, (a.lon - b.lon) * 111320 * Math.cos(a.lat * Math.PI / 180));
 function nearestRoad(lat, lon) {
@@ -568,24 +571,41 @@ function nearestRoad(lat, lon) {
   }
   return best;
 }
-function raiseOrder(r, how) {
-  const busy = new Set(orders.filter(o => o.state !== 'done').map(o => o.veh));
-  const veh = FLEET.find(v => !busy.has(v)) || FLEET[dspSeq % FLEET.length];
-  const road = nearestRoad(r.lat, r.lon);
-  const o = { id: ++dspSeq, veh, lat: r.lat, lon: r.lon, road: road ? road.name : 'lane near ' + r.lat.toFixed(4) + ', ' + r.lon.toFixed(4),
-    off: road ? Math.round(road.d) : null, peak: r.delta, t: Date.now(), state: 'new', how };
-  orders.unshift(o);
-  log(`# dispatch #${o.id}: ${veh} -> ${o.road} (${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}), road dust ${o.peak}`, 'note');
-  renderDispatch(); drawMap();
+const roadOf = o => o.road || nearestRoad(o.lat, o.lon)?.name || 'lane near ' + o.lat.toFixed(4) + ', ' + o.lon.toFixed(4);
+function setOrders(list) {
+  if (JSON.stringify(list) === JSON.stringify(orders)) return;
+  orders = list; renderDispatch(); drawMap();
+}
+async function dspCall(body) {
+  const r = await fetch(DSP_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: BOX_ID, ...body }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'HTTP ' + r.status);
+  if (j.orders) setOrders(j.orders);
+  return j;
+}
+async function dspPoll() {
+  try {
+    const r = await fetch(DSP_API + '?id=' + BOX_ID, { cache: 'no-store' }), j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    dspErr = null; setOrders(j.orders);
+  } catch (e) { if (dspErr !== e.message) log('# dispatch: ' + e.message, 'err'); dspErr = e.message; }
+}
+async function raiseOrder(r, how) {
+  try {
+    const road = nearestRoad(r.lat, r.lon);
+    const j = await dspCall({ action: 'raise', lat: r.lat, lon: r.lon, peak: r.delta, road: road ? road.name : null, how });
+    if (!j.merged) log(`# dispatch #${j.order.id}: ${j.order.veh} -> ${roadOf(j.order)} (${j.order.lat.toFixed(5)}, ${j.order.lon.toFixed(5)}), road dust ${j.order.peak}`, 'note');
+  } catch (e) { log('# dispatch failed: ' + e.message, 'err'); }
 }
 function maybeDispatch(r) {
   if (!r.fix || r.wet || r.wake < 0 || r.delta < DSP_LINE) return;
+  if (r.ts) return;                                    // uploaded by the box: the server already raised it
+  if (r.simulated && !simDriven) return;               // simulated dust counts only on the laptop steering it
   const near = orders.find(o => o.state !== 'done' && distM(o, r) < DSP_MERGE_M);
-  if (near) { if (r.delta > near.peak) { near.peak = r.delta; renderDispatch(); } return; }   // same stretch: keep one order
-  raiseOrder(r, 'auto');
+  if ((near && r.delta <= near.peak) || raising) return;
+  raising = true; raiseOrder(r, 'auto').finally(() => { raising = false; });
 }
 function orderText(o) {
-  return `SiltLoop cleaning order #${o.id}\nVehicle: ${o.veh}\nGo to: ${o.road}, Wakad, Pune\nMap: https://www.google.com/maps?q=${o.lat.toFixed(5)},${o.lon.toFixed(5)}\n` +
+  return `SiltLoop cleaning order #${o.id}\nVehicle: ${o.veh}\nGo to: ${roadOf(o)}, Wakad, Pune\nMap: https://www.google.com/maps?q=${o.lat.toFixed(5)},${o.lon.toFixed(5)}\n` +
     `Road dust: ${o.peak} µg/m³ (action line ${DSP_LINE})\nTask: sweep and water this stretch, then reply DONE.`;
 }
 const STATE = { new: ['Order raised', 'warn'], sent: ['Message sent', ''], done: ['Cleaned', 'live'] };
@@ -593,13 +613,14 @@ function renderDispatch() {
   const open = orders.filter(o => o.state !== 'done').length, done = orders.length - open;
   $('tagDsp').textContent = orders.length ? `${open} open · ${done} cleaned` : 'no orders';
   $('tagDsp').className = 'tag ' + (open ? 'warn' : orders.length ? 'live' : 'soft');
-  if (!orders.length) { $('dspList').innerHTML = '<div class="dsp-empty">No orders yet. They appear here when the box finds a dusty stretch.</div>'; return; }
+  $('bDspClr').hidden = !orders.length;
+  if (!orders.length) { $('dspList').innerHTML = '<div class="dsp-empty">No orders yet. They appear here, on every laptop, when the box finds a dusty stretch.</div>'; return; }
   $('dspList').innerHTML = orders.slice(0, 12).map(o => {
-    const [st, cl] = STATE[o.state], ll = o.lat.toFixed(5) + ',' + o.lon.toFixed(5);
+    const [st, cl] = STATE[o.state] || STATE.new, ll = o.lat.toFixed(5) + ',' + o.lon.toFixed(5);
     return `<div class="dsp${o.state === 'done' ? ' done' : ''}" data-id="${o.id}">
       <div class="dsp-top"><b>${esc(o.veh)}</b><span class="tag ${cl}">${st}</span><span class="muted">#${o.id} · ${new Date(o.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span></div>
-      <div class="dsp-msg">Go to <b>${esc(o.road)}</b> · <a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener">${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}</a><br>
-        Road dust <b>${o.peak}</b> µg/m³ · ${o.how === 'auto' ? 'raised by the box' : 'raised by hand'} · sweep and water this stretch.</div>
+      <div class="dsp-msg">Go to <b>${esc(roadOf(o))}</b> · <a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener">${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}</a><br>
+        Road dust <b>${o.peak}</b> µg/m³ · ${o.how === 'hand' ? 'raised by hand' : 'raised by the box'} · sweep and water this stretch.</div>
       <div class="dsp-act">${o.state !== 'done' ? `<a class="btn-mini go" data-act="wa" href="https://wa.me/?text=${encodeURIComponent(orderText(o))}" target="_blank" rel="noopener">Send on WhatsApp</a>
         <button class="btn-mini" data-act="copy">Copy message</button><button class="btn-mini" data-act="done">Mark cleaned</button>` : ''}</div>
     </div>`;
@@ -608,20 +629,28 @@ function renderDispatch() {
 $('dspList').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const o = orders.find(x => x.id === +b.closest('.dsp').dataset.id); if (!o) return;
-  if (b.dataset.act === 'wa') { o.state = 'sent'; log(`# dispatch #${o.id}: message sent to ${o.veh}`, 'note'); }
-  if (b.dataset.act === 'copy') { navigator.clipboard?.writeText(orderText(o)); if (o.state === 'new') o.state = 'sent'; b.textContent = 'Copied'; setTimeout(renderDispatch, 900); return; }
-  if (b.dataset.act === 'done') { o.state = 'done'; log(`# dispatch #${o.id}: ${o.veh} cleaned ${o.road}`, 'note'); }
-  setTimeout(() => { renderDispatch(); drawMap(); }, 0);
+  const act = b.dataset.act;
+  if (act === 'copy') { navigator.clipboard?.writeText(orderText(o)); b.textContent = 'Copied'; }
+  const state = act === 'done' ? 'done' : o.state === 'new' ? 'sent' : null;   // WhatsApp or copy -> sent; the link itself still opens
+  if (!state) return;
+  setTimeout(() => dspCall({ action: 'state', order: o.id, state })
+    .then(() => log(`# dispatch #${o.id}: ${state === 'done' ? o.veh + ' cleaned ' + roadOf(o) : 'message sent to ' + o.veh}`, 'note'))
+    .catch(err => log('# dispatch failed: ' + err.message, 'err')), act === 'copy' ? 700 : 0);
 });
 $('bDsp').onclick = () => {
   const r = [...hist].reverse().find(h => h.fix && h.lat && h.lon);
   if (!r) { log('# dispatch: no GPS position yet, nothing to send a sweeper to', 'err'); $('bDsp').textContent = 'No GPS position yet'; setTimeout(() => $('bDsp').textContent = 'Dispatch to current spot', 1800); return; }
   raiseOrder(r, 'hand');
 };
+$('bDspClr').onclick = () => {
+  if (!confirm('Clear all cleaning orders? They disappear on every laptop.')) return;
+  dspCall({ action: 'clear' }).then(() => log('# dispatch: all orders cleared', 'note')).catch(err => log('# dispatch failed: ' + err.message, 'err'));
+};
+dspPoll(); setInterval(dspPoll, 4000);
 
 // ---------- fill-in: simulated PMS5003 dust, GPS and microSD on top of the box's real DHT22 ----------
 // S toggles it (or open live.html?sim and it starts when USB connects). Arrow up/down = dust, left/right = humidity, [ ] = temperature.
-let sim = false, simTimer = null, simT = 0, simDust = 90, simRhOff = 0, simTOff = 0, realRH = null, realT = null;
+let sim = false, simDriven = false, simTimer = null, simT = 0, simDust = 90, simRhOff = 0, simTOff = 0, realRH = null, realT = null;
 const SIM_ON_CONNECT = new URLSearchParams(location.search).has('sim');
 function simRow() {
   simT += 10;
@@ -657,7 +686,7 @@ document.addEventListener('keydown', e => {
     ArrowRight: () => { simRhOff = Math.min(45, simRhOff + 5); }, ArrowLeft: () => { simRhOff = Math.max(-45, simRhOff - 5); },
     ']': () => { simTOff += .5; }, '[': () => { simTOff -= .5; },
   }[e.key];
-  if (act) { e.preventDefault(); act(); simRow(); }    // show the change straight away
+  if (act) { e.preventDefault(); simDriven = true; act(); simRow(); }    // show the change straight away; this laptop now raises orders from its dust
 });
 
 setMode(null); drawAll(); renderInsight();

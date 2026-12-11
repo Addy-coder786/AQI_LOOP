@@ -10,6 +10,7 @@
 // UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN). Run locally with `node server.js`, rows stay in memory.
 
 const crypto = require('crypto');
+const { autoRaise } = require('./dispatch.js');
 
 // SHA-256 of the device key in dustbox.ino. Only the hash lives here, so this file can be public.
 // To change the key: set DEVICE_KEY in the Vercel project's environment variables (it then wins) and in the firmware.
@@ -110,6 +111,7 @@ module.exports = async function handler(req, res) {
       const now = Date.now(), boxNow = num(body.now, 0, 1e9);
       const rows = body.rows.map(r => cleanRow(r, boxNow, now)).filter(Boolean);
       if (rows.length) await store.push(id, rows);
+      try { await autoRaise(id, rows); } catch {}   // dusty dry spots -> cleaning orders; never fails the upload
       return send(res, 200, { ok: true, stored: rows.length });
     }
     res.setHeader('Allow', 'GET, POST, OPTIONS');
