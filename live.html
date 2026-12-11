@@ -234,13 +234,19 @@ function setStatus(txt, cls) { $('st').textContent = txt; $('dot').className = '
 function setMode(m) {
   mode = m;
   $('bNet').classList.toggle('on', m === 'net'); $('bConn').classList.toggle('on', m === 'usb'); $('bDemo').classList.toggle('on', m === 'demo');
-  $('srcTag').textContent = m === 'demo' ? 'Demo · invented numbers' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
-  $('srcTag').className = 'tag' + (m === 'demo' ? ' warn' : m ? ' live' : ' soft');
+  $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
+  $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' ? ' warn' : m ? ' live' : ' soft');
+  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position, microSD. Real: DHT22 humidity and temperature while the box is on USB.' : '';
   renderHealth();
 }
 
 function handleLine(line) {
   line = line.replace(/\r/g, '').trim(); if (!line) return;
+  if (sim) {                                   // fill-in on: keep only the box's real DHT22 values, the page makes the rows
+    const f = line.split(',');
+    if (f.length >= 11 && f[0] !== 'secs' && +f[8] >= 0) { realRH = +f[8]; realT = +f[9]; }
+    return;
+  }
   if (line.startsWith('#')) {
     log(line, 'note'); if (/photo trigger/.test(line)) { shots++; $('vS').textContent = shots; }
     const g = line.match(/^# GPS: (\d+) new chars.*?(\d+) satellites heard/); if (g) gpsDiag = { rate: +g[1], inView: +g[2] };
@@ -264,7 +270,7 @@ function addRow(r) {
 }
 
 function resetData() {
-  rows.length = 0; hist.length = 0; nLines = 0; shots = 0; gpsDiag = { rate: null, inView: null }; sdState = null;
+  rows.length = 0; hist.length = 0; nLines = 0; shots = 0; gpsDiag = { rate: null, inView: null }; sdState = sim ? true : null;
   $('rows').innerHTML = ''; $('vN').textContent = 0; $('vS').textContent = 0; $('bCsv').disabled = true;
   for (const id of ['vD', 'vW', 'vB', 'vP', 'vH', 'vT', 'vG']) $(id).textContent = '–';
   $('vW').className = ''; $('cD').hidden = true; $('tagD').textContent = 'waiting'; $('tagD').className = 'tag soft';
@@ -313,10 +319,11 @@ function renderHealth() {
     ['G', '#1f9d55', 'NEO-6M GPS', r && !r.fix && gView !== null ? gView + ' satellites heard' : 'position for every row', !r ? ['–', 'na'] : r.fix ? ['Fix', 'ok'] : gRate !== null && gRate < 100 ? ['Silent', 'bad'] : ['Searching', 'warn']],
     ['D', '#e8833a', 'DHT22', 'humidity: is the road wet?', !r ? ['–', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
     ['S', '#5c5248', 'microSD', 'full log on the card', sdState === null ? ['–', 'na'] : sdState ? ['OK', 'ok'] : ['Not found', 'bad']],
-    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' : mode === 'demo' ? 'demo, numbers invented' : 'not connected', !mode ? ['Off', 'na'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
+    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' : mode === 'demo' ? 'demo, numbers invented' : sim ? 'simulated feed' : 'not connected', !mode && !sim ? ['Off', 'na'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
   ];
   $('health').innerHTML = items.map(([l, c, k, s, [v, cl]]) => `<div class="hr"><div class="hi" style="background:${c}">${l}</div><div class="hk"><b>${k}</b><span>${s}</span></div><div class="hv ${cl}">${v}</div></div>`).join('');
-  $('tagLink').textContent = !mode ? 'offline' : mode === 'demo' ? 'demo' : 'live'; $('tagLink').className = 'tag ' + (!mode ? 'soft' : mode === 'demo' ? 'warn' : 'live');
+  const on = mode || sim;
+  $('tagLink').textContent = !on ? 'offline' : mode === 'demo' ? 'demo' : 'live'; $('tagLink').className = 'tag ' + (!on ? 'soft' : mode === 'demo' ? 'warn' : 'live');
 }
 
 // ---------- insight (purple card) ----------
@@ -431,6 +438,7 @@ async function connect() {
     stopDemo(); stopNet(); resetData(); setMode('usb');
     setStatus('USB connected · waiting for rows', 'on'); log('# port opened at 115200', 'note');
     keepReading = true; readLoop();
+    if (SIM_ON_CONNECT && !sim) startSim();
   } catch (e) { port = null; setStatus('could not open port: ' + e.message, 'warn'); log('# ' + e.message, 'err'); }
 }
 async function readLoop() {
@@ -464,7 +472,7 @@ let demoT = 0;
 function stopDemo() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; if (mode === 'demo') setMode(null); } }
 $('bDemo').onclick = () => {
   if (demoTimer) { stopDemo(); setStatus('not connected'); return; }
-  if (port) disconnect();
+  stopSim(); if (port) disconnect();
   stopNet(); resetData(); setMode('demo');
   setStatus('demo · fake rows every 2 s', 'warn');
   log('# SiltLoop Dust Box v0.4 starting', 'note'); log('# microSD OK', 'note'); sdState = true; log('# demo mode: numbers are invented', 'note');
@@ -504,11 +512,49 @@ async function netPoll(n) {
 }
 function stopNet() { if (netTimer) { clearInterval(netTimer); netTimer = null; if (mode === 'net') setMode(null); } }
 async function startNet() {
-  if (port) await disconnect(); stopDemo(); resetData(); lastTs = 0; setMode('net');
+  stopSim(); if (port) await disconnect(); stopDemo(); resetData(); lastTs = 0; setMode('net');
   log('# online: reading ' + BOX_ID + ' from ' + API, 'note');
   netTimer = setInterval(() => netPoll(60), 10000); await netPoll(360);
 }
 $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
+
+// ---------- fill-in: simulated PMS5003 dust, GPS and microSD on top of the box's real DHT22 ----------
+// S toggles it (or open live.html?sim and it starts when USB connects). Arrow up/down = dust, left/right = humidity, [ ] = temperature.
+let sim = false, simTimer = null, simT = 0, simDust = 90, simRhOff = 0, simTOff = 0, realRH = null, realT = null;
+const SIM_ON_CONNECT = new URLSearchParams(location.search).has('sim');
+function simRow() {
+  simT += 10;
+  const wake = Math.max(5, Math.round(simDust + (Math.random() - .5) * 24)), back = 60, delta = Math.max(0, wake - back);
+  const pm25 = Math.max(2, Math.round(wake * .35 + (Math.random() - .5) * 6));
+  const rh = Math.min(99, Math.max(10, (realRH ?? 55) + simRhOff + (Math.random() - .5) * 1.2));
+  const temp = (realT ?? 29.5) + simTOff + (Math.random() - .5) * .2;
+  const a = simT / 10 * 0.08, lat = 18.599 + 0.004 * Math.sin(a), lon = 73.76 + 0.005 * Math.cos(a), wet = rh >= 85;
+  log([simT, lat.toFixed(5), lon.toFixed(5), 1, wake, back, delta, pm25, rh.toFixed(1), temp.toFixed(1), wet ? 1 : 0].join(','));
+  addRow({ secs: simT, lat, lon, fix: true, wake, back, delta, pm25, rh, temp, wet });
+  if (delta >= 150 && !wet) { log('# photo trigger -> ESP32-CAM', 'note'); shots++; $('vS').textContent = shots; }
+  setStatus((port ? 'USB · ' : '') + nLines + ' rows', 'on');
+}
+function startSim() {
+  if (!port) { stopDemo(); stopNet(); }
+  sim = true; simT = 0; resetData(); setMode(port ? 'usb' : null);
+  simRow(); simTimer = setInterval(simRow, 2000);
+}
+function stopSim() {
+  if (!sim) return;
+  sim = false; clearInterval(simTimer); simTimer = null; setMode(port ? 'usb' : null);
+  if (!port) setStatus('not connected');
+}
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
+  if (e.key === 's' || e.key === 'S') { sim ? stopSim() : startSim(); return; }
+  if (!sim) return;
+  const act = {
+    ArrowUp: () => { simDust = Math.min(400, simDust + 20); }, ArrowDown: () => { simDust = Math.max(10, simDust - 20); },
+    ArrowRight: () => { simRhOff = Math.min(45, simRhOff + 5); }, ArrowLeft: () => { simRhOff = Math.max(-45, simRhOff - 5); },
+    ']': () => { simTOff += .5; }, '[': () => { simTOff -= .5; },
+  }[e.key];
+  if (act) { e.preventDefault(); act(); simRow(); }    // show the change straight away
+});
 
 setMode(null); drawAll(); renderInsight();
 // open straight into Online when the box has uploaded in the last 10 minutes

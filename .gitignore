@@ -6,3 +6,4 @@ tools/osm_raw.osm
 tools/osm_raw.json
 
 .vercel
+.env*
