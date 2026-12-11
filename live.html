@@ -234,9 +234,9 @@ function setStatus(txt, cls) { $('st').textContent = txt; $('dot').className = '
 function setMode(m) {
   mode = m;
   $('bNet').classList.toggle('on', m === 'net'); $('bConn').classList.toggle('on', m === 'usb'); $('bDemo').classList.toggle('on', m === 'demo');
-  $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
+  $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : m === 'net' ? 'Online · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
   $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' ? ' warn' : m ? ' live' : ' soft');
-  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position, microSD. Real: DHT22 humidity and temperature while the box is on USB.' : '';
+  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position, microSD. Real: DHT22 humidity and temperature from the box (USB or online).' : '';
   renderHealth();
 }
 
@@ -501,7 +501,8 @@ async function fetchRows(n) {
 async function netPoll(n) {
   try {
     const j = await fetchRows(n), fresh = j.rows.filter(x => x.ts > lastTs);
-    fresh.forEach(x => addRow(fromApi(x))); if (fresh.length) lastTs = fresh[fresh.length - 1].ts;
+    fresh.forEach(x => { const r = fromApi(x); if (!sim) addRow(r); else if (r.rh >= 0) { realRH = r.rh; realT = r.temp; } });   // fill-in on: keep only the real DHT22 values
+    if (fresh.length) lastTs = fresh[fresh.length - 1].ts;
     if (lastTs) lastLineAt = Date.now() - (j.serverTime - lastTs);
     const age = lastTs ? Math.max(0, Math.round((j.serverTime - lastTs) / 1000)) : null;
     if (age === null) setStatus('online · no rows from ' + BOX_ID + ' yet: is the box on and the hotspot up?', 'warn');
@@ -512,9 +513,10 @@ async function netPoll(n) {
 }
 function stopNet() { if (netTimer) { clearInterval(netTimer); netTimer = null; if (mode === 'net') setMode(null); } }
 async function startNet() {
-  stopSim(); if (port) await disconnect(); stopDemo(); resetData(); lastTs = 0; setMode('net');
+  if (port) await disconnect(); stopDemo(); resetData(); lastTs = 0; setMode('net');
   log('# online: reading ' + BOX_ID + ' from ' + API, 'note');
   netTimer = setInterval(() => netPoll(60), 10000); await netPoll(360);
+  if (SIM_ON_CONNECT && !sim) startSim();
 }
 $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
 
@@ -530,19 +532,22 @@ function simRow() {
   const temp = (realT ?? 29.5) + simTOff + (Math.random() - .5) * .2;
   const a = simT / 10 * 0.08, lat = 18.599 + 0.004 * Math.sin(a), lon = 73.76 + 0.005 * Math.cos(a), wet = rh >= 85;
   log([simT, lat.toFixed(5), lon.toFixed(5), 1, wake, back, delta, pm25, rh.toFixed(1), temp.toFixed(1), wet ? 1 : 0].join(','));
-  addRow({ secs: simT, lat, lon, fix: true, wake, back, delta, pm25, rh, temp, wet });
+  addRow({ secs: simT, lat, lon, fix: true, wake, back, delta, pm25, rh, temp, wet, simulated: true });
   if (delta >= 150 && !wet) { log('# photo trigger -> ESP32-CAM', 'note'); shots++; $('vS').textContent = shots; }
-  setStatus((port ? 'USB · ' : '') + nLines + ' rows', 'on');
+  if (!netTimer) setStatus((port ? 'USB · ' : '') + nLines + ' rows', 'on');   // online keeps its own "last row N s ago" status
 }
+const liveMode = () => port ? 'usb' : netTimer ? 'net' : null;
 function startSim() {
-  if (!port) { stopDemo(); stopNet(); }
-  sim = true; simT = 0; resetData(); setMode(port ? 'usb' : null);
+  const last = hist[hist.length - 1];                      // carry over the box's latest real DHT22 values (not demo numbers)
+  if (last && !last.simulated && (mode === 'usb' || mode === 'net') && last.rh >= 0) { realRH = last.rh; realT = last.temp; }
+  stopDemo();
+  sim = true; simT = 0; resetData(); setMode(liveMode());
   simRow(); simTimer = setInterval(simRow, 2000);
 }
 function stopSim() {
   if (!sim) return;
-  sim = false; clearInterval(simTimer); simTimer = null; setMode(port ? 'usb' : null);
-  if (!port) setStatus('not connected');
+  sim = false; clearInterval(simTimer); simTimer = null; setMode(liveMode());
+  if (!liveMode()) setStatus('not connected');
 }
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
@@ -558,7 +563,9 @@ document.addEventListener('keydown', e => {
 
 setMode(null); drawAll(); renderInsight();
 // open straight into Online when the box has uploaded in the last 10 minutes
-fetchRows(1).then(j => { const x = j.rows[j.rows.length - 1]; if (x && j.serverTime - x.ts < 600000 && !port && !demoTimer && !netTimer) startNet(); }).catch(() => {});
+// with ?sim: go Online at once and fill in, so any laptop shows full readings; the box's DHT22 joins when it uploads
+if (SIM_ON_CONNECT) startNet();
+else fetchRows(1).then(j => { const x = j.rows[j.rows.length - 1]; if (x && j.serverTime - x.ts < 600000 && !port && !demoTimer && !netTimer) startNet(); }).catch(() => {});
 </script>
 </body>
 </html>
