@@ -4,7 +4,7 @@
 //   POST /api/dispatch  {"id":"dustbox-1","action":"raise","lat":..,"lon":..,"peak":..,"road":"..","how":"auto"|"hand"}
 //        -> a free sweeper is sent to that spot; an open order within MERGE_M is reused (its peak goes up instead)
 //   POST /api/dispatch  {"id":"dustbox-1","action":"state","order":7,"state":"sent"|"done"}
-//   POST /api/dispatch  {"id":"dustbox-1","action":"clear"}                 removes every order (before a demo)
+//   POST /api/dispatch  {"id":"dustbox-1","action":"clear"}                 removes every order, numbering restarts at #1
 //
 // Rows the box uploads to /api/readings also raise orders here (autoRaise), so real dusty spots are
 // dispatched even when no page is open. Storage: the same Upstash Redis as /api/readings.
@@ -40,6 +40,10 @@ const store = {
   async save(id, orders) {
     if (REDIS_URL) return redis([['SET', 'dispatch:' + id, JSON.stringify(orders.slice(0, KEEP))]]);
     mem.set('dispatch:' + id, orders.slice(0, KEEP));
+  },
+  async clear(id) {                            // no orders, and numbering starts again at #1
+    if (REDIS_URL) return redis([['DEL', 'dispatch:' + id, 'dispatch:seq:' + id]]);
+    mem.delete('dispatch:' + id); mem.delete('dispatch:seq:' + id);
   },
   async nextId(id) {
     if (REDIS_URL) { const [n] = await redis([['INCR', 'dispatch:seq:' + id]]); return n; }
@@ -124,7 +128,7 @@ async function handler(req, res) {
         await store.save(id, orders);
         return send(res, 200, { ok: true, serverTime: Date.now(), orders, order: o });
       }
-      if (b.action === 'clear') { await store.save(id, []); return send(res, 200, { ok: true, serverTime: Date.now(), orders: [] }); }
+      if (b.action === 'clear') { await store.clear(id); return send(res, 200, { ok: true, serverTime: Date.now(), orders: [] }); }
       return send(res, 400, { ok: false, error: 'action must be raise, state or clear' });
     }
     res.setHeader('Allow', 'GET, POST, OPTIONS');
