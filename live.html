@@ -106,6 +106,21 @@
     #mon .note { color: var(--accent); } #mon .err { color: var(--bad); }
     .btn-mini { border: 0; background: var(--surface-2, #f6f4f0); font: inherit; font-size: 11.5px; font-weight: 500; color: #3b3e43; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
 
+    /* cleaning dispatch */
+    .dsp-sub { font-size: 12px; margin: -4px 0 12px; }
+    .dsp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+    .dsp { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+    .dsp.done { opacity: .6; }
+    .dsp-top { display: flex; align-items: center; gap: 8px; }
+    .dsp-top b { font-size: 14px; }
+    .dsp-top .muted { margin-left: auto; font-size: 11.5px; }
+    .dsp-msg { font-size: 12.5px; line-height: 1.5; color: #3b3e43; }
+    .dsp-msg a { color: inherit; }
+    .dsp-act { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dsp-act a.btn-mini { text-decoration: none; }
+    .btn-mini.go { background: var(--good-soft); color: var(--good); }
+    .dsp-empty { color: var(--muted); font-size: 12.5px; padding: 14px 0 4px; }
+
     /* help */
     details.card summary { cursor: pointer; font-size: 15px; font-weight: 600; letter-spacing: -.2px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
     details.card summary::after { content: "+"; font-weight: 400; font-size: 20px; color: var(--muted); }
@@ -197,6 +212,12 @@
     </div>
   </section>
 
+  <section class="card">
+    <div class="card-h"><h2>Cleaning dispatch</h2><div class="actions"><span class="tag soft" id="tagDsp">no orders</span><button class="btn-mini" id="bDsp">Dispatch to current spot</button></div></div>
+    <div class="dsp-sub muted">Road dust at 150 µg/m³ or more on a dry road raises an order: the nearest free sweeper is sent to that spot, with a message for its driver.</div>
+    <div class="dsp-list" id="dspList"><div class="dsp-empty">No orders yet. They appear here when the box finds a dusty stretch.</div></div>
+  </section>
+
   <details class="card">
     <summary>How to read the numbers</summary>
     <div class="help">
@@ -267,6 +288,7 @@ function addRow(r) {
   rows.push(r); hist.push(r); if (hist.length > 360) hist.shift(); nLines++; lastLineAt = Date.now();
   if (r.ts && r.delta >= 150 && !r.wet) { shots++; $('vS').textContent = shots; }   // online rows: same rule the box uses to fire the camera
   render(r); $('bCsv').disabled = false;
+  maybeDispatch(r);
 }
 
 function resetData() {
@@ -418,6 +440,13 @@ function drawMap() {
   if (P.length > 1) { g.strokeStyle = 'rgba(91,79,245,.35)'; g.lineWidth = 3; path(P.map(p => [p[0], p[1]])); g.stroke(); }
   for (const [x, z, r] of P) { g.fillStyle = r.wet ? '#9db6ea' : dColor(r.delta); g.beginPath(); g.arc(sx(x), sy(z), 4.2, 0, 7); g.fill(); }
   if (P.length) { const [x, z, r] = P[P.length - 1]; g.fillStyle = '#fff'; g.beginPath(); g.arc(sx(x), sy(z), 9, 0, 7); g.fill(); g.fillStyle = ACC; g.beginPath(); g.arc(sx(x), sy(z), 6, 0, 7); g.fill(); }
+  for (const o of orders) {                                  // dispatch targets: a square with the sweeper's name
+    const [x, z] = toXZ(o), X = sx(x), Y = sy(z), done = o.state === 'done';
+    g.fillStyle = '#fff'; g.fillRect(X - 8, Y - 8, 16, 16);
+    g.fillStyle = done ? '#1f9d55' : '#e8833a'; g.fillRect(X - 6, Y - 6, 12, 12);
+    g.font = '600 10.5px Inter, system-ui'; const t = o.veh + (done ? ' ✓' : ''), tw = g.measureText(t).width;
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(X + 10, Y - 8, tw + 8, 16); g.fillStyle = '#17271f'; g.fillText(t, X + 14, Y + 4);
+  }
   $('mapMsg').hidden = P.length > 0;
   $('mapMsg').textContent = !hist.length ? 'waiting for readings…' : 'no GPS fix yet: the dots appear once the GPS sees the sky';
 }
@@ -519,6 +548,76 @@ async function startNet() {
   if (SIM_ON_CONNECT && !sim) startSim();
 }
 $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
+
+// ---------- cleaning dispatch: dusty spot -> order for the nearest free sweeper, with a message for its driver ----------
+const DSP_LINE = 150, DSP_MERGE_M = 300, FLEET = ['SW-01', 'SW-02'];
+const orders = []; let dspSeq = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const distM = (a, b) => Math.hypot((a.lat - b.lat) * 111320, (a.lon - b.lon) * 111320 * Math.cos(a.lat * Math.PI / 180));
+function nearestRoad(lat, lon) {
+  if (!AREA) return null;
+  const c = AREA.center, k = Math.cos(c.lat * Math.PI / 180), px = (lon - c.lon) * 111320 * k, pz = (c.lat - lat) * 111320;
+  let best = null;
+  for (const r of AREA.roads) {
+    if (!r.name) continue;
+    for (let i = 1; i < r.pts.length; i++) {
+      const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1;
+      const u = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / L)), d = Math.hypot(px - ax - u * dx, pz - az - u * dz);
+      if (!best || d < best.d) best = { name: r.name, d };
+    }
+  }
+  return best;
+}
+function raiseOrder(r, how) {
+  const busy = new Set(orders.filter(o => o.state !== 'done').map(o => o.veh));
+  const veh = FLEET.find(v => !busy.has(v)) || FLEET[dspSeq % FLEET.length];
+  const road = nearestRoad(r.lat, r.lon);
+  const o = { id: ++dspSeq, veh, lat: r.lat, lon: r.lon, road: road ? road.name : 'lane near ' + r.lat.toFixed(4) + ', ' + r.lon.toFixed(4),
+    off: road ? Math.round(road.d) : null, peak: r.delta, t: Date.now(), state: 'new', how };
+  orders.unshift(o);
+  log(`# dispatch #${o.id}: ${veh} -> ${o.road} (${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}), road dust ${o.peak}`, 'note');
+  renderDispatch(); drawMap();
+}
+function maybeDispatch(r) {
+  if (!r.fix || r.wet || r.wake < 0 || r.delta < DSP_LINE) return;
+  const near = orders.find(o => o.state !== 'done' && distM(o, r) < DSP_MERGE_M);
+  if (near) { if (r.delta > near.peak) { near.peak = r.delta; renderDispatch(); } return; }   // same stretch: keep one order
+  raiseOrder(r, 'auto');
+}
+function orderText(o) {
+  return `SiltLoop cleaning order #${o.id}\nVehicle: ${o.veh}\nGo to: ${o.road}, Wakad, Pune\nMap: https://www.google.com/maps?q=${o.lat.toFixed(5)},${o.lon.toFixed(5)}\n` +
+    `Road dust: ${o.peak} µg/m³ (action line ${DSP_LINE})\nTask: sweep and water this stretch, then reply DONE.`;
+}
+const STATE = { new: ['Order raised', 'warn'], sent: ['Message sent', ''], done: ['Cleaned', 'live'] };
+function renderDispatch() {
+  const open = orders.filter(o => o.state !== 'done').length, done = orders.length - open;
+  $('tagDsp').textContent = orders.length ? `${open} open · ${done} cleaned` : 'no orders';
+  $('tagDsp').className = 'tag ' + (open ? 'warn' : orders.length ? 'live' : 'soft');
+  if (!orders.length) { $('dspList').innerHTML = '<div class="dsp-empty">No orders yet. They appear here when the box finds a dusty stretch.</div>'; return; }
+  $('dspList').innerHTML = orders.slice(0, 12).map(o => {
+    const [st, cl] = STATE[o.state], ll = o.lat.toFixed(5) + ',' + o.lon.toFixed(5);
+    return `<div class="dsp${o.state === 'done' ? ' done' : ''}" data-id="${o.id}">
+      <div class="dsp-top"><b>${esc(o.veh)}</b><span class="tag ${cl}">${st}</span><span class="muted">#${o.id} · ${new Date(o.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span></div>
+      <div class="dsp-msg">Go to <b>${esc(o.road)}</b> · <a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener">${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}</a><br>
+        Road dust <b>${o.peak}</b> µg/m³ · ${o.how === 'auto' ? 'raised by the box' : 'raised by hand'} · sweep and water this stretch.</div>
+      <div class="dsp-act">${o.state !== 'done' ? `<a class="btn-mini go" data-act="wa" href="https://wa.me/?text=${encodeURIComponent(orderText(o))}" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button class="btn-mini" data-act="copy">Copy message</button><button class="btn-mini" data-act="done">Mark cleaned</button>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+$('dspList').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const o = orders.find(x => x.id === +b.closest('.dsp').dataset.id); if (!o) return;
+  if (b.dataset.act === 'wa') { o.state = 'sent'; log(`# dispatch #${o.id}: message sent to ${o.veh}`, 'note'); }
+  if (b.dataset.act === 'copy') { navigator.clipboard?.writeText(orderText(o)); if (o.state === 'new') o.state = 'sent'; b.textContent = 'Copied'; setTimeout(renderDispatch, 900); return; }
+  if (b.dataset.act === 'done') { o.state = 'done'; log(`# dispatch #${o.id}: ${o.veh} cleaned ${o.road}`, 'note'); }
+  setTimeout(() => { renderDispatch(); drawMap(); }, 0);
+});
+$('bDsp').onclick = () => {
+  const r = [...hist].reverse().find(h => h.fix && h.lat && h.lon);
+  if (!r) { log('# dispatch: no GPS position yet, nothing to send a sweeper to', 'err'); $('bDsp').textContent = 'No GPS position yet'; setTimeout(() => $('bDsp').textContent = 'Dispatch to current spot', 1800); return; }
+  raiseOrder(r, 'hand');
+};
 
 // ---------- fill-in: simulated PMS5003 dust, GPS and microSD on top of the box's real DHT22 ----------
 // S toggles it (or open live.html?sim and it starts when USB connects). Arrow up/down = dust, left/right = humidity, [ ] = temperature.
