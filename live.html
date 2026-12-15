@@ -48,6 +48,13 @@
     .tag.bad { background: var(--bad-soft); color: var(--bad); }
     .tag.wet { background: #e6efff; color: #2f5fd0; }
     .tag.soft { background: var(--surface-2); color: var(--muted); }
+    body.auth-wait .wrap { visibility: hidden; }
+    .mechip { display: inline-flex; align-items: center; gap: 9px; background: var(--surface); border-radius: 999px; padding: 4px 4px 4px 5px; box-shadow: var(--shadow); }
+    .mechip[hidden] { display: none; }
+    .mav { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 650; font-size: 12px; background: linear-gradient(145deg, #7a70ff, #4b3fe0); }
+    .mechip b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.2; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mechip small { display: block; font-size: 10.5px; color: var(--muted); }
+    .pill[hidden] { display: none; }
     .nosup { background: var(--today-soft); color: #7a4a10; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12.5px; display: none; }
 
     /* KPI row */
@@ -266,7 +273,7 @@
     @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row2, .row3, .db-grid, .flow { grid-template-columns: minmax(0, 1fr); } .fs::after { display: none; } .kpi-v b { font-size: 32px; } .simpad { right: 10px; bottom: 10px; } }
   </style>
 </head>
-<body>
+<body class="auth-wait">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
   <symbol id="i-dust" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></symbol>
@@ -295,10 +302,13 @@
       <span class="status"><i class="dot" id="dot"></i><span id="st">Not connected</span></span>
       <div class="seg"><button id="bNet">Online</button><button id="bConn">USB</button><button id="bDemo">Demo</button></div>
       <button class="pill" id="bCsv" disabled>Download CSV</button>
-      <a class="pill dark" href="index.html#scene=5">← Digital twin</a>
+      <a class="pill" href="index.html#scene=5">← Digital twin</a>
+      <a class="pill" id="lnkAdmin" href="admin.html" hidden>Control room</a>
+      <span class="mechip" id="meChip" hidden><span class="mav" id="meAv">U</span><span><b id="meName">–</b><small id="meRole">User</small></span><button class="pill dark" id="bOut">Sign out</button></span>
     </div>
   </header>
 
+  <div class="nosup" id="noBox">No Dust Box is on your account yet. Ask the admin to tick one for you in the control room.</div>
   <div class="nosup" id="nosup">This browser cannot talk to USB ports. Use <b>Chrome</b> or <b>Edge</b> on a laptop for USB. Online mode works everywhere, including phones.</div>
 
   <section class="kpis">
@@ -413,14 +423,14 @@
       <a class="db" id="lnkRows" href="/api/readings?id=dustbox-1&amp;n=20" target="_blank" rel="noopener">
         <div class="db-i" style="background:#5b4ff5"><svg><use href="#i-code"/></svg></div>
         <b>Readings API</b>
-        <span>Raw JSON, the newest 20 rows. Anyone can read; only the box can write (it sends a device key).</span>
+        <span>Raw JSON, the newest 20 rows. Read only when signed in. The box writes with its device key; this page, signed in, passes on its USB rows.</span>
         <small id="dbRows">–</small>
         <em>Open JSON ↗</em>
       </a>
       <a class="db" id="lnkDsp" href="/api/dispatch?id=dustbox-1" target="_blank" rel="noopener">
         <div class="db-i" style="background:#e8833a"><svg><use href="#i-list"/></svg></div>
         <b>Dispatch API</b>
-        <span>Cleaning orders and workers as JSON. Open to read and change: no login yet.</span>
+        <span>Cleaning orders and workers as JSON. Read and changed only when signed in, and only for your own boxes.</span>
         <small id="dbOrders">–</small>
         <em>Open JSON ↗</em>
       </a>
@@ -433,6 +443,7 @@
       <b>Road dust</b> is the number that matters: dust the road itself throws up (wake sensor behind the tyre minus background). Under 50 is a clean road; 150 and above makes the box take a photo and raises a cleaning order. At 85 % humidity or more the road counts as wet and the score is paused.
       <b>No sensor</b> in Wake PM10 means the PMS5003 is not answering: TX to RX2 (D16), RX to TX2 (D17), VCC on VIN 5 V. <b>No reply</b> for the DHT22 means nothing on D21.
       GPS <i>searching</i> means the module is alive but has no satellites yet (indoors this never ends; outside 2 to 15 minutes the first time). <i>Silent</i> means no text at all arrives: the module has no power or its TX is not on D26.
+      <br><br><b>Sign-in</b>: this page needs an account (login.html). A user sees the Dust Boxes the admin gave them; the admin sees every box and has the control room (admin.html). With the box on USB, each real reading is also passed on to the online database, so the control room shows it; values added with the keypad go with it, marked "by hand". Demo and demo-feed readings stay on this page.
       <br><br><b>Demo feed (simulated)</b>: press <kbd>C</kbd> to connect (or open <code>live.html?sim</code>) and <kbd>D</kbd> to disconnect. Connect shows "Connecting…" for about 3 s, then normal room readings made by this page, with small natural ups and downs, at Convocation Hall, IIT Bombay (19.13195° N, 72.91430° E, location set by hand). Disconnect clears every reading and the location. If the box is on USB at the same time, humidity and temperature follow its real DHT22. The keypad adds to the readings: <kbd>8</kbd> / <kbd>2</kbd> road dust, <kbd>6</kbd> / <kbd>4</kbd> (or <kbd>→</kbd> / <kbd>←</kbd>) humidity, <kbd>]</kbd> / <kbd>[</kbd> temperature, <kbd>5</kbd> back to normal.
       <br><br><b>Online</b> (box on the bus): turn on the phone hotspot named in the firmware; the box joins it, uploads every 30 s and keeps up to 30 minutes of rows if the signal drops. This page switches to Online by itself when the box has uploaded in the last 10 minutes.
       <br><b>USB</b> (bench):
@@ -466,10 +477,33 @@ const hist = [], rows = [];
 let port = null, reader = null, keepReading = false, demoTimer = null, shots = 0, nLines = 0, lastLineAt = 0;
 let gpsDiag = { rate: null, inView: null };   // from the firmware's "# GPS:" health line (USB) or each uploaded row (online)
 let sdState = null, mode = null, chartKey = 'delta';
+let ME = null, relayState = null, relayErr = '';       // the signed-in account; whether USB rows reach the online database
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ACC = css('--accent') || '#5b4ff5', ORA = css('--today') || '#e8833a';
 
 if (!('serial' in navigator)) { $('nosup').style.display = 'block'; $('bConn').disabled = true; }
+
+// ---------- sign-in: this is the user page (login.html). The readings and dispatch APIs answer only a signed-in account ----------
+// A user sees only the boxes the admin gave them; an admin sees every box (and gets a link to the control room).
+const never = () => new Promise(() => {});
+const AUTH = location.protocol === 'file:' ? Promise.resolve(null).finally(() => document.body.classList.remove('auth-wait'))
+  : fetch('/api/auth', { cache: 'no-store' }).then(r => r.json()).then(j => {
+    if (!j.ok) throw new Error(j.error || 'no answer');
+    if (!j.user) { location.replace('login.html?next=' + encodeURIComponent(location.pathname + location.search)); return never(); }
+    ME = j.user;
+    if (ME.role !== 'admin' && !ME.boxes.includes(BOX_ID)) {
+      if (ME.boxes.length) { const q = new URLSearchParams(location.search); q.set('box', ME.boxes[0]); location.replace(location.pathname + '?' + q); return never(); }
+      $('noBox').style.display = 'block';
+    }
+    $('meChip').hidden = false; $('meName').textContent = ME.name; $('meAv').textContent = (ME.name || ME.u).trim()[0].toUpperCase();
+    $('meRole').textContent = ME.role === 'admin' ? 'Admin' : 'User · ' + ME.u; $('lnkAdmin').hidden = ME.role !== 'admin';
+    return ME;
+  }).catch(e => { log('# sign-in check failed: ' + e.message + ' · USB still works, online features do not', 'err'); return null; })
+    .finally(() => document.body.classList.remove('auth-wait'));
+$('bOut').onclick = async () => {
+  try { await fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }); } catch {}
+  location.replace('login.html');
+};
 
 function log(s, cls) {
   const m = $('mon'); const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = s; m.appendChild(d);
@@ -483,11 +517,12 @@ function setMode(m) {
   renderHealth(); drawMap();
 }
 function updateSrcTag() {
-  const m = mode, a = !sim && (m === 'usb' || m === 'net') && adjOn(), sg = v => (v >= 0 ? '+' : '') + v;
+  const m = mode, a = !sim && (m === 'usb' || m === 'net') && (adjOn() || Boolean(hist.length && hist[hist.length - 1].handAdded)), sg = v => (v >= 0 ? '+' : '') + v;
   $('srcTag').textContent = sim ? 'Simulated room readings' + (adjOn() ? ' · adjusted by hand' : '') : m === 'demo' ? 'Demo · invented numbers' : a ? (m === 'usb' ? 'USB' : 'Online') + ' · adjusted by hand' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
   $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' || a ? ' warn' : m ? ' live' : ' soft');
   $('srcTag').title = sim ? 'Demo feed: readings made by this page (a normal room with small natural changes), location set by hand at Convocation Hall, IIT Bombay.' + (port ? ' Humidity and temperature follow the box\'s real DHT22.' : '')
-    : a ? `Real readings from the box with values added by hand: road dust ${sg(adj.dust)} µg/m³, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C. Press 5 for the real values.` : '';
+    : a ? (adjOn() ? `Real readings from the box with values added by hand: road dust ${sg(adj.dust)} µg/m³, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C. Press 5 for the real values.`
+      : 'Real readings from the box; the laptop with the box on USB added values by hand (marked ✎).') : '';
 }
 
 function handleLine(line) {
@@ -510,7 +545,8 @@ function handleLine(line) {
   log(line);
   const r = { secs: +f[0], lat: +f[1], lon: +f[2], fix: f[3] === '1', wake: +f[4], back: +f[5], delta: +f[6], pm25: +f[7], rh: +f[8], temp: +f[9], wet: f[10] === '1' };
   if (Number.isNaN(r.delta)) return;
-  addRow(applyAdj(r));
+  const shownRow = applyAdj(r); addRow(shownRow);
+  if (mode === 'usb') relayRow(shownRow);              // real USB rows only; Demo and the demo feed stay on this page
 }
 
 function addRow(r) {
@@ -532,7 +568,7 @@ function resetData() {
 // ---------- tiles ----------
 function render(r, replace) {
   $('vD').textContent = r.delta;
-  const ad = r.adj ? r.adj.dust : 0; $('adjD').hidden = !ad; $('adjD').textContent = '+' + ad + ' by hand';
+  const ad = (r.adj ? r.adj.dust : 0) + (r.handAdded ? r.handAdded.dust : 0); $('adjD').hidden = !ad; $('adjD').textContent = '+' + ad + ' by hand';
   const prev = hist.slice(-7, -1).map(h => h.delta), avg = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : null;
   if (avg !== null && avg > 0) {
     const pc = Math.round((r.delta - avg) / avg * 100);
@@ -545,9 +581,9 @@ function render(r, replace) {
   $('vB').textContent = r.back < 0 ? 'no sensor' : r.back; $('vP').textContent = r.wake < 0 ? '–' : r.pm25;
   $('vH').textContent = r.rh < 0 ? '–' : r.rh.toFixed(0); $('vT').textContent = r.temp < 0 && r.rh < 0 ? '–' : r.temp.toFixed(1);
   $('tagH').textContent = r.rh < 0 ? 'no DHT22' : r.wet ? 'wet' : 'dry'; $('tagH').className = 'tag ' + (r.rh < 0 ? 'bad' : r.wet ? 'wet' : 'live');
-  $('vN').textContent = nLines;
+  $('vN').textContent = nLines; updateSrcTag();
   const tb = $('rows'); const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${r.ts || r.at ? new Date(r.ts || r.at).toLocaleTimeString() : r.secs + ' s'}${r.adjusted ? ' <span class="adjm" title="adjusted by hand">✎</span>' : ''}</td><td>${r.wake}</td><td>${r.back}</td><td class="${r.delta >= 150 && !r.wet ? 'hot' : ''}"><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
+  tr.innerHTML = `<td>${r.ts || r.at ? new Date(r.ts || r.at).toLocaleTimeString() : r.secs + ' s'}${r.adjusted || r.handAdded ? ' <span class="adjm" title="adjusted by hand">✎</span>' : ''}</td><td>${r.wake}</td><td>${r.back}</td><td class="${r.delta >= 150 && !r.wet ? 'hot' : ''}"><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
   if (replace && tb.firstChild) tb.replaceChild(tr, tb.firstChild); else tb.insertBefore(tr, tb.firstChild); while (tb.children.length > 120) tb.removeChild(tb.lastChild);
   drawAll(); renderHealth(); renderInsight();
 }
@@ -565,7 +601,7 @@ function renderHealth() {
     sdState === true && !sim
       ? ['S', '#5c5248', 'microSD', 'full log on the card', ['OK', 'ok']]
       : ['S', '#5c5248', 'Data log', (sim ? 'every reading kept by this page · Download CSV' : mode === 'net' ? 'saved in the online database' : mode === 'usb' ? 'saved on this laptop · Download CSV' : 'every row kept by this page') + (sdState === false && !sim ? ' · no microSD' : ''), !r ? ['–', 'na'] : ['Working', 'ok']],
-    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' : mode === 'demo' ? 'demo, numbers invented' : sim ? 'demo feed · simulated readings' : 'not connected', !mode && !sim ? ['Off', 'na'] : sim ? ['Running', 'ok'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
+    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' + (relayState === true ? ' · shared online' : relayState === false ? ' · not shared online: ' + relayErr : '') : mode === 'demo' ? 'demo, numbers invented' : sim ? 'demo feed · simulated readings' : 'not connected', !mode && !sim ? ['Off', 'na'] : sim ? ['Running', 'ok'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
   ];
   $('health').innerHTML = items.map(([l, c, k, s, [v, cl]]) => `<div class="hr"><div class="hi" style="background:${c}">${l}</div><div class="hk"><b>${k}</b><span>${s}</span></div><div class="hv ${cl}">${v}</div></div>`).join('');
   const on = mode || sim;
@@ -741,7 +777,7 @@ async function openPort(p, auto) {
     log('# ' + e.message, 'err'); return;
   }
   port = p; manualOff = false; adj.dust = adj.rh = adj.t = 0;          // a fresh start shows the real room readings
-  stopDemo(); stopNet(); resetData(); setMode('usb');
+  stopDemo(); stopNet(); resetData(); relayState = null; setMode('usb');
   setStatus('box connected · first reading within 10 s', 'on'); log('# box connected over USB' + (auto ? ' (automatically)' : '') + ', 115200 baud', 'note');
   keepReading = true; readLoop();
 }
@@ -813,8 +849,18 @@ const BOX_ID = (new URLSearchParams(location.search).get('box') || 'dustbox-1').
 $('boxName').textContent = BOX_ID;
 let netTimer = null, lastTs = 0;
 const fmtAge = s => s < 120 ? s + ' s' : s < 7200 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h';
-const fromApi = x => ({ ts: x.ts, secs: x.secs, lat: x.lat ?? 0, lon: x.lon ?? 0, fix: !!x.fix, wake: x.wake ?? -1, back: x.back ?? -1, delta: x.delta ?? 0,
-  pm25: x.pm25 ?? 0, rh: x.rh ?? -1, temp: x.temp ?? -1, wet: !!x.wet, gpsRate: x.gpsRate ?? null, inView: x.inView ?? null });
+function fromApi(x) {
+  const r = { ts: x.ts, secs: x.secs, lat: x.lat ?? 0, lon: x.lon ?? 0, fix: !!x.fix, wake: x.wake ?? -1, back: x.back ?? -1, delta: x.delta ?? 0,
+    pm25: x.pm25 ?? 0, rh: x.rh ?? -1, temp: x.temp ?? -1, wet: !!x.wet, gpsRate: x.gpsRate ?? null, inView: x.inView ?? null };
+  const a = x.added;                                    // a USB page added this by hand (see relayRow): show it, marked, as that page did
+  if (a && (a.dust || a.rh || a.t)) {
+    r.handAdded = { dust: a.dust || 0, rh: a.rh || 0, t: a.t || 0 };
+    if (r.wake >= 0 && a.dust) { r.wake += a.dust; r.delta += a.dust; r.pm25 += Math.round(a.dust * .35); }
+    if (r.rh >= 0 && a.rh) { r.rh = Math.min(100, Math.max(0, r.rh + a.rh)); r.wet = r.rh >= 85; }
+    if (r.rh >= 0 && a.t) r.temp += a.t;
+  }
+  return r;
+}
 async function fetchRows(n) {
   const r = await fetch(API + '?id=' + BOX_ID + '&n=' + n, { cache: 'no-store' });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'HTTP ' + r.status); return j;
@@ -839,6 +885,34 @@ async function startNet() {
   netTimer = setInterval(() => netPoll(60), 10000); await netPoll(360);
 }
 $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
+
+// ---------- USB rows go on to the online database, so the control room (admin.html) and other laptops see them ----------
+// Only the box's own values are stored; anything the keypad added travels next to them as "added" and is shown as "by hand".
+const relayQ = []; let relayBusy = false;
+function relayRow(r) {
+  if (!ME) return;
+  const x = r.raw || r;
+  relayQ.push({ secs: x.secs, lat: x.lat, lon: x.lon, fix: x.fix ? 1 : 0, wake: x.wake, back: x.back, delta: x.delta, pm25: x.pm25, rh: x.rh, temp: x.temp, wet: x.wet ? 1 : 0,
+    ...(r.adjusted ? { added: { dust: r.adj.dust, rh: r.adj.rh, t: r.adj.t } } : {}) });
+  if (relayQ.length > 60) relayQ.splice(0, relayQ.length - 60);
+  flushRelay();
+}
+async function flushRelay() {
+  if (relayBusy || !relayQ.length) return; relayBusy = true;
+  const batch = relayQ.splice(0, 30);
+  try {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: BOX_ID, now: batch[batch.length - 1].secs, rows: batch }) });
+    const j = await res.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || 'HTTP ' + res.status);
+    if (relayState !== true) log('# USB rows are shared with the online database: the control room sees them', 'note');
+    relayState = true;
+  } catch (e) {
+    relayQ.unshift(...batch); if (relayQ.length > 60) relayQ.splice(0, relayQ.length - 60);
+    if (relayState !== false || relayErr !== e.message) log('# could not share rows online: ' + e.message, 'err');
+    relayState = false; relayErr = e.message;
+  } finally { relayBusy = false; renderHealth(); }
+  if (relayState && relayQ.length) flushRelay();
+}
 
 // ---------- cleaning dispatch: dusty spot -> order for a worker on duty, with a WhatsApp message ----------
 // Orders and workers live on the server (/api/dispatch), so every laptop sees the same list. Who raises orders:
@@ -1003,7 +1077,7 @@ $('crewForm').addEventListener('submit', e => {
     .catch(err => { $('wErr').textContent = err.message; }).finally(() => { $('wAdd').disabled = false; });
 });
 renderWorkers();
-dspPoll(); setInterval(dspPoll, 4000);
+AUTH.then(() => { dspPoll(); setInterval(dspPoll, 4000); });
 
 // ---------- where the data lives: links and a live check (no secrets on this page) ----------
 for (const [id, k] of [['kRows', 'dustbox:'], ['kOrd', 'dispatch:'], ['kFleet', 'fleet:']]) $(id).textContent = k + BOX_ID;
@@ -1015,7 +1089,13 @@ async function dbCheck() {
     $('tagDb').textContent = 'database answering'; $('tagDb').className = 'tag live';
   } catch (e) { $('dbRows').textContent = 'not answering: ' + e.message; $('tagDb').textContent = e.message === 'no database yet' ? 'no database connected' : 'not answering'; $('tagDb').className = 'tag bad'; }
 }
-dbCheck(); setInterval(dbCheck, 30000);
+AUTH.then(() => { dbCheck(); setInterval(dbCheck, 30000); });
+// the box's name and, for an added box, its own spot from the box list (dustbox-1 keeps Convocation Hall)
+AUTH.then(me => me && fetch('/api/boxes', { cache: 'no-store' }).then(r => r.json()).then(j => {
+  const b = j.ok && j.boxes.find(x => x.id === BOX_ID); if (!b) return;
+  $('boxName').textContent = b.name + ' · ' + b.id;
+  if (!b.builtIn && b.lat !== null && b.lon !== null) { Object.assign(SPOT, { lat: b.lat, lon: b.lon, name: b.place || b.name, short: b.place || b.name }); drawMap(); }
+})).catch(() => {});
 
 // ---------- demo feed: C connects, D disconnects ----------
 // C shows "Connecting…" for about 3 s, then normal room readings made by this page, with small natural ups and downs,
@@ -1039,7 +1119,7 @@ function simRow() {
   setStatus('Connected · ' + nLines + (nLines === 1 ? ' reading' : ' readings'), 'on');
 }
 const liveMode = () => port ? 'usb' : netTimer ? 'net' : null;
-const CONNECT_STEPS = [[0, 'Connecting to Dust Box…', 30], [1000, 'Initializing sensors…', 65], [2000, 'Locating · Convocation Hall, IIT Bombay', 100], [3000, null, 100]];
+const CONNECT_STEPS = [[0, 'Connecting to Dust Box…', 30], [1000, 'Initializing sensors…', 65], [2000, () => 'Locating · ' + SPOT.name, 100], [3000, null, 100]];
 function showConn(text, off) { clearTimeout(hideConnT); $('connT').textContent = text; $('conn').classList.toggle('off', Boolean(off)); $('conn').hidden = false; }
 function startSim() {                                       // C
   if (sim || connecting) return;
@@ -1049,7 +1129,7 @@ function startSim() {                                       // C
   $('connBar').style.width = '0';
   let i = 0;
   const step = () => {
-    const [at, text, pct] = CONNECT_STEPS[i];
+    const [at, t, pct] = CONNECT_STEPS[i], text = typeof t === 'function' ? t() : t;
     if (text) { showConn(text); setStatus(text, 'warn'); log('# ' + text, 'note'); }
     $('connBar').style.width = pct + '%';
     if (++i < CONNECT_STEPS.length) { connecting = setTimeout(step, CONNECT_STEPS[i][0] - at); return; }
@@ -1129,6 +1209,7 @@ setMode(null); drawAll(); renderInsight();
 // 2. else open straight into Online when the box has uploaded in the last 10 minutes
 // (?sim connects the demo feed at once, like pressing C)
 (async () => {
+  await AUTH;
   if (SIM_ON_CONNECT) { startSim(); return; }
   const known = 'serial' in navigator ? await navigator.serial.getPorts().catch(() => []) : [];
   if (known.length) { setStatus('box found on USB · connecting…', 'warn'); await openPort(known[0], true); if (port) return; }

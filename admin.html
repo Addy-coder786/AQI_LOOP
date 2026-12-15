@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiltLoop · control room</title>
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    html, body { height: auto; min-height: 100%; overflow: auto; }
+    body { font-size: 12.5px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    .wrap { max-width: 1480px; margin: 0 auto; padding: 18px 18px 30px; display: flex; flex-direction: column; gap: 14px; }
+    body.wait .wrap { visibility: hidden; }
+    h1 { margin: 0; font-size: 25px; font-weight: 650; letter-spacing: -.7px; }
+    h2 { margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -.2px; }
+    h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
+    .muted { color: var(--muted); }
+    .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; backdrop-filter: none; }
+    .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .flex { display: flex; flex-direction: column; }
+    .grow { flex: 1; }
+    code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); padding: 2px 7px; border-radius: 6px; color: #3b3e43; }
+
+    /* header */
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 2px 4px 0; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #2b2e35, #121316); box-shadow: 0 8px 20px rgba(20,22,26,.25); }
+    .logo svg { width: 24px; height: 24px; }
+    .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .loc { display: inline-flex; align-items: center; gap: 4px; color: #3b3e43; font-weight: 500; background: var(--surface); border-radius: 999px; padding: 2px 10px 2px 7px; box-shadow: var(--shadow); }
+    .loc svg { width: 13px; height: 13px; color: var(--bad); }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #3b3e43; background: var(--surface); border-radius: 999px; padding: 9px 14px; box-shadow: var(--shadow); max-width: 420px; }
+    .status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+    .dot.on { background: var(--good); box-shadow: 0 0 0 4px var(--good-soft); animation: pulse 2s infinite; }
+    .dot.warn { background: var(--today); box-shadow: 0 0 0 4px var(--today-soft); }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(31,157,85,.08); } }
+    .pill { border: 0; background: var(--surface); color: var(--text); font: inherit; font-weight: 500; font-size: 12.5px; padding: 9px 15px; border-radius: 999px; cursor: pointer; box-shadow: var(--shadow); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .pill:hover { background: var(--surface-2); }
+    .pill.dark { background: var(--text); color: #fff; box-shadow: none; }
+    .pill.dark:hover { background: #2b2e33; }
+    .pill.red { color: var(--bad); }
+    .pill:disabled { opacity: .45; cursor: default; }
+    .me { display: inline-flex; align-items: center; gap: 9px; background: var(--surface); border-radius: 999px; padding: 4px 4px 4px 5px; box-shadow: var(--shadow); }
+    .me .av { width: 32px; height: 32px; }
+    .me div b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+    .me div span { display: block; font-size: 10.5px; color: var(--muted); }
+    .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 650; font-size: 12px; flex: 0 0 auto; background: linear-gradient(145deg, #7a70ff, #4b3fe0); }
+    .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+    .tag.live { background: var(--good-soft); color: var(--good); }
+    .tag.warn { background: var(--today-soft); color: #b85d1c; }
+    .tag.bad { background: var(--bad-soft); color: var(--bad); }
+    .tag.wet { background: #e6efff; color: #2f5fd0; }
+    .tag.soft { background: var(--surface-2); color: var(--muted); }
+    .tag.dark { background: var(--text); color: #fff; }
+
+    /* all boxes together */
+    .sec-h { display: flex; align-items: baseline; gap: 10px; padding: 4px 4px 0; flex-wrap: wrap; }
+    .sec-h h2 { font-size: 17px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .kpi { position: relative; overflow: hidden; min-height: 132px; padding: 15px 18px; }
+    .kpi-h { display: flex; justify-content: space-between; align-items: center; color: #3b3e43; font-size: 13px; font-weight: 500; gap: 8px; }
+    .kpi-h > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+    .ki { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+    .ki svg { width: 15px; height: 15px; }
+    .ki.blue { background: #e6efff; color: #2f6fde; } .ki.ora { background: var(--today-soft); color: var(--today); } .ki.grn { background: var(--good-soft); color: var(--good); }
+    .kpi-v { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; }
+    .kpi-v b { font-size: 38px; font-weight: 550; letter-spacing: -1.7px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .kpi-v small { font-size: 12.5px; color: var(--muted); }
+    .kpi-b { margin-top: 9px; font-size: 12px; color: var(--muted); }
+    .kpi-b span { color: #3b3e43; font-weight: 500; }
+    .kpi.hero { background: linear-gradient(155deg, #1d1f24, #2a2d34); color: #fff; }
+    .kpi.hero .kpi-h, .kpi.hero .kpi-b span { color: #fff; }
+    .kpi.hero .kpi-b, .kpi.hero .kpi-v small { color: rgba(255,255,255,.62); }
+    .kpi.hero .ki { background: rgba(255,255,255,.12); color: #fff; }
+    .slots { display: flex; gap: 4px; margin-top: 10px; }
+    .slots i { flex: 1; height: 6px; border-radius: 6px; background: rgba(255,255,255,.14); }
+    .slots i.reg { background: rgba(255,255,255,.45); } .slots i.on { background: #4ed38a; }
+    .hand { font-size: 10.5px; font-weight: 600; color: #b85d1c; background: var(--today-soft); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+
+    /* map + boxes */
+    .rowA { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+    .mapwrap { position: relative; flex: 1 1 auto; min-height: 420px; border-radius: var(--radius-sm); overflow: hidden; background: #f4f1ec; }
+    .mapwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mapwrap.pick canvas { cursor: crosshair; }
+    .mapmsg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(255,255,255,.95); border-radius: 999px; padding: 7px 14px; font-size: 12px; color: #3b3e43; box-shadow: var(--shadow); white-space: nowrap; }
+    .mapwrap.pick .mapmsg { background: var(--text); color: #fff; }
+    .mlegend { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+    .ramp { width: 90px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #85c99b, #f0cf62, #f09c54, #e5484d, #a0283c); }
+    .gdot { width: 10px; height: 10px; border-radius: 50%; background: #a3a6aa; display: inline-block; }
+    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; align-content: start; }
+    .tile { position: relative; overflow: hidden; text-align: left; font: inherit; color: inherit; border: 1.5px solid var(--line); background: var(--surface); border-radius: 16px; padding: 12px 13px 12px; min-height: 124px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: .15s; }
+    .tile:hover { border-color: #cfc9c0; box-shadow: var(--shadow); }
+    .tile.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .t-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .t-h b { font-size: 13.5px; font-weight: 600; }
+    .t-p { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-v { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; position: relative; z-index: 1; }
+    .t-v i { width: 10px; height: 10px; border-radius: 50%; align-self: center; }
+    .t-v b { font-size: 26px; font-weight: 560; letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .t-v b.word { font-size: 16px; color: var(--bad); letter-spacing: -.2px; }
+    .t-v small { font-size: 11px; color: var(--muted); }
+    .t-f { font-size: 11px; color: #3b3e43; position: relative; z-index: 1; }
+    .t-sp { position: absolute; right: 0; bottom: 0; width: 46%; height: 40px; pointer-events: none; }
+    .tile.empty { cursor: default; border-style: dashed; background: repeating-linear-gradient(135deg, #fbfaf8 0 10px, #f7f5f1 10px 20px); }
+    .tile.empty:hover { box-shadow: none; border-color: #d9d3ca; }
+    .tile.empty .t-h b { color: var(--faint); }
+    .t-e { font-size: 12px; color: var(--faint); flex: 1; }
+    .addb { align-self: flex-start; border: 0; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+    .addb:hover { background: #e2e0ff; }
+    .foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 11.5px; flex-wrap: wrap; }
+
+    /* one box */
+    .dh { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .dh h2 { font-size: 18px; letter-spacing: -.4px; }
+    .dk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .dk > div { background: var(--surface-2); border-radius: 14px; padding: 11px 13px; }
+    .dk > div.main { background: linear-gradient(155deg, #1d1f24, #2a2d34); color: #fff; }
+    .dk span { display: block; font-size: 11.5px; color: var(--muted); }
+    .dk .main span { color: rgba(255,255,255,.62); }
+    .dk b { display: block; font-size: 24px; font-weight: 560; letter-spacing: -.8px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .dk b small { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 3px; }
+    .dk .main b small { color: rgba(255,255,255,.6); }
+    .dgrid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+    .cv { position: relative; min-height: 230px; }
+    .cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .info { display: flex; flex-direction: column; }
+    .info > div { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .info > div:last-child { border-bottom: 0; }
+    .info span { flex: 0 0 112px; color: var(--muted); font-size: 12px; }
+    .info b { font-weight: 500; font-size: 12.5px; flex: 1; min-width: 0; }
+    .info b a { color: inherit; border-bottom: 1px dotted currentColor; }
+    .info em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .chip { display: inline-block; font-size: 11px; font-weight: 600; background: var(--surface-2); border-radius: 999px; padding: 2px 9px; margin: 0 4px 4px 0; }
+    .empty-d { border: 1.5px dashed #ddd7ce; border-radius: var(--radius-sm); padding: 16px 18px; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+    .empty-d b { color: #3b3e43; }
+    .tblwrap { max-height: 260px; overflow: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-weight: 500; color: var(--muted); font-size: 11px; position: sticky; top: 0; background: var(--surface); }
+    th:first-child, td:first-child { text-align: left; }
+    td.hot b { color: var(--bad); }
+
+    /* add a box */
+    .addgrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
+    form { display: flex; flex-direction: column; gap: 10px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 550; color: #3b3e43; }
+    input, select { font: inherit; font-size: 13px; padding: 9px 12px; border-radius: 11px; border: 1.5px solid var(--line); background: #fff; color: var(--text); outline: none; min-width: 0; }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .go { border: 0; font: inherit; font-weight: 600; font-size: 13px; padding: 11px 16px; border-radius: 12px; cursor: pointer; background: var(--accent); color: #fff; align-self: flex-start; }
+    .go.dark { background: var(--text); }
+    .go:disabled { opacity: .55; cursor: default; }
+    .err { font-size: 12px; color: var(--bad); font-weight: 500; min-height: 16px; }
+    .how { background: var(--surface-2); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .how div { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: #3b3e43; }
+    .how i { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: var(--accent); color: #fff; font-style: normal; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+    .done { background: var(--good-soft); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .done h3 { color: var(--good); font-size: 15px; }
+    .kv { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 8px 10px; }
+    .kv span { flex: 0 0 90px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .kv code { flex: 1; font-size: 13px; background: transparent; padding: 0; word-break: break-all; }
+    .mini { border: 0; background: var(--surface-2); font: inherit; font-size: 11.5px; font-weight: 500; color: #3b3e43; padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .mini:hover { background: #ece8e2; }
+    .mini.red:hover { background: var(--bad-soft); color: var(--bad); }
+
+    /* all boxes over time */
+    .lgd { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: #3b3e43; }
+    .lgd span { display: inline-flex; align-items: center; gap: 6px; }
+    .lgd i { width: 14px; height: 3px; border-radius: 3px; }
+
+    /* accounts */
+    .rowU { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .ut td, .ut th { text-align: left; vertical-align: middle; }
+    .ut td:last-child, .ut th:last-child { text-align: right; }
+    .ut .nm { display: flex; align-items: center; gap: 9px; }
+    .ut .nm b { font-weight: 600; }
+    .bx { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; margin-right: 10px; font-size: 11.5px; cursor: pointer; }
+    .bx input { width: 15px; height: 15px; accent-color: var(--good); margin: 0; }
+    .fld { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 550; color: #3b3e43; }
+    .dk .hand { display: inline; margin-left: 6px; }
+    .boxpick { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 2px 0; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+
+    /* not an admin */
+    .gate { max-width: 460px; margin: 12vh auto 0; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 30px; }
+    .gate h2 { font-size: 20px; }
+
+    @media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rowA, .rowU, .dgrid, .addgrid { grid-template-columns: minmax(0, 1fr); } .dk { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tiles { grid-template-columns: minmax(0, 1fr); } .dk { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mapwrap { min-height: 320px; } }
+  </style>
+</head>
+<body class="wait">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dust" viewBox="0 0 24 24"><path fill="currentColor" d="M5 15.5a3.5 3.5 0 0 1 .4-7A5.5 5.5 0 0 1 16 7.3a4 4 0 0 1 3 7.2v1H5z" opacity=".95"/><circle cx="7" cy="19" r="1.3" fill="currentColor"/><circle cx="12" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="19" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3zM3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5s-6.5 7.2-6.5 11.8a6.5 6.5 0 0 0 13 0C18.5 9.7 12 2.5 12 2.5z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+</svg>
+
+<div class="gate card" id="gate" hidden>
+  <h2>This page is for admins</h2>
+  <p class="muted" id="gateT">You are signed in with a user account.</p>
+  <div class="actions" style="justify-content:center"><a class="pill dark" href="live.html">Open my Dust Box</a><button class="pill" id="gateOut">Sign out</button></div>
+</div>
+
+<div class="wrap" id="wrap">
+  <header class="head">
+    <div class="brand">
+      <div class="logo"><svg><use href="#i-dust"/></svg></div>
+      <div>
+        <h1>Control room</h1>
+        <div class="sub">Every Dust Box in one place <span class="loc"><svg><use href="#i-pin"/></svg>IIT Bombay, Powai</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="status"><i class="dot" id="dot"></i><span id="st">loading…</span></span>
+      <a class="pill" id="lnkUser" href="live.html">Dust Box page ↗</a>
+      <div class="me"><div class="av" id="meAv">A</div><div><b id="meName">–</b><span>Admin</span></div><button class="pill dark" id="bOut">Sign out</button></div>
+    </div>
+  </header>
+
+  <div class="sec-h"><h2>All boxes together</h2><span class="muted" id="sumNote">–</span></div>
+  <section class="kpis">
+    <div class="card kpi hero">
+      <div class="kpi-h"><span><i class="ki"><svg><use href="#i-box"/></svg></i>Boxes reporting</span></div>
+      <div class="kpi-v"><b id="kRep">–</b><small id="kRepOf">of – registered</small></div>
+      <div class="slots" id="kSlotBar"></div>
+      <div class="kpi-b" id="kSlots">–</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-h"><span><i class="ki"><svg><use href="#i-dust"/></svg></i>Road dust now</span><span class="tag soft" id="kDustTag">average</span></div>
+      <div class="kpi-v"><b id="kDust">–</b><small>µg/m³</small></div>
+      <div class="kpi-b">highest <span id="kMax">–</span></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-h"><span><i class="ki blue"><svg><use href="#i-drop"/></svg></i>Humidity · temp.</span></div>
+      <div class="kpi-v"><b id="kRh">–</b><small>% · <span id="kT">–</span> °C</small></div>
+      <div class="kpi-b" id="kRhNote">average · road wet at 85 %</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-h"><span><i class="ki grn"><svg><use href="#i-db"/></svg></i>Readings stored</span></div>
+      <div class="kpi-v"><b id="kRows">–</b></div>
+      <div class="kpi-b">all boxes · the newest 24 h of each</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-h"><span><i class="ki ora"><svg><use href="#i-list"/></svg></i>Cleaning orders</span></div>
+      <div class="kpi-v"><b id="kOpen">–</b><small>open</small></div>
+      <div class="kpi-b"><span id="kDone">–</span> done · all boxes</div>
+    </div>
+  </section>
+
+  <section class="rowA">
+    <div class="card flex">
+      <div class="card-h"><h2>Fleet map</h2><span class="tag soft" id="mapTag">–</span></div>
+      <div class="mapwrap" id="mapWrap"><canvas id="map"></canvas><div class="mapmsg" id="mapMsg" hidden></div></div>
+      <div class="mlegend">road dust <span>0</span><span class="ramp"></span><span>250+</span><span class="grow"></span><i class="gdot"></i>no reading in the last 10 min · click a dot to open its box</div>
+    </div>
+    <div class="card flex">
+      <div class="card-h"><h2>Dust Boxes</h2><span class="muted" id="boxCount">–</span></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="foot">One Dust Box is built so far. The empty slots are for hardware that does not exist yet: add a box when it is built.</div>
+    </div>
+  </section>
+
+  <!-- one box -->
+  <section class="card" id="detail" hidden>
+    <div class="card-h">
+      <div class="dh"><h2 id="dName">–</h2><code id="dId">–</code><span class="tag" id="dTag">–</span></div>
+      <div class="actions"><a class="pill" id="dOpen" href="live.html" target="_blank" rel="noopener">Open its dashboard ↗</a><button class="pill red" id="dRemove" hidden>Remove box</button></div>
+    </div>
+    <div class="dk" id="dKpis"></div>
+    <div class="dgrid">
+      <div class="flex"><h3 style="margin-bottom:8px">Road dust, the last hour</h3><div class="cv"><canvas id="dChart"></canvas></div><div class="foot" id="dNote">–</div></div>
+      <div class="info" id="dInfo"></div>
+    </div>
+    <div class="tblwrap" id="dTblWrap"><table><thead><tr><th>Time</th><th>Wake PM10</th><th>Background</th><th>Road dust</th><th>PM2.5</th><th>RH %</th><th>°C</th><th>GPS</th><th>Came by</th></tr></thead><tbody id="dRows"></tbody></table></div>
+  </section>
+
+  <!-- add a box -->
+  <section class="card" id="addCard" hidden>
+    <div class="card-h"><h2>Add a Dust Box</h2><button class="pill" id="aCancel">Close</button></div>
+    <div class="addgrid" id="aForm">
+      <form id="fAdd" autocomplete="off">
+        <div class="two"><label>Name<input id="aName" maxlength="30" required></label><label>Place<input id="aPlace" maxlength="60" placeholder="e.g. Main Gate Road"></label></div>
+        <div class="two"><label>Latitude<input id="aLat" inputmode="decimal" placeholder="click the map"></label><label>Longitude<input id="aLon" inputmode="decimal" placeholder="click the map"></label></div>
+        <div class="hint">Click the fleet map to set where the box parks or runs, or leave both empty. A box with GPS shows its own position once it has a fix.</div>
+        <button class="go" id="aGo">Register the box</button>
+        <div class="err" id="aErr"></div>
+      </form>
+      <div class="how">
+        <div><i>1</i><span>Register it here. The box gets an ID and its own device key.</span></div>
+        <div><i>2</i><span>Write both into <code>dustbox.ino</code> (<code>DEVICE_ID</code>, <code>DEVICE_KEY</code>), add the hotspot name and password, and flash the new ESP32.</span></div>
+        <div><i>3</i><span>Power the box and turn on the hotspot. Its readings appear here and in the totals above.</span></div>
+      </div>
+    </div>
+    <div class="done" id="aDone" hidden>
+      <h3 id="adT">Registered</h3>
+      <div class="kv"><span>DEVICE_ID</span><code id="adId"></code><button class="mini" data-copy="adId">Copy</button></div>
+      <div class="kv"><span>DEVICE_KEY</span><code id="adKey"></code><button class="mini" data-copy="adKey">Copy</button></div>
+      <div class="hint" style="color:#2d5a3d">The key is shown only now: the server keeps just its hash. Copy it into the firmware before you close this. If it is lost, remove the box and add it again.</div>
+      <button class="go dark" id="adOk">Done</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>All boxes over the last hour</h2><div class="lgd" id="allLeg"></div></div>
+    <div class="cv" style="min-height:250px"><canvas id="allChart"></canvas></div>
+    <div class="foot" id="allNote">–</div>
+  </section>
+
+  <section class="rowU">
+    <div class="card">
+      <div class="card-h"><h2>Accounts</h2><span class="muted" id="uCount">–</span></div>
+      <div class="hint" style="margin:-4px 0 8px">Tick the Dust Boxes each user may see. Admins see every box.</div>
+      <div class="tblwrap" style="max-height:340px;margin-top:0"><table class="ut"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Dust Boxes</th><th></th></tr></thead><tbody id="uRows"></tbody></table></div>
+      <div class="err" id="uErr"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:12px">Add an account</h2>
+      <form id="fUser" autocomplete="off">
+        <div class="two"><label>Name<input id="nuName" maxlength="40" required></label><label>Username<input id="nuUser" maxlength="24" required autocapitalize="none" spellcheck="false"></label></div>
+        <div class="two"><label>Password<input id="nuPass" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
+          <label>Role<select id="nuRole"><option value="user">User · own boxes</option><option value="admin">Admin · every box</option></select></label></div>
+        <div class="fld" id="nuBoxL">Dust Boxes this user may see<div class="boxpick" id="nuBoxes"></div></div>
+        <button class="go">Add account</button>
+        <div class="err" id="nuErr"></div>
+      </form>
+      <hr>
+      <h3 style="margin-bottom:10px">Change my password</h3>
+      <form id="fPass" autocomplete="off">
+        <div class="two"><label>Current password<input id="cpOld" type="password" required autocomplete="current-password"></label><label>New password<input id="cpNew" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label></div>
+        <button class="go dark">Change password</button>
+        <div class="err" id="cpErr"></div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmtAge = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' days';
+const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+const COLORS = ['#5b4ff5', '#e8833a', '#1f9d55', '#2f6fde', '#c2417a', '#8a6d3b'];
+const ORA = '#e8833a', LINE = 150, REPORT_S = 600, LIVE_S = 120;
+let ME = null, BOXES = [], SLOTS = 6, SEL = null, USERS = [], skew = 0, IITB = null, ADDING = false, PICK = null, VIEW = null, DOTS = [];
+const ROWS = {};                                  // box id -> its rows of the last hour, oldest first
+const now = () => Date.now() + skew;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  let j = null; try { j = await r.json(); } catch {}
+  if (r.status === 401 && !body) { location.replace('login.html?as=admin&next=' + encodeURIComponent(location.pathname)); throw new Error('signed out'); }
+  if (!j || !j.ok) throw new Error(j && j.error || 'the server did not answer (HTTP ' + r.status + ')');
+  return j;
+}
+function setStatus(t, cls) { $('st').textContent = t; $('dot').className = 'dot' + (cls ? ' ' + cls : ''); }
+
+// a row as shown: the box's own values, plus anything a Dust Box page added by hand (then marked "by hand")
+function shown(x) {
+  if (!x) return null;
+  const n = v => (v === null || v === undefined ? -1 : v);
+  const r = { ts: x.ts, lat: x.lat, lon: x.lon, fix: Boolean(x.fix), wake: n(x.wake), back: n(x.back), delta: x.delta ?? 0, pm25: n(x.pm25), rh: n(x.rh), temp: n(x.temp), wet: Boolean(x.wet), src: x.src || 'box', hand: false };
+  const a = x.added;
+  if (a) {
+    r.hand = Boolean(a.dust || a.rh || a.t);
+    if (r.wake >= 0 && a.dust) { r.wake += a.dust; r.delta += a.dust; r.pm25 += Math.round(a.dust * .35); }
+    if (r.rh >= 0 && a.rh) { r.rh = Math.min(100, Math.max(0, r.rh + a.rh)); r.wet = r.rh >= 85; }
+    if (r.rh >= 0 && a.t) r.temp += a.t;
+  }
+  return r;
+}
+function stateOf(b) {
+  const r = b.last; if (!r) return { k: 'none', label: 'No readings yet', cls: 'soft' };
+  const age = Math.max(0, (now() - r.ts) / 1000), via = r.src === 'usb' ? 'USB' : 'online';
+  if (age < LIVE_S) return { k: 'live', label: 'Live · ' + via, cls: 'live', age };
+  if (age < REPORT_S) return { k: 'quiet', label: 'Quiet · ' + fmtAge(age), cls: 'warn', age };
+  return { k: 'off', label: 'Offline · ' + fmtAge(age) + ' ago', cls: 'soft', age };
+}
+const reporting = b => ['live', 'quiet'].includes(stateOf(b).k);
+function posOf(b) {
+  const r = b.last;
+  if (r && r.fix && r.lat && r.lon) return { lat: r.lat, lon: r.lon, how: 'gps' };
+  if (b.lat !== null && b.lon !== null) return { lat: b.lat, lon: b.lon, how: 'hand' };
+  return null;
+}
+const DRAMP = [[0, [133, 201, 155]], [50, [240, 207, 98]], [100, [240, 156, 84]], [150, [229, 72, 77]], [250, [160, 40, 60]]];
+function dColor(v) {
+  if (v <= DRAMP[0][0]) return `rgb(${DRAMP[0][1]})`;
+  for (let i = 1; i < DRAMP.length; i++) if (v <= DRAMP[i][0]) { const [v0, c0] = DRAMP[i - 1], [v1, c1] = DRAMP[i], u = (v - v0) / (v1 - v0); return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * u))})`; }
+  return `rgb(${DRAMP.at(-1)[1]})`;
+}
+const dotColor = (b, r) => !r || !reporting(b) || r.wake < 0 ? '#a3a6aa' : r.wet ? '#9db6ea' : dColor(r.delta);
+const colorOf = id => COLORS[Math.max(0, BOXES.findIndex(b => b.id === id)) % COLORS.length];
+function fit(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+
+// ---------- data ----------
+async function loadRows(b) {
+  if (!b.rows) { ROWS[b.id] = []; return; }
+  const have = ROWS[b.id] || [], lastTs = have.length ? have[have.length - 1].ts : 0;
+  const j = await api('/api/readings?id=' + encodeURIComponent(b.id) + '&n=' + (have.length ? 90 : 400));
+  const cut = j.serverTime - 3600e3;
+  ROWS[b.id] = have.concat(j.rows.filter(x => x.ts > lastTs)).filter(x => x.ts >= cut).slice(-400);
+}
+let busy = false;
+async function refresh() {
+  if (busy) return; busy = true;
+  try {
+    const j = await api('/api/boxes');
+    skew = j.serverTime - Date.now(); SLOTS = j.slots; BOXES = j.boxes;
+    if (!SEL || !BOXES.some(b => b.id === SEL)) SEL = BOXES[0] ? BOXES[0].id : null;
+    await Promise.all(BOXES.map(b => loadRows(b).catch(() => {})));
+    const rep = BOXES.filter(reporting).length;
+    setStatus(`${rep} of ${BOXES.length} box${BOXES.length === 1 ? '' : 'es'} reporting · updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`, rep ? 'on' : 'warn');
+    renderAll();
+  } catch (e) { if (e.message !== 'signed out') setStatus('not answering: ' + e.message, 'warn'); }
+  finally { busy = false; }
+}
+function renderAll() { renderKpis(); renderTiles(); drawMap(); renderDetail(); drawAll(); renderBoxPick(); renderUsers(); }
+
+// ---------- all boxes together ----------
+function renderKpis() {
+  const rep = BOXES.filter(reporting), last = rep.map(b => ({ b, r: shown(b.last) }));
+  const dry = last.filter(x => x.r.wake >= 0 && !x.r.wet), hum = last.filter(x => x.r.rh >= 0);
+  const empty = Math.max(0, SLOTS - BOXES.length);
+  $('kRep').textContent = rep.length; $('kRepOf').textContent = 'of ' + BOXES.length + ' registered';
+  $('kSlots').innerHTML = `<span>${BOXES.length} registered</span> · ${empty ? empty + ' empty slot' + (empty === 1 ? '' : 's') + ' for new hardware' : 'every slot in use'}`;
+  $('kSlotBar').innerHTML = Array.from({ length: Math.max(SLOTS, BOXES.length) }, (_, i) => `<i class="${BOXES[i] ? (reporting(BOXES[i]) ? 'on' : 'reg') : ''}"></i>`).join('');
+  if (dry.length) {
+    const avg = Math.round(dry.reduce((a, x) => a + x.r.delta, 0) / dry.length), top = dry.reduce((a, x) => (x.r.delta > a.r.delta ? x : a));
+    $('kDust').textContent = avg; $('kDust').style.color = avg >= LINE ? 'var(--bad)' : '';
+    $('kMax').textContent = top.b.name + ' · ' + top.r.delta + ' µg/m³';
+    $('kDustTag').textContent = dry.length === 1 ? 'from 1 box' : 'average of ' + dry.length;
+  } else { $('kDust').textContent = '–'; $('kDust').style.color = ''; $('kMax').textContent = rep.length ? 'no dry reading right now' : 'no box reporting'; $('kDustTag').textContent = 'average'; }
+  if (hum.length) {
+    $('kRh').textContent = Math.round(hum.reduce((a, x) => a + x.r.rh, 0) / hum.length);
+    $('kT').textContent = (hum.reduce((a, x) => a + x.r.temp, 0) / hum.length).toFixed(1);
+    const wet = hum.filter(x => x.r.wet).length; $('kRhNote').textContent = (hum.length === 1 ? 'from 1 box' : 'average of ' + hum.length) + ' · ' + (wet ? wet + ' on a wet road' : 'roads dry');
+  } else { $('kRh').textContent = '–'; $('kT').textContent = '–'; $('kRhNote').textContent = 'average · road wet at 85 %'; }
+  $('kRows').textContent = BOXES.reduce((a, b) => a + (b.rows || 0), 0).toLocaleString();
+  $('kOpen').textContent = BOXES.reduce((a, b) => a + b.orders.open, 0); $('kDone').textContent = BOXES.reduce((a, b) => a + b.orders.done, 0);
+  const hand = last.some(x => x.r.hand);
+  $('sumNote').innerHTML = (rep.length ? `from the ${rep.length === 1 ? 'one box' : rep.length + ' boxes'} that reported in the last 10 minutes` : 'no box has reported in the last 10 minutes') + (hand ? ' · <span class="hand">includes values added by hand</span>' : '');
+}
+
+// ---------- the box tiles ----------
+function spark(cv, vals, color) {
+  const [g, w, h] = fit(cv); if (vals.length < 2) return;
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const px = i => w * i / (vals.length - 1), py = v => h - 5 - (h - 12) * (v - lo) / span;
+  const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, color + '44'); grad.addColorStop(1, color + '00');
+  g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(px(i), py(v)) : g.moveTo(px(i), py(v))); g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = grad; g.fill();
+  g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(px(i), py(v)) : g.moveTo(px(i), py(v))); g.strokeStyle = color; g.lineWidth = 1.8; g.stroke();
+}
+function renderTiles() {
+  const n = Math.max(SLOTS, BOXES.length + 1), out = [];
+  for (let i = 0; i < n; i++) {
+    const b = BOXES[i];
+    if (!b) {
+      out.push(`<div class="tile empty"><div class="t-h"><b>Box ${i + 1}</b><span class="tag soft">empty slot</span></div><div class="t-e">No hardware yet</div><button class="addb" data-add>+ Add Dust Box</button></div>`);
+      continue;
+    }
+    const s = stateOf(b), r = shown(b.last), on = reporting(b);
+    const val = !r ? '–' : r.wake < 0 ? 'no sensor' : r.delta;
+    out.push(`<button class="tile${b.id === SEL && !ADDING ? ' on' : ''}" data-id="${esc(b.id)}">
+      <div class="t-h"><b>${esc(b.name)}</b><span class="tag ${s.cls}">${esc(s.label)}</span></div>
+      <div class="t-p">${esc(b.place || 'no place set')} · ${esc(b.id)}</div>
+      <div class="t-v"><i style="background:${dotColor(b, r)}"></i><b class="${r && r.wake < 0 ? 'word' : ''}" style="${on ? '' : 'color:var(--faint)'}">${val}</b><small>${r && r.wake >= 0 ? 'µg/m³ road dust' : !r ? 'waiting for the first reading' : ''}</small>${r && r.hand ? '<span class="hand">by hand</span>' : ''}</div>
+      <div class="t-f">${r && r.rh >= 0 ? r.rh.toFixed(0) + ' % · ' + r.temp.toFixed(1) + ' °C · ' : ''}${(b.rows || 0).toLocaleString()} rows · ${b.orders.open} open order${b.orders.open === 1 ? '' : 's'}</div>
+      <canvas class="t-sp" data-sp="${esc(b.id)}"></canvas>
+    </button>`);
+  }
+  $('tiles').innerHTML = out.join('');
+  $('tiles').querySelectorAll('[data-sp]').forEach(cv => spark(cv, (ROWS[cv.dataset.sp] || []).slice(-60).map(shown).filter(r => r.wake >= 0).map(r => r.delta), colorOf(cv.dataset.sp)));
+  $('boxCount').textContent = `${BOXES.length} registered · ${Math.max(0, SLOTS - BOXES.length)} empty`;
+}
+$('tiles').addEventListener('click', e => {
+  if (e.target.closest('[data-add]')) { openAdd(); return; }
+  const t = e.target.closest('[data-id]'); if (t) select(t.dataset.id, true);
+});
+function select(id, scroll) {
+  SEL = id; if (ADDING) closeAdd(true);
+  renderTiles(); drawMap(); renderDetail();
+  if (scroll) $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ---------- fleet map on OpenStreetMap data of IIT Bombay (data/iitb.json) ----------
+function drawMap() {
+  const cv = $('map'); if (!cv.clientWidth) return;
+  const [g, w, h] = fit(cv), A = IITB, picking = ADDING && $('aDone').hidden;   // choosing a spot for a new box
+  g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, w, h);
+  const placed = BOXES.map(b => ({ b, p: posOf(b) })).filter(x => x.p);
+  const c = A ? A.center : placed[0] ? placed[0].p : { lat: 19.13195, lon: 72.9143 }, k = Math.cos(c.lat * Math.PI / 180);
+  const toXZ = p => [(p.lon - c.lon) * 111320 * k, (c.lat - p.lat) * 111320];
+  let cx = 0, cz = 0, hx = A ? A.halfSize[0] : 600, hz = A ? A.halfSize[1] : 600;
+  if (placed.length && !picking) {                        // every box in view with room around it; the whole campus while adding a box
+    const xs = placed.map(x => toXZ(x.p)), x0 = Math.min(...xs.map(q => q[0])), x1 = Math.max(...xs.map(q => q[0])), z0 = Math.min(...xs.map(q => q[1])), z1 = Math.max(...xs.map(q => q[1]));
+    cx = (x0 + x1) / 2; cz = (z0 + z1) / 2; hx = Math.max(520, (x1 - x0) / 2 + 220); hz = Math.max(520, (z1 - z0) / 2 + 220);
+  }
+  const s = Math.min(w / (2 * hx), h / (2 * hz)), sx = x => w / 2 + (x - cx) * s, sy = z => h / 2 + (z - cz) * s;
+  VIEW = { c, k, cx, cz, s, w, h };
+  const path = pp => { g.beginPath(); pp.forEach(([x, z], i) => i ? g.lineTo(sx(x), sy(z)) : g.moveTo(sx(x), sy(z))); };
+  if (A) {
+    g.fillStyle = '#cfe0f5'; for (const wt of A.water || []) { path(wt.pts); g.closePath(); g.fill(); }
+    g.fillStyle = 'rgba(31,157,85,.13)'; for (const p of A.parks || []) { path(p.pts); g.fill(); }
+    g.fillStyle = '#e4dfd6'; for (const bd of A.buildings) { path(bd.pts); g.fill(); }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const major = r => /primary|trunk|secondary/.test(r.cls);
+    for (const r of A.roads) { g.strokeStyle = '#fff'; g.lineWidth = major(r) ? 6 : r.name ? 3.6 : 2.4; path(r.pts); g.stroke(); }
+    for (const r of A.roads) { g.strokeStyle = major(r) ? '#cfc6b8' : '#ddd6cb'; g.lineWidth = major(r) ? 1.4 : .8; path(r.pts); g.stroke(); }
+    const lake = (A.water || []).find(wt => wt.name);
+    if (lake) {
+      const inV = lake.pts.filter(([x, z]) => sx(x) > 20 && sx(x) < w - 20 && sy(z) > 40 && sy(z) < h - 20);
+      if (inV.length > 4) { const lx = inV.reduce((a, p) => a + sx(p[0]), 0) / inV.length, lz = inV.reduce((a, p) => a + sy(p[1]), 0) / inV.length;
+        g.font = 'italic 500 12px Inter, system-ui'; g.fillStyle = '#6d8fbf'; g.fillText(lake.name, lx - g.measureText(lake.name).width / 2, lz); }
+    }
+  }
+  DOTS = [];
+  for (const { b, p } of placed) {
+    const [x, z] = toXZ(p), X = sx(x), Y = sy(z), r = shown(b.last), sel = b.id === SEL && !ADDING, col = dotColor(b, r);
+    if (reporting(b)) { g.fillStyle = 'rgba(91,79,245,.12)'; g.beginPath(); g.arc(X, Y, sel ? 30 : 22, 0, 7); g.fill(); }
+    if (sel) { g.strokeStyle = 'rgba(91,79,245,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, 30, 0, 7); g.stroke(); }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, 12, 0, 7); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(X, Y, 9, 0, 7); g.fill();
+    const t1 = b.name + (r && reporting(b) && r.wake >= 0 ? ' · ' + r.delta : ''), t2 = b.place || fmtLL(p.lat, p.lon);
+    g.font = '600 12px Inter, system-ui'; const w1 = g.measureText(t1).width; g.font = '500 10.5px Inter, system-ui'; const w2 = g.measureText(t2).width;
+    const bw = Math.max(w1, w2) + 20, bh = 38; let bx = X + 20; if (bx + bw > w - 6) bx = X - 20 - bw; const by = Math.max(6, Math.min(h - bh - 6, Y - bh / 2));
+    g.save(); g.shadowColor = 'rgba(20,22,26,.16)'; g.shadowBlur = 10; g.shadowOffsetY = 2; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx, by, bw, bh, 9); g.fill(); g.restore();
+    g.fillStyle = '#16181b'; g.font = '600 12px Inter, system-ui'; g.fillText(t1, bx + 10, by + 16);
+    g.fillStyle = '#74777c'; g.font = '500 10.5px Inter, system-ui'; g.fillText(t2, bx + 10, by + 30);
+    DOTS.push({ id: b.id, X, Y });
+  }
+  if (PICK) {
+    const [x, z] = toXZ(PICK), X = sx(x), Y = sy(z);
+    g.strokeStyle = '#5b4ff5'; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(X, Y, 16, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#5b4ff5'; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill();
+    g.font = '600 11.5px Inter, system-ui'; g.fillStyle = '#16181b'; g.fillText('new box', X + 20, Y + 4);
+  }
+  const m = [100, 200, 250, 500, 1000].find(v => v * s > 60) || 1000, bx0 = 12, by0 = h - 14;
+  g.strokeStyle = '#3b3e43'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx0, by0 - 4); g.lineTo(bx0, by0); g.lineTo(bx0 + m * s, by0); g.lineTo(bx0 + m * s, by0 - 4); g.stroke();
+  g.font = '500 10.5px Inter, system-ui'; g.fillStyle = '#3b3e43'; g.fillText(m >= 1000 ? m / 1000 + ' km' : m + ' m', bx0 + m * s + 6, by0 + 1);
+  $('mapWrap').classList.toggle('pick', picking);
+  $('mapMsg').hidden = !picking && placed.length > 0;
+  $('mapMsg').textContent = picking ? 'Click the map where the new box will be' : 'No box has a location yet';
+  $('mapTag').textContent = `${placed.length} of ${BOXES.length} box${BOXES.length === 1 ? '' : 'es'} on the map`;
+}
+$('map').addEventListener('click', e => {
+  if (!VIEW) return;
+  const rc = $('map').getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top;
+  if (ADDING && $('aDone').hidden) {
+    const x = (px - VIEW.w / 2) / VIEW.s + VIEW.cx, z = (py - VIEW.h / 2) / VIEW.s + VIEW.cz;
+    PICK = { lat: VIEW.c.lat - z / 111320, lon: VIEW.c.lon + x / (111320 * VIEW.k) };
+    $('aLat').value = PICK.lat.toFixed(5); $('aLon').value = PICK.lon.toFixed(5); drawMap(); return;
+  }
+  const hit = DOTS.find(d => Math.hypot(d.X - px, d.Y - py) < 18); if (hit) select(hit.id, true);
+});
+
+// ---------- one box ----------
+function renderDetail() {
+  const b = BOXES.find(x => x.id === SEL);
+  $('detail').hidden = ADDING || !b; if (!b) return;
+  const s = stateOf(b), r = shown(b.last), p = posOf(b), on = reporting(b);
+  $('dName').textContent = b.name; $('dId').textContent = b.id; $('dTag').textContent = s.label; $('dTag').className = 'tag ' + s.cls;
+  $('dOpen').href = 'live.html?box=' + encodeURIComponent(b.id); $('dRemove').hidden = b.builtIn;
+  const v = (x, unit, ok = true) => (r && ok ? x + (unit ? `<small>${unit}</small>` : '') : '–');
+  const dTag = !r ? '' : r.wet ? 'wet road' : r.delta >= LINE ? 'dusty' : r.delta >= 50 ? 'some dust' : 'clean';
+  $('dKpis').innerHTML = [
+    ['main', 'Road dust' + (r ? ' · ' + dTag : '') + (r && r.hand ? '<i class="hand" style="font-style:normal">by hand</i>' : ''), r && r.wake < 0 ? 'no sensor' : v(r && r.delta, 'µg/m³')],
+    ['', 'Wake PM10', r && r.wake < 0 ? 'no sensor' : v(r && r.wake, 'µg/m³')],
+    ['', 'Background', r && r.back < 0 ? '–' : v(r && r.back, 'µg/m³')],
+    ['', 'PM2.5', v(r && r.pm25, 'µg/m³', r && r.wake >= 0)],
+    ['', 'Humidity', v(r && r.rh >= 0 && r.rh.toFixed(0), '%', r && r.rh >= 0)],
+    ['', 'Temperature', v(r && r.rh >= 0 && r.temp.toFixed(1), '°C', r && r.rh >= 0)],
+  ].map(([c, k, val]) => `<div class="${c}"><span>${k}</span><b style="${on || !r ? '' : 'opacity:.55'}">${val}</b></div>`).join('');
+  const who = (b.users || []).length ? b.users.map(u => `<span class="chip">${esc(u)}</span>`).join('') : 'admins only';
+  const ll = p ? `<a href="https://www.google.com/maps?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}" target="_blank" rel="noopener">${fmtLL(p.lat, p.lon)}</a>` : 'not set';
+  $('dInfo').innerHTML = [
+    ['Location', `${esc(b.place || '–')}<em>${ll}${p ? ' · ' + (p.how === 'gps' ? 'GPS fix' : 'set by hand, no GPS fix') : ''}</em>`],
+    ['Newest reading', r ? `${new Date(r.ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })}<em>${fmtAge(Math.max(0, (now() - r.ts) / 1000))} ago</em>` : 'none yet'],
+    ['Comes in by', !r ? 'nothing yet: the box uploads over a phone hotspot, or a signed-in Dust Box page passes on its USB rows' : r.src === 'usb' ? 'USB cable to a laptop<em>the signed-in Dust Box page passes each row on</em>' : 'phone hotspot<em>the box uploads every 30 s itself</em>'],
+    ['Rows stored', `${(b.rows || 0).toLocaleString()}<em>the newest 24 h are kept</em>`],
+    ['Cleaning orders', `${b.orders.open} open · ${b.orders.done} done`],
+    ['Who may see it', who],
+  ].map(([k, val]) => `<div><span>${k}</span><b>${val}</b></div>`).join('');
+  const rows = (ROWS[b.id] || []).map(shown);
+  lineChart($('dChart'), rows.length ? [{ name: b.name, color: colorOf(b.id), pts: rows.filter(x => x.wake >= 0).map(x => [x.ts, x.delta, x.wet]) }] : [], true);
+  $('dNote').textContent = rows.length ? `${rows.length} reading${rows.length === 1 ? '' : 's'} in the last hour · dashed = order line ${LINE} µg/m³` + (rows.some(x => x.hand) ? ' · includes values added by hand' : '')
+    : r ? 'No reading in the last hour; the newest is ' + fmtAge((now() - r.ts) / 1000) + ' old.' : 'No reading from this box yet.';
+  const last = rows.slice(-10).reverse();
+  $('dTblWrap').hidden = !last.length;
+  $('dRows').innerHTML = last.map(x => `<tr><td>${new Date(x.ts).toLocaleTimeString()}${x.hand ? ' <span class="hand">by hand</span>' : ''}</td><td>${x.wake < 0 ? 'no sensor' : x.wake}</td><td>${x.back < 0 ? '–' : x.back}</td><td class="${x.delta >= LINE && !x.wet ? 'hot' : ''}"><b>${x.delta}</b></td><td>${x.wake < 0 ? '–' : x.pm25}</td><td>${x.rh < 0 ? '–' : x.rh.toFixed(0)}</td><td>${x.rh < 0 ? '–' : x.temp.toFixed(1)}</td><td>${x.fix ? '✓' : '–'}</td><td>${x.src === 'usb' ? 'USB' : 'hotspot'}</td></tr>`).join('');
+}
+$('dRemove').onclick = async () => {
+  const b = BOXES.find(x => x.id === SEL); if (!b || b.builtIn) return;
+  if (!confirm(`Remove ${b.name} (${b.id})? Its readings, cleaning orders and workers are deleted too.`)) return;
+  try { await api('/api/boxes', { action: 'remove', id: b.id }); SEL = null; delete ROWS[b.id]; await refresh(); } catch (e) { alert(e.message); }
+};
+
+// ---------- line chart over the last hour: one line per box ----------
+function lineChart(cv, series, withWet) {
+  const [g, W, H] = fit(cv), L = 40, T = 10, B = 24, R = 10, t1 = now(), t0 = t1 - 3600e3;
+  const all = series.flatMap(s => s.pts.map(p => p[1]));
+  const m = Math.max(LINE * 1.25, ...all) * 1.1;
+  const px = t => L + (W - L - R) * (t - t0) / (t1 - t0), py = v => T + (H - T - B) * (1 - v / m);
+  g.font = '11px Inter, system-ui'; g.fillStyle = '#a3a6aa'; g.strokeStyle = '#eeebe6'; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText(Math.round(m * (1 - i / 4)).toLocaleString(), 4, y + 4); }
+  for (let i = 0; i <= 4; i++) { const t = t0 + (t1 - t0) * i / 4, s = i === 4 ? 'now' : new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); const x = px(t); g.fillText(s, Math.min(W - R - g.measureText(s).width, Math.max(L, x - g.measureText(s).width / 2)), H - 6); }
+  g.strokeStyle = ORA; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(L, py(LINE)); g.lineTo(W - R, py(LINE)); g.stroke(); g.setLineDash([]);
+  if (!all.length) { g.fillStyle = '#a3a6aa'; g.font = '13px Inter, system-ui'; g.fillText('no readings in the last hour', L + 14, (H - B) / 2); return; }
+  for (const s of series) {
+    if (withWet) for (const [t, , wet] of s.pts) if (wet) { g.fillStyle = 'rgba(47,95,208,.08)'; g.fillRect(px(t) - 3, T, 6, H - T - B); }
+    const segs = []; let cur = [];
+    s.pts.forEach((p, i) => { if (i && p[0] - s.pts[i - 1][0] > 90e3) { segs.push(cur); cur = []; } cur.push(p); }); segs.push(cur);   // a gap over 90 s breaks the line
+    for (const seg of segs) {
+      if (!seg.length) continue;
+      if (seg.length === 1) { g.fillStyle = s.color; g.beginPath(); g.arc(px(seg[0][0]), py(seg[0][1]), 3, 0, 7); g.fill(); continue; }
+      if (s.fill !== false && series.length === 1) {
+        const grad = g.createLinearGradient(0, T, 0, H - B); grad.addColorStop(0, s.color + '3a'); grad.addColorStop(1, s.color + '00');
+        g.beginPath(); seg.forEach(([t, v], i) => i ? g.lineTo(px(t), py(v)) : g.moveTo(px(t), py(v))); g.lineTo(px(seg.at(-1)[0]), H - B); g.lineTo(px(seg[0][0]), H - B); g.closePath(); g.fillStyle = grad; g.fill();
+      }
+      g.beginPath(); seg.forEach(([t, v], i) => i ? g.lineTo(px(t), py(v)) : g.moveTo(px(t), py(v)));
+      g.strokeStyle = s.color; g.lineWidth = s.dash ? 2 : 2.4; g.lineJoin = 'round'; if (s.dash) g.setLineDash([3, 4]); g.stroke(); g.setLineDash([]);
+    }
+  }
+}
+function drawAll() {
+  const ser = BOXES.map(b => ({ name: b.name, color: colorOf(b.id), pts: (ROWS[b.id] || []).map(shown).filter(x => x.wake >= 0).map(x => [x.ts, x.delta]) })).filter(s => s.pts.length);
+  let avg = null;
+  if (ser.length >= 2) {                                 // average of the boxes, minute by minute
+    const by = new Map();
+    for (const s of ser) { const per = new Map(); for (const [t, v] of s.pts) { const k = Math.floor(t / 60e3); (per.get(k) || per.set(k, []).get(k)).push(v); }
+      for (const [k, vs] of per) (by.get(k) || by.set(k, []).get(k)).push(vs.reduce((a, b) => a + b, 0) / vs.length); }
+    avg = { name: 'Average', color: '#16181b', dash: true, fill: false, pts: [...by].sort((a, b) => a[0] - b[0]).map(([k, vs]) => [k * 60e3 + 30e3, Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)]) };
+  }
+  lineChart($('allChart'), avg ? [...ser, avg] : ser, false);
+  $('allLeg').innerHTML = BOXES.map(b => `<span style="${ser.some(s => s.name === b.name) ? '' : 'opacity:.45'}"><i style="background:${colorOf(b.id)}"></i>${esc(b.name)}</span>`).join('') + (avg ? '<span><i style="background:#16181b"></i>average</span>' : '');
+  $('allNote').textContent = ser.length >= 2 ? `Road dust of ${ser.length} boxes; the dashed black line is their average, minute by minute. Dashed orange = order line ${LINE} µg/m³.`
+    : ser.length === 1 ? `Only ${ser[0].name} has readings in the last hour. Each box gets its own line, and an average line appears, once a second box reports.`
+    : 'No box has readings in the last hour.';
+}
+
+// ---------- add a box ----------
+const nextNum = () => BOXES.reduce((m, b) => Math.max(m, Number((b.id.match(/^dustbox-(\d+)$/) || [])[1]) || 0), 0) + 1;
+function openAdd() {
+  ADDING = true; PICK = null;
+  $('addCard').hidden = false; $('aForm').hidden = false; $('aDone').hidden = true; $('aErr').textContent = '';
+  $('aName').value = 'Box ' + nextNum(); $('aPlace').value = ''; $('aLat').value = $('aLon').value = '';
+  renderTiles(); renderDetail(); drawMap();
+  $('addCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); $('aPlace').focus({ preventScroll: true });
+}
+function closeAdd(quiet) { ADDING = false; PICK = null; $('addCard').hidden = true; if (!quiet) { renderTiles(); renderDetail(); drawMap(); } }
+$('aCancel').onclick = () => closeAdd();
+$('adOk').onclick = () => closeAdd();
+for (const id of ['aLat', 'aLon']) $(id).addEventListener('input', () => {
+  const lat = parseFloat($('aLat').value), lon = parseFloat($('aLon').value);
+  PICK = Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null; drawMap();
+});
+$('fAdd').addEventListener('submit', async e => {
+  e.preventDefault(); $('aErr').textContent = ''; $('aGo').disabled = true;
+  try {
+    const lat = $('aLat').value.trim(), lon = $('aLon').value.trim();
+    const j = await api('/api/boxes', { action: 'add', name: $('aName').value, place: $('aPlace').value, lat: lat === '' ? null : lat, lon: lon === '' ? null : lon });
+    $('aForm').hidden = true; $('aDone').hidden = false;
+    $('adT').textContent = `${j.box.name} is registered as ${j.box.id}`; $('adId').textContent = j.box.id; $('adKey').textContent = j.key;
+    SEL = j.box.id; PICK = null; await refresh();
+  } catch (err) { $('aErr').textContent = err.message; }
+  finally { $('aGo').disabled = false; }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1400); }, () => { b.textContent = 'Select and copy'; });
+});
+
+// ---------- accounts ----------
+async function loadUsers() { try { USERS = (await api('/api/auth?users=1')).users || []; renderUsers(); } catch (e) { $('uErr').textContent = e.message; } }
+let usersKey = '';
+function renderUsers() {
+  const key = JSON.stringify([USERS, BOXES.map(b => [b.id, b.name])]); if (key === usersKey) return; usersKey = key;
+  $('uCount').textContent = `${USERS.length} account${USERS.length === 1 ? '' : 's'}`;
+  $('uRows').innerHTML = USERS.map(u => `<tr data-u="${esc(u.u)}">
+    <td><div class="nm"><div class="av" style="${u.role === 'admin' ? 'background:linear-gradient(145deg,#2b2e35,#121316)' : ''}">${esc((u.name || u.u).trim()[0].toUpperCase())}</div><b>${esc(u.name)}</b></div></td>
+    <td><code>${esc(u.u)}</code>${u.u === ME.u ? ' <span class="muted">· you</span>' : ''}</td>
+    <td><span class="tag ${u.role === 'admin' ? 'dark' : ''}">${u.role === 'admin' ? 'Admin' : 'User'}</span></td>
+    <td>${u.role === 'admin' ? '<span class="muted">every box</span>' : BOXES.length ? BOXES.map(b => `<label class="bx"><input type="checkbox" data-box="${esc(b.id)}" ${u.boxes.includes(b.id) ? 'checked' : ''}>${esc(b.name)}</label>`).join('') : '–'}</td>
+    <td><button class="mini" data-act="pass">New password</button>${u.u === ME.u ? '' : ' <button class="mini red" data-act="remove">Remove</button>'}</td></tr>`).join('');
+}
+$('uRows').addEventListener('change', async e => {
+  const tr = e.target.closest('tr[data-u]'); if (!tr || !e.target.dataset.box) return;
+  const boxes = [...tr.querySelectorAll('[data-box]:checked')].map(x => x.dataset.box);
+  $('uErr').textContent = '';
+  try { USERS = (await api('/api/auth', { action: 'user-boxes', user: tr.dataset.u, boxes })).users; renderUsers(); refresh(); } catch (err) { $('uErr').textContent = err.message; usersKey = ''; renderUsers(); }
+});
+$('uRows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const u = b.closest('tr').dataset.u; $('uErr').textContent = '';
+  try {
+    if (b.dataset.act === 'remove') { if (!confirm(`Remove the account ${u}? Their logins end at once.`)) return; USERS = (await api('/api/auth', { action: 'user-remove', user: u })).users; }
+    else { const p = prompt(`New password for ${u} (8 characters or more). Their other logins end.`); if (!p) return; USERS = (await api('/api/auth', { action: 'user-pass', user: u, pass: p })).users; $('uErr').style.color = 'var(--good)'; $('uErr').textContent = 'Password changed for ' + u; setTimeout(() => { $('uErr').textContent = ''; $('uErr').style.color = ''; }, 3000); }
+    renderUsers(); refresh();
+  } catch (err) { $('uErr').textContent = err.message; }
+});
+let pickKey = '';
+function renderBoxPick() {
+  const key = BOXES.map(b => b.id + b.name).join(); if (key === pickKey) return; pickKey = key;
+  const was = new Set([...$('nuBoxes').querySelectorAll('input:checked')].map(x => x.value));
+  $('nuBoxes').innerHTML = BOXES.map(b => `<label class="bx"><input type="checkbox" value="${esc(b.id)}" ${was.has(b.id) || (!was.size && b.builtIn) ? 'checked' : ''}>${esc(b.name)} <span class="muted">${esc(b.id)}</span></label>`).join('') || '<span class="muted">no box yet</span>';
+}
+$('nuRole').onchange = () => { $('nuBoxL').hidden = $('nuRole').value === 'admin'; };
+$('fUser').addEventListener('submit', async e => {
+  e.preventDefault(); $('nuErr').textContent = '';
+  try {
+    USERS = (await api('/api/auth', { action: 'user-add', name: $('nuName').value, user: $('nuUser').value, pass: $('nuPass').value, role: $('nuRole').value,
+      boxes: [...$('nuBoxes').querySelectorAll('input:checked')].map(x => x.value) })).users;
+    $('nuName').value = $('nuUser').value = $('nuPass').value = ''; renderUsers(); refresh();
+  } catch (err) { $('nuErr').textContent = err.message; }
+});
+$('fPass').addEventListener('submit', async e => {
+  e.preventDefault(); $('cpErr').textContent = ''; $('cpErr').style.color = '';
+  try { await api('/api/auth', { action: 'password', old: $('cpOld').value, pass: $('cpNew').value }); $('cpOld').value = $('cpNew').value = ''; $('cpErr').style.color = 'var(--good)'; $('cpErr').textContent = 'Password changed. Your other logins have ended.'; }
+  catch (err) { $('cpErr').textContent = err.message; }
+});
+
+// ---------- sign in / out ----------
+async function signOut() { try { await api('/api/auth', { action: 'logout' }); } catch {} location.replace('login.html?as=admin'); }
+$('bOut').onclick = signOut; $('gateOut').onclick = signOut;
+new ResizeObserver(() => { drawMap(); drawAll(); renderDetail(); $('tiles').querySelectorAll('[data-sp]').forEach(cv => spark(cv, (ROWS[cv.dataset.sp] || []).slice(-60).map(shown).filter(r => r.wake >= 0).map(r => r.delta), colorOf(cv.dataset.sp))); }).observe($('wrap'));
+
+(async () => {
+  let j;
+  try { j = await api('/api/auth'); }
+  catch (e) { document.body.classList.remove('wait'); setStatus('cannot reach the server: ' + e.message, 'warn'); return; }
+  if (!j.user) { location.replace('login.html?as=admin&next=' + encodeURIComponent(location.pathname)); return; }
+  document.body.classList.remove('wait');
+  if (j.user.role !== 'admin') { $('wrap').hidden = true; $('gate').hidden = false; $('gateT').textContent = `You are signed in as ${j.user.name} (${j.user.u}), a user account.`; return; }
+  ME = j.user; $('meName').textContent = ME.name; $('meAv').textContent = (ME.name || ME.u).trim()[0].toUpperCase();
+  fetch('data/iitb.json').then(r => r.json()).then(d => { IITB = d; drawMap(); }).catch(() => {});
+  await refresh(); loadUsers();
+  setInterval(refresh, 10000);
+})();
+</script>
+</body>
+</html>

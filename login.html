@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiltLoop · sign in</title>
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    html, body { height: auto; min-height: 100%; overflow: auto; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { display: grid; place-items: center; padding: 28px 16px; min-height: 100vh; }
+    .shell { width: 100%; max-width: 940px; display: grid; grid-template-columns: 1fr 1.05fr; background: var(--surface); border-radius: 28px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .side { background: linear-gradient(160deg, #6a5ff7 0%, #5b4ff5 50%, #3f33cf 100%); color: #fff; padding: 34px 34px 30px; display: flex; flex-direction: column; gap: 22px; position: relative; overflow: hidden; }
+    .side::after { content: ""; position: absolute; right: -90px; bottom: -90px; width: 280px; height: 280px; border-radius: 50%; border: 46px solid rgba(255,255,255,.07); }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; font-size: 20px; letter-spacing: -.4px; }
+    .logo { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.16); }
+    .logo svg { width: 23px; height: 23px; }
+    .side h1 { margin: 6px 0 0; font-size: 29px; line-height: 1.15; font-weight: 600; letter-spacing: -.9px; }
+    .side p { margin: 0; font-size: 13.5px; line-height: 1.55; opacity: .86; }
+    .feat { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+    .feat div { display: flex; gap: 11px; align-items: flex-start; font-size: 13px; line-height: 1.45; }
+    .feat i { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; background: rgba(255,255,255,.15); display: grid; place-items: center; font-style: normal; font-weight: 650; font-size: 12px; }
+    .feat b { display: block; font-weight: 600; }
+    .feat span { opacity: .8; }
+    .side .grow { flex: 1; }
+    .side small { font-size: 11.5px; opacity: .7; position: relative; z-index: 1; }
+
+    .main { padding: 34px 38px 30px; display: flex; flex-direction: column; gap: 18px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: 999px; padding: 4px; }
+    .seg button { border: 0; background: transparent; font: inherit; font-size: 13.5px; font-weight: 550; color: #3b3e43; padding: 10px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .seg button svg { width: 15px; height: 15px; }
+    .seg button.on { background: var(--text); color: #fff; }
+    h2 { margin: 4px 0 0; font-size: 23px; font-weight: 620; letter-spacing: -.6px; }
+    .lead { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 550; color: #3b3e43; }
+    input { font: inherit; font-size: 14px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s; }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+    .go { border: 0; font: inherit; font-weight: 600; font-size: 14px; padding: 13px 16px; border-radius: 13px; cursor: pointer; background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(91,79,245,.28); margin-top: 4px; }
+    .go.dark { background: var(--text); box-shadow: 0 8px 20px rgba(20,22,26,.18); }
+    .go:disabled { opacity: .55; cursor: default; }
+    .err { min-height: 18px; font-size: 12.5px; color: var(--bad); font-weight: 500; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; background: var(--surface-2); border-radius: 12px; padding: 10px 13px; }
+    .note b { color: #3b3e43; font-weight: 600; }
+    .who { display: flex; align-items: center; gap: 12px; background: var(--surface-2); border-radius: 14px; padding: 13px 14px; }
+    .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 650; background: linear-gradient(145deg, #7a70ff, #4b3fe0); }
+    .who b { display: block; font-size: 14px; }
+    .who span { font-size: 12px; color: var(--muted); }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    .ghost { border: 1.5px solid var(--line); background: #fff; color: var(--text); font: inherit; font-weight: 550; font-size: 13.5px; padding: 12px 14px; border-radius: 13px; cursor: pointer; text-align: center; }
+    .back { font-size: 12px; color: var(--muted); text-align: center; }
+    .back a { color: var(--muted); border-bottom: 1px dotted currentColor; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) { .shell { grid-template-columns: 1fr; } .side { padding: 26px; } .feat, .side .grow, .side small { display: none; } .main { padding: 26px 22px; } }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dust" viewBox="0 0 24 24"><path fill="currentColor" d="M5 15.5a3.5 3.5 0 0 1 .4-7A5.5 5.5 0 0 1 16 7.3a4 4 0 0 1 3 7.2v1H5z" opacity=".95"/><circle cx="7" cy="19" r="1.3" fill="currentColor"/><circle cx="12" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="19" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6z"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="logo"><svg><use href="#i-dust"/></svg></div>SiltLoop</div>
+    <div>
+      <h1 id="sideT">Road dust, measured on the move.</h1>
+      <p id="sideP" style="margin-top:10px">Dust Boxes ride on buses, read the dust each tyre throws up and send cleaning crews where the road needs them.</p>
+    </div>
+    <div class="feat">
+      <div><i>U</i><div><b>User login</b><span>Your Dust Box: live readings, its location, cleaning orders and workers.</span></div></div>
+      <div><i>A</i><div><b>Admin login</b><span>The control room: every box on one map, each box on its own, all readings together, and accounts.</span></div></div>
+    </div>
+    <div class="grow"></div>
+    <small>Team BIT FLARE · Keystone School of Engineering, Pune</small>
+  </aside>
+
+  <main class="main">
+    <div class="seg" role="tablist">
+      <button id="tUser" role="tab"><svg><use href="#i-user"/></svg>User</button>
+      <button id="tAdmin" role="tab"><svg><use href="#i-shield"/></svg>Admin</button>
+    </div>
+
+    <!-- already signed in -->
+    <section id="vIn" hidden>
+      <h2>You are signed in</h2>
+      <p class="lead" style="margin-bottom:14px">Carry on, or sign out to use another account.</p>
+      <div class="who"><div class="av" id="inAv">A</div><div><b id="inName">–</b><span id="inRole">–</span></div></div>
+      <div class="row" style="margin-top:14px"><a class="go" id="inGo" href="live.html" style="text-align:center;text-decoration:none">Continue →</a><button class="ghost" id="inOut">Sign out</button></div>
+      <div class="err" id="inErr" style="margin-top:8px"></div>
+    </section>
+
+    <!-- sign in -->
+    <section id="vLogin" hidden>
+      <h2 id="lgT">User login</h2>
+      <p class="lead" id="lgL">See your Dust Box: live readings and cleaning orders.</p>
+      <form id="fLogin" style="margin-top:16px" autocomplete="on">
+        <label>Username<input id="lgU" name="username" autocomplete="username" required maxlength="24" autocapitalize="none" spellcheck="false"></label>
+        <label>Password<input id="lgP" name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <button class="go" id="lgB">Sign in</button>
+        <div class="err" id="lgE"></div>
+      </form>
+      <div class="note" id="lgN">No account yet? The admin makes accounts in the control room.</div>
+    </section>
+
+    <!-- first start: no admin yet -->
+    <section id="vSetup" hidden>
+      <h2>Create the admin account</h2>
+      <p class="lead">First start: nobody has an account yet. The admin adds every other account later.</p>
+      <form id="fSetup" style="margin-top:16px" autocomplete="off">
+        <div class="two">
+          <label>Your name<input id="suN" maxlength="40" required></label>
+          <label>Username<input id="suU" maxlength="24" required autocapitalize="none" spellcheck="false" autocomplete="username"></label>
+        </div>
+        <div class="two">
+          <label>Password <input id="suP" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
+          <label>Repeat password<input id="suP2" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
+        </div>
+        <label>Device key of dustbox-1 <span class="hint">proves you own this project: DEVICE_KEY in hardware/firmware/dustbox/dustbox.ino</span>
+          <input id="suK" type="password" required autocomplete="off" spellcheck="false"></label>
+        <button class="go dark" id="suB">Create admin and sign in</button>
+        <div class="err" id="suE"></div>
+      </form>
+    </section>
+
+    <div class="back"><a href="index.html">← SiltLoop digital twin</a></div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+let tab = qs.get('as') === 'admin' ? 'admin' : 'user', state = { user: null, setup: false };
+// where to go after signing in: only a page of this site
+const nextOk = n => typeof n === 'string' && /^\/[A-Za-z0-9._\/-]*(\?[A-Za-z0-9=&._-]*)?$/.test(n) && !n.startsWith('//');
+const NEXT = nextOk(qs.get('next')) ? qs.get('next') : null;
+function dest(u) {
+  if (tab === 'admin' && u.role === 'admin') return NEXT && NEXT.includes('admin') ? NEXT : 'admin.html';
+  return NEXT && !NEXT.includes('admin') ? NEXT : 'live.html';
+}
+
+async function call(body) {
+  const r = await fetch('/api/auth', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!j || !j.ok) throw new Error(j && j.error || 'the server did not answer (HTTP ' + r.status + ')');
+  return j;
+}
+function show() {
+  $('tUser').classList.toggle('on', tab === 'user'); $('tAdmin').classList.toggle('on', tab === 'admin');
+  const u = state.user, setup = tab === 'admin' && state.setup && !u;
+  $('vIn').hidden = !u; $('vLogin').hidden = Boolean(u) || setup; $('vSetup').hidden = !setup;
+  $('sideT').textContent = tab === 'admin' ? 'Every Dust Box, in one control room.' : 'Road dust, measured on the move.';
+  $('sideP').textContent = tab === 'admin' ? 'All boxes on one map, each box on its own, the readings of all boxes together, and who may see what.' : 'Dust Boxes ride on buses, read the dust each tyre throws up and send cleaning crews where the road needs them.';
+  $('lgT').textContent = tab === 'admin' ? 'Admin login' : 'User login';
+  $('lgL').textContent = tab === 'admin' ? 'The control room: every Dust Box and every account.' : 'See your Dust Box: live readings and cleaning orders.';
+  $('lgB').className = 'go' + (tab === 'admin' ? ' dark' : '');
+  $('lgN').innerHTML = tab === 'admin' ? 'Admin accounts only. A user account signs in under <b>User</b>.' : 'No account yet? The admin makes accounts in the control room.';
+  if (u) {
+    $('inAv').textContent = (u.name || u.u).trim()[0].toUpperCase(); $('inName').textContent = u.name + ' (' + u.u + ')';
+    $('inRole').textContent = u.role === 'admin' ? 'Admin · sees every Dust Box' : 'User · ' + (u.boxes.length ? u.boxes.join(', ') : 'no box on this account yet');
+    const go = tab === 'admin' && u.role !== 'admin' ? null : dest(u);
+    $('inGo').hidden = !go; if (go) { $('inGo').href = go; $('inGo').textContent = go.includes('admin') ? 'Open the control room →' : 'Open my Dust Box →'; }
+    $('inErr').textContent = tab === 'admin' && u.role !== 'admin' ? 'This is a user account. Sign out, then sign in with an admin account.' : '';
+  }
+}
+$('tUser').onclick = () => { tab = 'user'; history.replaceState(null, '', location.pathname + (NEXT ? '?next=' + encodeURIComponent(NEXT) : '')); show(); };
+$('tAdmin').onclick = () => { tab = 'admin'; history.replaceState(null, '', location.pathname + '?as=admin' + (NEXT ? '&next=' + encodeURIComponent(NEXT) : '')); show(); };
+
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault(); $('lgE').textContent = ''; $('lgB').disabled = true; $('lgB').textContent = 'Signing in…';
+  try { const j = await call({ action: 'login', user: $('lgU').value, pass: $('lgP').value, as: tab }); location.replace(dest(j.user)); }
+  catch (err) { $('lgE').textContent = err.message; $('lgP').value = ''; $('lgP').focus(); }
+  finally { $('lgB').disabled = false; $('lgB').textContent = 'Sign in'; }
+});
+$('fSetup').addEventListener('submit', async e => {
+  e.preventDefault(); $('suE').textContent = '';
+  if ($('suP').value !== $('suP2').value) { $('suE').textContent = 'the two passwords are not the same'; return; }
+  $('suB').disabled = true;
+  try { await call({ action: 'setup', name: $('suN').value, user: $('suU').value, pass: $('suP').value, code: $('suK').value }); location.replace('admin.html'); }
+  catch (err) { $('suE').textContent = err.message; }
+  finally { $('suB').disabled = false; }
+});
+$('inOut').onclick = async () => { try { await call({ action: 'logout' }); state.user = null; show(); } catch (err) { $('inErr').textContent = err.message; } };
+
+call().then(j => { state = j; show(); (state.user ? null : $(tab === 'admin' && state.setup ? 'suN' : 'lgU'))?.focus(); })
+  .catch(err => { show(); $('lgE').textContent = err.message; });
+</script>
+</body>
+</html>

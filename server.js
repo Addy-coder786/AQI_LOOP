@@ -14,11 +14,18 @@ const types = {
 
 const readings = require('./api/readings.js');   // same code Vercel runs; rows stay in memory locally
 const dispatch = require('./api/dispatch.js');   // cleaning orders, same idea
+const auth = require('./api/auth.js');           // logins and accounts
+const boxes = require('./api/boxes.js');         // the list of Dust Boxes (admin page)
+const pages = { '/admin': '/admin.html', '/login': '/login.html', '/user': '/live.html' };   // as in vercel.json
 
 http.createServer((req, res) => {
-  const url = decodeURIComponent(req.url.split('?')[0]);
+  let url = decodeURIComponent(req.url.split('?')[0]);
   if (url === '/api/readings') return readings(req, res);
   if (url === '/api/dispatch') return dispatch(req, res);
+  if (url === '/api/auth') return auth(req, res);
+  if (url === '/api/boxes') return boxes(req, res);
+  url = pages[url] || url;
+  if (url.split(/[\\/]/).some(p => p.startsWith('.'))) { res.writeHead(403); return res.end('Forbidden'); }   // .env.local, .git, .vercel
   let file = path.normalize(path.join(root, url === '/' ? 'index.html' : url));
   if (!file.startsWith(root)) { res.writeHead(403); return res.end('Forbidden'); }
   fs.readFile(file, (err, data) => {

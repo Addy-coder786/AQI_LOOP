@@ -15,8 +15,10 @@
 //
 // Rows the box uploads to /api/readings also raise orders here (autoRaise), so real dusty spots are
 // dispatched even when no page is open. Storage: the same Upstash Redis as /api/readings.
-// Anyone with the link can raise, mark or clear orders and read or change the worker list (names and phone
-// numbers included): fine for a pilot with work numbers, add a login before real use.
+// Every call needs a login (api/auth.js, the cookie set by login.html): admins reach every box, users only the boxes
+// an admin gave them. The worker list (names and phone numbers) is no longer open to anyone with the link.
+
+const A = require('../lib/auth.js');
 
 const LINE = 150;          // road dust (ug/m3) that raises an order, same as the box's photo line
 const MERGE_M = 300;       // an open order this close is the same stretch
@@ -61,6 +63,10 @@ const store = {
   async saveWorkers(id, list) {
     if (REDIS_URL) return redis([['SET', 'fleet:' + id, JSON.stringify(list)]]);
     mem.set('fleet:' + id, list);
+  },
+  async drop(id) {                             // the box was removed on the admin page
+    if (REDIS_URL) return redis([['DEL', 'dispatch:' + id, 'dispatch:seq:' + id, 'fleet:' + id]]);
+    for (const k of ['dispatch:', 'dispatch:seq:', 'fleet:']) mem.delete(k + id);
   },
   async nextId(id) {
     if (REDIS_URL) { const [n] = await redis([['INCR', 'dispatch:seq:' + id]]); return n; }
@@ -131,29 +137,29 @@ function send(res, code, obj) {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.end(JSON.stringify(obj));
 }
 
 async function handler(req, res) {
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.statusCode = 204; return res.end();
-  }
   if (!store.ready()) return send(res, 503, { ok: false, error: 'no database yet' });
   const url = new URL(req.url, 'http://x');
   try {
+    const me = await A.whoAmI(req);
+    if (!me) return send(res, 401, { ok: false, error: 'log in first' });
     if (req.method === 'GET') {
       const id = url.searchParams.get('id') || 'dustbox-1';
       if (!/^[a-z0-9-]{1,32}$/.test(id)) return send(res, 400, { ok: false, error: 'bad id' });
+      if (!A.canSee(me, id)) return send(res, 403, { ok: false, error: 'this box is not on your account' });
       const [orders, workers] = await Promise.all([store.load(id), store.loadWorkers(id)]);
       return send(res, 200, { ok: true, id, serverTime: Date.now(), orders, workers });
     }
     if (req.method === 'POST') {
+      if (!A.sameOrigin(req)) return send(res, 403, { ok: false, error: 'request from another site refused' });
       const b = await readJson(req);
       if (!b || typeof b !== 'object') return send(res, 400, { ok: false, error: 'body must be JSON' });
       const id = typeof b.id === 'string' && /^[a-z0-9-]{1,32}$/.test(b.id) ? b.id : null;
       if (!id) return send(res, 400, { ok: false, error: 'bad id' });
+      if (!A.canSee(me, id)) return send(res, 403, { ok: false, error: 'this box is not on your account' });
       if (b.action === 'raise') {
         const lat = num(b.lat, -90, 90), lon = num(b.lon, -180, 180), peak = num(b.peak, 0, 100000);
         if (lat === null || lon === null || peak === null) return send(res, 400, { ok: false, error: 'lat, lon and peak are needed' });
@@ -202,3 +208,4 @@ async function handler(req, res) {
 
 module.exports = handler;
 module.exports.autoRaise = autoRaise;
+module.exports.store = store;
