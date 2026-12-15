@@ -596,7 +596,7 @@ function renderHealth() {
   const age = lastLineAt ? Math.round((Date.now() - lastLineAt) / 1000) : null;
   const items = [
     ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated room reading' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['Sim', 'na'] : ['OK', 'ok']],
-    ['G', '#1f9d55', 'NEO-6M GPS', sim || mode === 'demo' ? 'location set by hand · ' + SPOT.short : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : r.fix && !sim && mode !== 'demo' ? ['Fix', 'ok'] : ['Set by hand', 'info']],
+    ['G', '#1f9d55', 'NEO-6M GPS', mode === 'demo' && !sim ? SPOT.name : sim ? 'location set by hand · ' + SPOT.short : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : r.fix && !sim && mode !== 'demo' ? ['Fix', 'ok'] : mode === 'demo' && !sim ? ['Pinned', 'info'] : ['Set by hand', 'info']],
     ['D', '#e8833a', 'DHT22', sim && realRH === null ? 'simulated room reading' : 'humidity: is the road wet?', !r ? ['–', 'na'] : sim && realRH === null ? ['Sim', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
     // storage: the microSD when the box has one; without it the rows this page keeps (USB: Download CSV) or the online database are the log
     sdState === true && !sim
@@ -696,7 +696,7 @@ function drawMap() {
   const [g, w, h] = fit(cv);
   g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, w, h);
   const gps = [...hist].reverse().find(h => h.fix && h.lat && h.lon), last = hist[hist.length - 1];   // one static dot
-  const pos = gps ? { lat: gps.lat, lon: gps.lon, how: mode === 'demo' ? 'hand' : gps.simulated ? 'sim' : 'gps' } : { lat: SPOT.lat, lon: SPOT.lon, how: 'hand' };
+  const pos = gps ? { lat: gps.lat, lon: gps.lon, how: mode === 'demo' ? 'hand' : gps.simulated ? 'sim' : 'gps' } : { lat: SPOT.lat, lon: SPOT.lon, how: mode === 'demo' && !sim ? 'spot' : 'hand' };
   const on = Boolean(sim || mode || hist.length);                       // disconnected: no dot, no location
   const A = areaAt(pos.lat, pos.lon);
   const c = A ? A.center : { lat: pos.lat, lon: pos.lon }, k = Math.cos(c.lat * Math.PI / 180);
@@ -731,9 +731,9 @@ function drawMap() {
     // callout: the place and its coordinates
     const road = nearestRoad(pos.lat, pos.lon), atSpot = distM(pos, SPOT) < 30;
     const t1 = atSpot ? SPOT.name : road ? road.name : A ? labelOf(A) : 'GPS position', t2 = fmtLL(pos.lat, pos.lon);
-    const t3 = pos.how === 'hand' ? 'location set by hand · no GPS fix' : pos.how === 'sim' ? 'simulated position' : 'GPS fix';
+    const t3 = pos.how === 'spot' ? '' : pos.how === 'hand' ? 'location set by hand · no GPS fix' : pos.how === 'sim' ? 'simulated position' : 'GPS fix';
     g.font = '600 12px Inter, system-ui'; const w1 = g.measureText(t1).width; g.font = '500 11px Inter, system-ui'; const w2 = Math.max(g.measureText(t2).width, g.measureText(t3).width);
-    const bw = Math.max(w1, w2) + 22, bh = 56;
+    const bw = Math.max(w1, w2) + 22, bh = t3 ? 56 : 41;
     let bx0 = X + 36; if (bx0 + bw > w - 8) bx0 = X - 36 - bw; bx0 = Math.max(8, bx0);
     const by0 = Math.min(h - bh - 30, Math.max(46, Y - bh / 2));
     g.save(); g.shadowColor = 'rgba(20,22,26,.16)'; g.shadowBlur = 12; g.shadowOffsetY = 3;
@@ -749,14 +749,15 @@ function drawMap() {
   g.font = '500 10.5px Inter, system-ui'; g.fillStyle = '#3b3e43'; g.fillText(m >= 1000 ? m / 1000 + ' km' : m + ' m', bx + m * s + 6, by + 1);
   }
   $('mapArea').hidden = !on;
-  $('mapArea').querySelector('span').textContent = A ? labelOf(A) + (A === IITB ? ' · Powai' : ' · Pune') : pos.how === 'hand' ? 'IIT Bombay · Powai' : 'outside the mapped areas';
-  $('areaName').textContent = !on ? 'not connected' : A ? labelOf(A) : pos.how === 'hand' ? 'IIT Bombay' : pos.lat.toFixed(3) + ', ' + pos.lon.toFixed(3);
+  $('mapArea').querySelector('span').textContent = A ? labelOf(A) + (A === IITB ? ' · Powai' : ' · Pune') : pos.how === 'hand' || pos.how === 'spot' ? 'IIT Bombay · Powai' : 'outside the mapped areas';
+  $('areaName').textContent = !on ? 'not connected' : A ? labelOf(A) : pos.how === 'hand' || pos.how === 'spot' ? 'IIT Bombay' : pos.lat.toFixed(3) + ', ' + pos.lon.toFixed(3);
   $('mapMsg').hidden = hist.length > 0; $('mapMsg').textContent = on ? 'waiting for readings…' : 'Not connected · no location';
-  if (!on) { $('vG').textContent = '–'; $('tG').textContent = 'not connected'; $('tG').className = 'tag soft'; return; }
+  if (!on) { $('vG').textContent = '–'; $('tG').textContent = 'not connected'; $('tG').className = 'tag soft'; $('tG').style.display = ''; return; }
   const ll = pos.lat.toFixed(5) + ',' + pos.lon.toFixed(5);
   $('vG').innerHTML = `<a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener" title="Open in Google Maps">${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}</a>`;
-  $('tG').textContent = pos.how === 'gps' ? 'GPS fix' : pos.how === 'sim' ? 'GPS · simulated' : 'set by hand · no GPS';
+  $('tG').textContent = pos.how === 'gps' ? 'GPS fix' : pos.how === 'sim' ? 'GPS · simulated' : pos.how === 'spot' ? '' : 'set by hand · no GPS';
   $('tG').className = 'tag ' + (pos.how === 'gps' ? 'live' : pos.how === 'sim' ? 'soft' : 'wet');
+  $('tG').style.display = pos.how === 'spot' ? 'none' : '';
 }
 function drawAll() {
   const t = hist.slice(-40);
