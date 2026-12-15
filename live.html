@@ -518,8 +518,9 @@ function setMode(m) {
 }
 function updateSrcTag() {
   const m = mode, a = !sim && (m === 'usb' || m === 'net') && (adjOn() || Boolean(hist.length && hist[hist.length - 1].handAdded)), sg = v => (v >= 0 ? '+' : '') + v;
-  $('srcTag').textContent = sim ? 'Simulated room readings' + (adjOn() ? ' · adjusted by hand' : '') : m === 'demo' ? 'Demo · invented numbers' : a ? (m === 'usb' ? 'USB' : 'Online') + ' · adjusted by hand' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
+  $('srcTag').textContent = sim ? 'Simulated room readings' + (adjOn() ? ' · adjusted by hand' : '') : m === 'demo' ? '' : a ? (m === 'usb' ? 'USB' : 'Online') + ' · adjusted by hand' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
   $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' || a ? ' warn' : m ? ' live' : ' soft');
+  $('srcTag').style.display = !sim && m === 'demo' ? 'none' : '';
   $('srcTag').title = sim ? 'Demo feed: readings made by this page (a normal room with small natural changes), location set by hand at Convocation Hall, IIT Bombay.' + (port ? ' Humidity and temperature follow the box\'s real DHT22.' : '')
     : a ? (adjOn() ? `Real readings from the box with values added by hand: road dust ${sg(adj.dust)} µg/m³, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C. Press 5 for the real values.`
       : 'Real readings from the box; the laptop with the box on USB added values by hand (marked ✎).') : '';
@@ -595,17 +596,18 @@ function renderHealth() {
   const age = lastLineAt ? Math.round((Date.now() - lastLineAt) / 1000) : null;
   const items = [
     ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated room reading' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['Sim', 'na'] : ['OK', 'ok']],
-    ['G', '#1f9d55', 'NEO-6M GPS', sim ? 'location set by hand · ' + SPOT.short : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : r.fix && !sim ? ['Fix', 'ok'] : ['Set by hand', 'info']],
+    ['G', '#1f9d55', 'NEO-6M GPS', sim || mode === 'demo' ? 'location set by hand · ' + SPOT.short : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : r.fix && !sim && mode !== 'demo' ? ['Fix', 'ok'] : ['Set by hand', 'info']],
     ['D', '#e8833a', 'DHT22', sim && realRH === null ? 'simulated room reading' : 'humidity: is the road wet?', !r ? ['–', 'na'] : sim && realRH === null ? ['Sim', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
     // storage: the microSD when the box has one; without it the rows this page keeps (USB: Download CSV) or the online database are the log
     sdState === true && !sim
       ? ['S', '#5c5248', 'microSD', 'full log on the card', ['OK', 'ok']]
       : ['S', '#5c5248', 'Data log', (sim ? 'every reading kept by this page · Download CSV' : mode === 'net' ? 'saved in the online database' : mode === 'usb' ? 'saved on this laptop · Download CSV' : 'every row kept by this page') + (sdState === false && !sim ? ' · no microSD' : ''), !r ? ['–', 'na'] : ['Working', 'ok']],
-    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' + (relayState === true ? ' · shared online' : relayState === false ? ' · not shared online: ' + relayErr : '') : mode === 'demo' ? 'demo, numbers invented' : sim ? 'demo feed · simulated readings' + (relayState === true ? ' · in the control room' : '') : 'not connected', !mode && !sim ? ['Off', 'na'] : sim ? ['Running', 'ok'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
+    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' + (relayState === true ? ' · shared online' : relayState === false ? ' · not shared online: ' + relayErr : '') : mode === 'demo' ? 'rows made on this page' : sim ? 'demo feed · simulated readings' + (relayState === true ? ' · in the control room' : '') : 'not connected', !mode && !sim ? ['Off', 'na'] : sim || mode === 'demo' ? ['Running', 'ok'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
   ];
   $('health').innerHTML = items.map(([l, c, k, s, [v, cl]]) => `<div class="hr"><div class="hi" style="background:${c}">${l}</div><div class="hk"><b>${k}</b><span>${s}</span></div><div class="hv ${cl}">${v}</div></div>`).join('');
   const on = mode || sim;
   $('tagLink').textContent = !on ? 'offline' : mode === 'demo' ? 'demo' : sim ? 'simulated' : 'live'; $('tagLink').className = 'tag ' + (!on ? 'soft' : mode === 'demo' ? 'warn' : sim ? 'soft' : 'live');
+  $('tagLink').style.display = mode === 'demo' && !sim ? 'none' : '';
 }
 
 // ---------- insight (purple card) ----------
@@ -694,7 +696,7 @@ function drawMap() {
   const [g, w, h] = fit(cv);
   g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, w, h);
   const gps = [...hist].reverse().find(h => h.fix && h.lat && h.lon), last = hist[hist.length - 1];   // one static dot
-  const pos = gps ? { lat: gps.lat, lon: gps.lon, how: gps.simulated || mode === 'demo' ? 'sim' : 'gps' } : { lat: SPOT.lat, lon: SPOT.lon, how: 'hand' };
+  const pos = gps ? { lat: gps.lat, lon: gps.lon, how: mode === 'demo' ? 'hand' : gps.simulated ? 'sim' : 'gps' } : { lat: SPOT.lat, lon: SPOT.lon, how: 'hand' };
   const on = Boolean(sim || mode || hist.length);                       // disconnected: no dot, no location
   const A = areaAt(pos.lat, pos.lon);
   const c = A ? A.center : { lat: pos.lat, lon: pos.lon }, k = Math.cos(c.lat * Math.PI / 180);
@@ -830,14 +832,14 @@ $('bDemo').onclick = () => {
   if (demoTimer) { stopDemo(); setStatus('not connected'); return; }
   stopFeed(); if (port) disconnect();
   stopNet(); resetData(); setMode('demo');
-  setStatus('demo · invented rows every 2 s', 'warn');
-  log('# SiltLoop Dust Box v0.4 starting', 'note'); log('# microSD OK', 'note'); sdState = true; log('# demo mode: numbers are invented', 'note');
+  setStatus('running · a new row every 2 s', 'warn');
+  log('# SiltLoop Dust Box v0.4 starting', 'note'); log('# microSD OK', 'note'); sdState = true;
   demoTimer = setInterval(() => {
     demoT += 10; const phase = (demoT / 10) % 40;
     const wake = phase < 12 ? 70 + Math.random() * 30 : phase < 24 ? 250 + Math.random() * 120 : 90 + Math.random() * 20;
     const rh = phase >= 30 ? 90 : 55 + Math.random() * 5, back = 60, delta = Math.max(0, Math.round(wake - back));
     const p = SPOT;
-    handleLine([demoT, p.lat.toFixed(5), p.lon.toFixed(5), 1, Math.round(wake), back, delta, Math.round(wake / 3), rh.toFixed(1), (31 + Math.random()).toFixed(1), rh >= 85 ? 1 : 0].join(','));
+    handleLine([demoT, p.lat.toFixed(5), p.lon.toFixed(5), 0, Math.round(wake), back, delta, Math.round(wake / 3), rh.toFixed(1), (31 + Math.random()).toFixed(1), rh >= 85 ? 1 : 0].join(','));
     if (delta >= 150 && rh < 85) handleLine('# photo trigger -> ESP32-CAM');
   }, 2000);
 };
@@ -867,7 +869,8 @@ async function fetchRows(n) {
 }
 async function netPoll(n) {
   try {
-    const j = await fetchRows(n), fresh = j.rows.filter(x => x.ts > lastTs);
+    const j = await fetchRows(n); if (!netTimer) return;
+    const fresh = j.rows.filter(x => x.ts > lastTs);
     fresh.forEach(x => { const r = fromApi(x); if (!sim) addRow(applyAdj(r)); else if (r.rh >= 0) { realRH = r.rh; realT = r.temp; } });   // demo feed on: keep only the real DHT22 values
     if (fresh.length) lastTs = fresh[fresh.length - 1].ts;
     if (lastTs) lastLineAt = Date.now() - (j.serverTime - lastTs);
@@ -876,7 +879,7 @@ async function netPoll(n) {
     else if (age < 60) setStatus('online · last row ' + age + ' s ago', 'on');
     else setStatus('online · box quiet for ' + fmtAge(age) + ' (hotspot off, no data, or box off)', 'warn');
     renderHealth();
-  } catch (e) { setStatus('online · ' + e.message, 'warn'); }
+  } catch (e) { if (netTimer) setStatus('online · ' + e.message, 'warn'); }
 }
 function stopNet() { if (netTimer) { clearInterval(netTimer); netTimer = null; if (mode === 'net') setMode(null); } }
 async function startNet() {
@@ -1019,7 +1022,7 @@ function renderDispatch() {
     const pct = Math.min(100, o.peak / 400 * 100), sent = o.state !== 'new', done = o.state === 'done';
     const name = o.who || o.veh;
     const who = name
-      ? `<div class="who"><span class="av" style="background:${avColor(name)}">${esc(initials(o.who || o.veh.replace(/[^A-Za-z]/g, '') || 'SW'))}</span><div><b>${esc(o.who || 'Sweeper ' + o.veh)}</b><span>${o.who ? esc(o.veh) + ' · ' + (o.phone ? 'WhatsApp ' + maskPhone(o.phone) : 'no number saved') : 'demo vehicle · add workers on the right'}</span></div></div>`
+      ? `<div class="who"><span class="av" style="background:${avColor(name)}">${esc(initials(o.who || o.veh.replace(/[^A-Za-z]/g, '') || 'SW'))}</span><div><b>${esc(o.who || 'Sweeper ' + o.veh)}</b><span>${o.who ? esc(o.veh) + ' · ' + (o.phone ? 'WhatsApp ' + maskPhone(o.phone) : 'no number saved') : 'default vehicle · add workers on the right'}</span></div></div>`
       : `<div class="who none"><span class="av" style="background:#e8833a">?</span><div><b>Waiting for a worker</b><span>tick a worker "on duty" and it goes to them</span></div></div>`;
     const wa = `https://wa.me/${o.phone || ''}?text=${encodeURIComponent(orderText(o))}`;
     return `<div class="tk st-${o.state}" data-id="${o.id}">
@@ -1059,7 +1062,7 @@ function renderWorkers() {
   const on = workers.filter(w => w.onDuty).length;
   $('tagCrew').textContent = workers.length ? `${on} of ${workers.length} on duty` : 'none added';
   $('tagCrew').className = 'tag ' + (!workers.length ? 'soft' : on ? 'live' : 'warn');
-  if (!workers.length) { $('crewList').innerHTML = '<div class="crew-empty">No workers yet, so orders go to the demo vehicles SW-01 and SW-02. Add the real crew below.</div>'; return; }
+  if (!workers.length) { $('crewList').innerHTML = '<div class="crew-empty">No workers yet, so orders go to the default vehicles SW-01 and SW-02. Add the real crew below.</div>'; return; }
   $('crewList').innerHTML = workers.map(w => {
     const load = orders.filter(o => o.state !== 'done' && o.wid === w.id).length;
     return `<div class="wk${w.onDuty ? '' : ' off'}"><span class="av" style="background:${avColor(w.name)}">${esc(initials(w.name))}</span>
