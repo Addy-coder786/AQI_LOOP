@@ -104,7 +104,7 @@
     .hk b { display: block; font-weight: 500; font-size: 13px; }
     .hk span { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hv { font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; padding: 3px 9px; border-radius: 999px; }
-    .hv.ok { color: var(--good); background: var(--good-soft); } .hv.bad { color: var(--bad); background: var(--bad-soft); } .hv.warn { color: #b85d1c; background: var(--today-soft); } .hv.na { color: var(--faint); }
+    .hv.ok { color: var(--good); background: var(--good-soft); } .hv.bad { color: var(--bad); background: var(--bad-soft); } .hv.warn { color: #b85d1c; background: var(--today-soft); } .hv.na { color: var(--faint); } .hv.info { color: #2f5fd0; background: #e6efff; } .hv.off { color: var(--muted); background: var(--surface-2); }
 
     /* insight (purple card) */
     .insight { background: linear-gradient(160deg, #6a5ff7 0%, #5b4ff5 55%, #4b3fe0 100%); color: #fff; display: flex; flex-direction: column; justify-content: space-between; min-height: 230px; }
@@ -419,7 +419,7 @@
       <b>Road dust</b> is the number that matters: dust the road itself throws up (wake sensor behind the tyre minus background). Under 50 is a clean road; 150 and above makes the box take a photo and raises a cleaning order. At 85 % humidity or more the road counts as wet and the score is paused.
       <b>No sensor</b> in Wake PM10 means the PMS5003 is not answering: TX to RX2 (D16), RX to TX2 (D17), VCC on VIN 5 V. <b>No reply</b> for the DHT22 means nothing on D21.
       GPS <i>searching</i> means the module is alive but has no satellites yet (indoors this never ends; outside 2 to 15 minutes the first time). <i>Silent</i> means no text at all arrives: the module has no power or its TX is not on D26.
-      <br><br><b>Fill-in (simulated)</b>: press <kbd>S</kbd> (or open <code>live.html?sim</code>). The page makes the dust, GPS and microSD values and puts the box at a fixed spot, IIT Bombay Main Building (19.13285° N, 72.91505° E); only the box's humidity and temperature are real. Steer it with the number pad: <kbd>8</kbd> more dust, <kbd>2</kbd> less dust, <kbd>6</kbd> or <kbd>→</kbd> wetter, <kbd>4</kbd> or <kbd>←</kbd> drier, <kbd>5</kbd> back to normal, <kbd>[</kbd> <kbd>]</kbd> temperature. The keypad on screen does the same.
+      <br><br><b>Fill-in (simulated)</b>: press <kbd>S</kbd> (or open <code>live.html?sim</code>). The page makes the dust, GPS and microSD values and puts the box at a fixed spot, Convocation Hall, IIT Bombay (19.13195° N, 72.91430° E); only the box's humidity and temperature are real. Steer it with the number pad: <kbd>8</kbd> more dust, <kbd>2</kbd> less dust, <kbd>6</kbd> or <kbd>→</kbd> wetter, <kbd>4</kbd> or <kbd>←</kbd> drier, <kbd>5</kbd> back to normal, <kbd>[</kbd> <kbd>]</kbd> temperature. The keypad on screen does the same.
       <br><br><b>Online</b> (box on the bus): turn on the phone hotspot named in the firmware; the box joins it, uploads every 30 s and keeps up to 30 minutes of rows if the signal drops. This page switches to Online by itself when the box has uploaded in the last 10 minutes.
       <br><b>USB</b> (bench):
       <ol>
@@ -427,7 +427,7 @@
         <li>Press <b>USB</b>, choose the port named CP210x, CH340 or CH9102.</li>
         <li>If nothing appears for 40 s, press the EN button on the ESP32 once.</li>
       </ol>
-      Without internet: join the box's own Wi-Fi <code>DustBox-BITFLARE</code> (password <code>dustbox123</code>) and open <code>http://192.168.4.1</code>.
+      Without internet: join the box's own Wi-Fi <code>DustBox-BITFLARE</code> (the team has the password; it is set in the firmware) and open <code>http://192.168.4.1</code>.
     </div>
   </details>
 </div>
@@ -464,7 +464,7 @@ function setMode(m) {
   $('bNet').classList.toggle('on', m === 'net'); $('bConn').classList.toggle('on', m === 'usb'); $('bDemo').classList.toggle('on', m === 'demo');
   $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : m === 'net' ? 'Online · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
   $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' ? ' warn' : m ? ' live' : ' soft');
-  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position (fixed at IIT Bombay Main Building), microSD. Real: DHT22 humidity and temperature from the box (USB or online).' : '';
+  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position (fixed at Convocation Hall, IIT Bombay), microSD. Real: DHT22 humidity and temperature from the box (USB or online).' : '';
   $('simpad').hidden = !sim;
   renderHealth(); drawMap();
 }
@@ -523,16 +523,6 @@ function render(r) {
   $('vH').textContent = r.rh < 0 ? '–' : r.rh.toFixed(0); $('vT').textContent = r.temp < 0 && r.rh < 0 ? '–' : r.temp.toFixed(1);
   $('tagH').textContent = r.rh < 0 ? 'no DHT22' : r.wet ? 'wet' : 'dry'; $('tagH').className = 'tag ' + (r.rh < 0 ? 'bad' : r.wet ? 'wet' : 'live');
   $('vN').textContent = nLines;
-  const gRate = r.gpsRate ?? gpsDiag.rate, gView = r.inView ?? gpsDiag.inView;
-  if (r.fix) {
-    const ll = r.lat.toFixed(5) + ',' + r.lon.toFixed(5);
-    $('vG').innerHTML = `<a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener" title="Open in Google Maps">${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</a>`;
-    $('tG').textContent = r.simulated ? 'GPS · simulated' : 'GPS fix'; $('tG').className = 'tag ' + (r.simulated ? 'soft' : 'live');
-  } else if (gRate !== null && gRate < 100) {
-    $('vG').textContent = 'GPS silent'; $('tG').textContent = 'no data'; $('tG').className = 'tag bad';
-  } else {
-    $('vG').textContent = 'searching' + (gView !== null ? ' · ' + gView + ' satellites heard' : ''); $('tG').textContent = 'searching'; $('tG').className = 'tag warn';
-  }
   const tb = $('rows'); const tr = document.createElement('tr');
   tr.innerHTML = `<td>${r.ts ? new Date(r.ts).toLocaleTimeString() : r.secs + ' s'}</td><td>${r.wake}</td><td>${r.back}</td><td class="${r.delta >= 150 && !r.wet ? 'hot' : ''}"><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
   tb.insertBefore(tr, tb.firstChild); while (tb.children.length > 120) tb.removeChild(tb.lastChild);
@@ -546,9 +536,12 @@ function renderHealth() {
   const age = lastLineAt ? Math.round((Date.now() - lastLineAt) / 1000) : null;
   const items = [
     ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated in fill-in' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['Sim', 'na'] : ['OK', 'ok']],
-    ['G', '#1f9d55', 'NEO-6M GPS', sim ? 'simulated in fill-in' : r && !r.fix && gView !== null ? gView + ' satellites heard' : 'position for every row', !r ? ['–', 'na'] : sim ? ['Sim', 'na'] : r.fix ? ['Fix', 'ok'] : gRate !== null && gRate < 100 ? ['Silent', 'bad'] : ['Searching', 'warn']],
+    ['G', '#1f9d55', 'NEO-6M GPS', sim ? 'simulated in fill-in' : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : sim ? ['Sim', 'na'] : r.fix ? ['Fix', 'ok'] : ['Set by hand', 'info']],
     ['D', '#e8833a', 'DHT22', 'humidity: is the road wet?', !r ? ['–', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
-    ['S', '#5c5248', 'microSD', sim ? 'simulated in fill-in' : 'full log on the card', sdState === null ? ['–', 'na'] : sim ? ['Sim', 'na'] : sdState ? ['OK', 'ok'] : ['Not found', 'bad']],
+    // storage: the microSD when the box has one; without it the rows this page keeps (USB: Download CSV) or the online database are the log
+    sim || sdState === true
+      ? ['S', '#5c5248', 'microSD', sim ? 'simulated in fill-in' : 'full log on the card', sim ? ['Sim', 'na'] : ['OK', 'ok']]
+      : ['S', '#5c5248', 'Data log', (mode === 'net' ? 'saved in the online database' : mode === 'usb' ? 'saved on this laptop · Download CSV' : 'every row kept by this page') + (sdState === false ? ' · no microSD' : ''), !r ? ['–', 'na'] : ['Working', 'ok']],
     ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' : mode === 'demo' ? 'demo, numbers invented' : sim ? 'simulated feed' : 'not connected', !mode && !sim ? ['Off', 'na'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
   ];
   $('health').innerHTML = items.map(([l, c, k, s, [v, cl]]) => `<div class="hr"><div class="hi" style="background:${c}">${l}</div><div class="hk"><b>${k}</b><span>${s}</span></div><div class="hv ${cl}">${v}</div></div>`).join('');
@@ -620,7 +613,8 @@ $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { chartKey =
 // ---------- location map on real OpenStreetMap roads ----------
 // Two areas: IIT Bombay (data/iitb.json) and Wakad, Pune (data/area.json, the twin's area). The map shows one circle
 // at the newest GPS position, with its coordinates. Demo and the fill-in put the box at a fixed spot: SPOT.
-const SPOT = { lat: 19.13285, lon: 72.91505, name: 'IIT Bombay Main Building' };
+// The box's spot when there is no GPS fix (and for Demo and the fill-in): Convocation Hall, IIT Bombay (OSM way 52511756).
+const SPOT = { lat: 19.13195, lon: 72.91430, name: 'Convocation Hall, IIT Bombay', short: 'Convocation Hall' };
 let IITB = null, WAKAD = null;
 const AREAS = () => [IITB, WAKAD].filter(Boolean);
 const labelOf = A => A.short || A.area.split(',')[0];
@@ -640,11 +634,12 @@ function drawMap() {
   const cv = $('map'); if (!cv.clientWidth) return;
   const [g, w, h] = fit(cv);
   g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, w, h);
-  const r = [...hist].reverse().find(h => h.fix && h.lat && h.lon);      // newest position only: one static circle
-  const A = r ? areaAt(r.lat, r.lon) : IITB;
-  const c = A ? A.center : r ? { lat: r.lat, lon: r.lon } : { lat: SPOT.lat, lon: SPOT.lon }, k = Math.cos(c.lat * Math.PI / 180);
+  const gps = [...hist].reverse().find(h => h.fix && h.lat && h.lon), last = hist[hist.length - 1];   // one static dot
+  const pos = gps ? { lat: gps.lat, lon: gps.lon, how: gps.simulated || mode === 'demo' ? 'sim' : 'gps' } : { lat: SPOT.lat, lon: SPOT.lon, how: 'hand' };
+  const A = areaAt(pos.lat, pos.lon);
+  const c = A ? A.center : { lat: pos.lat, lon: pos.lon }, k = Math.cos(c.lat * Math.PI / 180);
   const toXZ = p => [(p.lon - c.lon) * 111320 * k, (c.lat - p.lat) * 111320];
-  const here = r ? toXZ(r) : null;
+  const here = A ? toXZ(pos) : [0, 0];
   // view: about 650 m across around the position, else the whole area
   let cx = 0, cz = 0, hx = A ? A.halfSize[0] : 400, hz = A ? A.halfSize[1] : 400;
   if (here) { [cx, cz] = here; hx = hz = 325; }
@@ -666,31 +661,36 @@ function drawMap() {
     }
   }
   if (here) {
-    const X = sx(here[0]), Y = sy(here[1]), col = r.wake < 0 ? '#a3a6aa' : r.wet ? '#9db6ea' : dColor(r.delta);
+    const X = sx(here[0]), Y = sy(here[1]), col = !last || last.wake < 0 ? '#a3a6aa' : last.wet ? '#9db6ea' : dColor(last.delta);
     g.fillStyle = 'rgba(91,79,245,.12)'; g.beginPath(); g.arc(X, Y, 28, 0, 7); g.fill();
     g.strokeStyle = 'rgba(91,79,245,.45)'; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, 28, 0, 7); g.stroke();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, 12, 0, 7); g.fill();
     g.fillStyle = col; g.beginPath(); g.arc(X, Y, 9, 0, 7); g.fill();
     // callout: the place and its coordinates
-    const road = nearestRoad(r.lat, r.lon), atSpot = distM(r, SPOT) < 30;
-    const t1 = atSpot ? SPOT.name : road ? road.name : A ? labelOf(A) : 'GPS position', t2 = fmtLL(r.lat, r.lon);
-    g.font = '600 12px Inter, system-ui'; const w1 = g.measureText(t1).width; g.font = '500 11px Inter, system-ui'; const w2 = g.measureText(t2).width;
-    const bw = Math.max(w1, w2) + 22, bh = 42;
+    const road = nearestRoad(pos.lat, pos.lon), atSpot = distM(pos, SPOT) < 30;
+    const t1 = atSpot ? SPOT.name : road ? road.name : A ? labelOf(A) : 'GPS position', t2 = fmtLL(pos.lat, pos.lon);
+    const t3 = pos.how === 'hand' ? 'location set by hand · no GPS fix' : pos.how === 'sim' ? 'simulated position' : 'GPS fix';
+    g.font = '600 12px Inter, system-ui'; const w1 = g.measureText(t1).width; g.font = '500 11px Inter, system-ui'; const w2 = Math.max(g.measureText(t2).width, g.measureText(t3).width);
+    const bw = Math.max(w1, w2) + 22, bh = 56;
     let bx0 = X + 36; if (bx0 + bw > w - 8) bx0 = X - 36 - bw; bx0 = Math.max(8, bx0);
     const by0 = Math.min(h - bh - 30, Math.max(46, Y - bh / 2));
     g.save(); g.shadowColor = 'rgba(20,22,26,.16)'; g.shadowBlur = 12; g.shadowOffsetY = 3;
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx0, by0, bw, bh, 10); g.fill(); g.restore();
     g.fillStyle = '#16181b'; g.font = '600 12px Inter, system-ui'; g.fillText(t1, bx0 + 11, by0 + 17);
     g.fillStyle = '#74777c'; g.font = '500 11px Inter, system-ui'; g.fillText(t2, bx0 + 11, by0 + 32);
+    g.fillStyle = pos.how === 'gps' ? '#1f9d55' : '#2f5fd0'; g.fillText(t3, bx0 + 11, by0 + 47);
   }
   // scale bar
   const m = [100, 200, 250, 500, 1000].find(v => v * s > 60) || 1000, bx = 12, by = h - 14;
   g.strokeStyle = '#3b3e43'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by); g.lineTo(bx + m * s, by); g.lineTo(bx + m * s, by - 4); g.stroke();
   g.font = '500 10.5px Inter, system-ui'; g.fillStyle = '#3b3e43'; g.fillText(m >= 1000 ? m / 1000 + ' km' : m + ' m', bx + m * s + 6, by + 1);
-  $('mapArea').querySelector('span').textContent = A ? labelOf(A) + (A === IITB ? ' · Powai' : ' · Pune') : 'outside the mapped areas';
-  $('areaName').textContent = A ? labelOf(A) : r ? r.lat.toFixed(3) + ', ' + r.lon.toFixed(3) : 'IIT Bombay';
-  $('mapMsg').hidden = Boolean(r);
-  $('mapMsg').textContent = !hist.length ? 'waiting for readings…' : 'no GPS fix yet: the circle appears once the GPS sees the sky';
+  $('mapArea').querySelector('span').textContent = A ? labelOf(A) + (A === IITB ? ' · Powai' : ' · Pune') : pos.how === 'hand' ? 'IIT Bombay · Powai' : 'outside the mapped areas';
+  $('areaName').textContent = A ? labelOf(A) : pos.how === 'hand' ? 'IIT Bombay' : pos.lat.toFixed(3) + ', ' + pos.lon.toFixed(3);
+  $('mapMsg').hidden = hist.length > 0; $('mapMsg').textContent = 'waiting for readings…';
+  const ll = pos.lat.toFixed(5) + ',' + pos.lon.toFixed(5);
+  $('vG').innerHTML = `<a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener" title="Open in Google Maps">${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}</a>`;
+  $('tG').textContent = pos.how === 'gps' ? 'GPS fix' : pos.how === 'sim' ? 'GPS · simulated' : 'set by hand · no GPS';
+  $('tG').className = 'tag ' + (pos.how === 'gps' ? 'live' : pos.how === 'sim' ? 'soft' : 'wet');
 }
 function drawAll() {
   const t = hist.slice(-40);
@@ -969,7 +969,7 @@ async function dbCheck() {
 dbCheck(); setInterval(dbCheck, 30000);
 
 // ---------- fill-in: simulated PMS5003 dust, GPS and microSD on top of the box's real DHT22 ----------
-// S toggles it (or open live.html?sim and it starts when USB connects). The GPS stays at SPOT (IIT Bombay Main Building).
+// S toggles it (or open live.html?sim and it starts when USB connects). The GPS stays at SPOT (Convocation Hall).
 // Number pad 8 / 2 = dust up / down; 6 / 4 or arrow right / left = humidity up / down; 5 = back to normal; [ ] = temperature.
 let sim = false, simDriven = false, simTimer = null, simT = 0, simDust = 90, simRhOff = 0, simTOff = 0, realRH = null, realT = null;
 const SIM_ON_CONNECT = new URLSearchParams(location.search).has('sim');
