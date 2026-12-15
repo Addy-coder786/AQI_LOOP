@@ -73,6 +73,8 @@
     .kpi.hero .kpi-h, .kpi.hero .kpi-b span { color: #fff; }
     .kpi.hero .kpi-b, .kpi.hero .kpi-v small { color: rgba(255,255,255,.62); }
     .kpi.hero .ki { background: rgba(255,255,255,.12); color: #fff; }
+    .kpi.hero .kpi-b .adjc { white-space: nowrap; margin-left: 6px; background: rgba(232,131,58,.22); color: #ffb37a; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 600; }
+    .adjm { color: #b85d1c; font-weight: 700; }
 
     /* main row */
     .row2 { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; min-height: 360px; }
@@ -278,7 +280,7 @@
       </div>
     </div>
     <div class="actions">
-      <span class="status"><i class="dot" id="dot"></i><span id="st">not connected</span></span>
+      <span class="status"><i class="dot" id="dot"></i><span id="st">not connected · plug in the box</span></span>
       <div class="seg"><button id="bNet">Online</button><button id="bConn">USB</button><button id="bDemo">Demo</button></div>
       <button class="pill" id="bCsv" disabled>Download CSV</button>
       <a class="pill dark" href="index.html#scene=5">← Digital twin</a>
@@ -291,7 +293,7 @@
     <div class="card kpi hero">
       <div class="kpi-h"><span><i class="ki"><svg><use href="#i-dust"/></svg></i>Road dust</span><span class="tag soft" id="tagD">waiting</span></div>
       <div class="kpi-v"><b id="vD">–</b><small>µg/m³</small><span class="chg flat" id="cD" hidden></span></div>
-      <div class="kpi-b">wake − background · order at <span>150</span></div>
+      <div class="kpi-b">wake − background · order at <span>150</span><span class="adjc" id="adjD" hidden></span></div>
       <canvas class="spark" id="sp1"></canvas>
     </div>
     <div class="card kpi">
@@ -424,23 +426,24 @@
       <br><b>USB</b> (bench):
       <ol>
         <li>Close the Arduino Serial Monitor first. Only one program can hold the COM port.</li>
-        <li>Press <b>USB</b>, choose the port named CP210x, CH340 or CH9102.</li>
-        <li>If nothing appears for 40 s, press the EN button on the ESP32 once.</li>
+        <li>The first time on this laptop: press <b>USB</b> and choose the port named CP210x, CH340 or CH9102. Chrome and Edge remember it: from then on the page connects by itself when it opens and whenever the box is plugged in or switched on.</li>
+        <li>The box sends one row every 10 s. If nothing appears for 40 s, press the EN button on the ESP32 once.</li>
       </ol>
+      <b>Adjust by hand</b>: with the box connected, the keypad adds to its real readings: <kbd>8</kbd> / <kbd>2</kbd> road dust +20 / −20, <kbd>6</kbd> / <kbd>4</kbd> (or <kbd>→</kbd> / <kbd>←</kbd>) humidity +5 / −5 %, <kbd>[</kbd> <kbd>]</kbd> temperature −0.5 / +0.5 °C, <kbd>5</kbd> back to the real values. While anything is added the page says <i>adjusted by hand</i>, marks the rows with ✎ and writes what was added into the CSV.<br>
       Without internet: join the box's own Wi-Fi <code>DustBox-BITFLARE</code> (the team has the password; it is set in the firmware) and open <code>http://192.168.4.1</code>.
     </div>
   </details>
 </div>
 
 <div class="simpad" id="simpad" hidden>
-  <div class="sp-h">Fill-in keys <span class="tag">simulated</span><button class="sp-min" id="spMin" title="Hide or show the keypad (the keys keep working)">–</button></div>
+  <div class="sp-h"><span id="spTitle">Fill-in keys</span> <span class="tag" id="spTag">simulated</span><button class="sp-min" id="spMin" title="Hide or show the keypad (the keys keep working)">–</button></div>
   <div class="np" id="np">
     <button class="blank" tabindex="-1"></button><button data-k="up"><b>8</b><small>dust +</small></button><button class="blank" tabindex="-1"></button>
     <button data-k="left"><b>4</b><small>drier</small></button><button data-k="reset"><b>5</b><small>normal</small></button><button data-k="right"><b>6</b><small>wetter</small></button>
     <button class="blank" tabindex="-1"></button><button data-k="down"><b>2</b><small>dust −</small></button><button class="blank" tabindex="-1"></button>
   </div>
-  <div class="sp-v"><div><b id="spD">90</b>wake PM10</div><div><b id="spH">+0</b>RH offset</div><div><b id="spT">+0.0</b>°C offset</div></div>
-  <div class="sp-f"><kbd>8</kbd><kbd>2</kbd> dust · <kbd>4</kbd><kbd>6</kbd> or <kbd>←</kbd><kbd>→</kbd> humidity · <kbd>[</kbd><kbd>]</kbd> temperature · <kbd>S</kbd> stop</div>
+  <div class="sp-v"><div><b id="spD">90</b><span id="spDl">wake PM10</span></div><div><b id="spH">+0</b><span id="spHl">RH offset</span></div><div><b id="spT">+0.0</b><span id="spTl">°C offset</span></div></div>
+  <div class="sp-f" id="spF"></div>
 </div>
 
 <script>
@@ -462,11 +465,15 @@ function setStatus(txt, cls) { $('st').textContent = txt; $('dot').className = '
 function setMode(m) {
   mode = m;
   $('bNet').classList.toggle('on', m === 'net'); $('bConn').classList.toggle('on', m === 'usb'); $('bDemo').classList.toggle('on', m === 'demo');
-  $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : m === 'net' ? 'Online · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
-  $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' ? ' warn' : m ? ' live' : ' soft');
-  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position (fixed at Convocation Hall, IIT Bombay), microSD. Real: DHT22 humidity and temperature from the box (USB or online).' : '';
-  $('simpad').hidden = !sim;
+  updateSrcTag(); updatePad();
   renderHealth(); drawMap();
+}
+function updateSrcTag() {
+  const m = mode, a = !sim && (m === 'usb' || m === 'net') && adjOn(), sg = v => (v >= 0 ? '+' : '') + v;
+  $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : m === 'net' ? 'Online · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : a ? (m === 'usb' ? 'USB' : 'Online') + ' · adjusted by hand' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
+  $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' || a ? ' warn' : m ? ' live' : ' soft');
+  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position (fixed at Convocation Hall, IIT Bombay), microSD. Real: DHT22 humidity and temperature from the box (USB or online).'
+    : a ? `Real readings from the box with values added by hand: road dust ${sg(adj.dust)} µg/m³, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C. Press 5 for the real values.` : '';
 }
 
 function handleLine(line) {
@@ -489,7 +496,7 @@ function handleLine(line) {
   log(line);
   const r = { secs: +f[0], lat: +f[1], lon: +f[2], fix: f[3] === '1', wake: +f[4], back: +f[5], delta: +f[6], pm25: +f[7], rh: +f[8], temp: +f[9], wet: f[10] === '1' };
   if (Number.isNaN(r.delta)) return;
-  addRow(r);
+  addRow(applyAdj(r));
 }
 
 function addRow(r) {
@@ -508,8 +515,9 @@ function resetData() {
 }
 
 // ---------- tiles ----------
-function render(r) {
+function render(r, replace) {
   $('vD').textContent = r.delta;
+  const ad = r.adj ? r.adj.dust : 0; $('adjD').hidden = !ad; $('adjD').textContent = '+' + ad + ' by hand';
   const prev = hist.slice(-7, -1).map(h => h.delta), avg = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : null;
   if (avg !== null && avg > 0) {
     const pc = Math.round((r.delta - avg) / avg * 100);
@@ -524,8 +532,8 @@ function render(r) {
   $('tagH').textContent = r.rh < 0 ? 'no DHT22' : r.wet ? 'wet' : 'dry'; $('tagH').className = 'tag ' + (r.rh < 0 ? 'bad' : r.wet ? 'wet' : 'live');
   $('vN').textContent = nLines;
   const tb = $('rows'); const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${r.ts ? new Date(r.ts).toLocaleTimeString() : r.secs + ' s'}</td><td>${r.wake}</td><td>${r.back}</td><td class="${r.delta >= 150 && !r.wet ? 'hot' : ''}"><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
-  tb.insertBefore(tr, tb.firstChild); while (tb.children.length > 120) tb.removeChild(tb.lastChild);
+  tr.innerHTML = `<td>${r.ts ? new Date(r.ts).toLocaleTimeString() : r.secs + ' s'}${r.adjusted ? ' <span class="adjm" title="adjusted by hand">✎</span>' : ''}</td><td>${r.wake}</td><td>${r.back}</td><td class="${r.delta >= 150 && !r.wet ? 'hot' : ''}"><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
+  if (replace && tb.firstChild) tb.replaceChild(tr, tb.firstChild); else tb.insertBefore(tr, tb.firstChild); while (tb.children.length > 120) tb.removeChild(tb.lastChild);
   drawAll(); renderHealth(); renderInsight();
 }
 
@@ -701,16 +709,37 @@ function drawAll() {
 new ResizeObserver(() => drawAll()).observe(document.querySelector('.wrap'));
 
 // ---------- USB (Web Serial) ----------
+// After the port is chosen once, Chrome / Edge remember it: the page opens it by itself on load (getPorts)
+// and whenever the box is plugged in or switched on (the "connect" event). Pressing USB while connected stops that.
+let manualOff = false;
+async function openPort(p, auto) {
+  if (port) return;
+  try { await p.open({ baudRate: 115200 }); }
+  catch (e) {
+    const busy = /in use|busy|Failed to open|access/i.test(e.message);
+    setStatus((auto ? 'box found, but ' : '') + (busy ? 'its port is busy: close the Arduino Serial Monitor' : 'could not open the port: ' + e.message), 'warn');
+    log('# ' + e.message, 'err'); return;
+  }
+  port = p; manualOff = false; adj.dust = adj.rh = adj.t = 0;          // a fresh start shows the real room readings
+  stopDemo(); stopNet(); resetData(); setMode('usb');
+  setStatus('box connected · first reading within 10 s', 'on'); log('# box connected over USB' + (auto ? ' (automatically)' : '') + ', 115200 baud', 'note');
+  keepReading = true; readLoop();
+  if (SIM_ON_CONNECT && !sim) startSim();
+}
 async function connect() {
-  if (port) { await disconnect(); return; }
-  try {
-    port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 115200 });
-    stopDemo(); stopNet(); resetData(); setMode('usb');
-    setStatus('USB connected · waiting for rows', 'on'); log('# port opened at 115200', 'note');
-    keepReading = true; readLoop();
-    if (SIM_ON_CONNECT && !sim) startSim();
-  } catch (e) { port = null; setStatus('could not open port: ' + e.message, 'warn'); log('# ' + e.message, 'err'); }
+  if (port) { manualOff = true; await disconnect(); return; }
+  try { await openPort(await navigator.serial.requestPort(), false); }
+  catch (e) { setStatus(e.name === 'NotFoundError' ? 'no port chosen · press USB and pick CP210x' : 'could not open port: ' + e.message, 'warn'); }
+}
+async function lostPort() {                                 // unplugged or switched off
+  if (!port) return;
+  const p = port; port = null; keepReading = false;
+  try { if (reader) await reader.cancel(); } catch {} try { await p.close(); } catch {}
+  setMode(null); setStatus('box unplugged or switched off · it reconnects by itself when powered on', 'warn'); log('# box disconnected', 'err');
+}
+if ('serial' in navigator) {
+  navigator.serial.addEventListener('connect', e => { if (!port && !manualOff) { log('# box plugged in or switched on', 'note'); setTimeout(() => openPort(e.target, true), 400); } });
+  navigator.serial.addEventListener('disconnect', e => { if (port && e.target === port) lostPort(); });
 }
 async function readLoop() {
   const dec = new TextDecoder(); let buf = '';
@@ -720,21 +749,22 @@ async function readLoop() {
       for (;;) { const { value, done } = await reader.read(); if (done) break;
         buf += dec.decode(value, { stream: true }); let i;
         while ((i = buf.indexOf('\n')) >= 0) { handleLine(buf.slice(0, i)); buf = buf.slice(i + 1); }
-        if (nLines) setStatus('USB · ' + nLines + ' rows', 'on');
+        if (nLines && !sim) setStatus('box connected · USB · ' + nLines + ' rows', 'on');
       }
     } catch (e) { log('# read error: ' + e.message, 'err'); }
-    finally { reader.releaseLock(); reader = null; }
+    finally { try { reader.releaseLock(); } catch {} reader = null; }
   }
+  if (keepReading && port) lostPort();
 }
 async function disconnect() {
   keepReading = false; try { if (reader) await reader.cancel(); } catch {} try { if (port) await port.close(); } catch {}
-  port = null; setStatus('not connected'); setMode(null); log('# port closed', 'note');
+  port = null; setStatus('not connected · press USB to connect again'); setMode(null); log('# port closed', 'note');
 }
 $('bConn').onclick = connect;
 $('bClr').onclick = () => { $('mon').innerHTML = ''; };
 $('bCsv').onclick = () => {
-  const head = 'time,secs,lat,lon,fix,pm10_wake,pm10_back,delta,pm25_wake,rh,temp,wet\n';
-  const body = rows.map(r => [r.ts ? new Date(r.ts).toISOString() : '', r.secs, r.lat.toFixed(5), r.lon.toFixed(5), r.fix ? 1 : 0, r.wake, r.back, r.delta, r.pm25, r.rh.toFixed(1), r.temp.toFixed(1), r.wet ? 1 : 0].join(',')).join('\n');
+  const head = 'time,secs,lat,lon,fix,pm10_wake,pm10_back,delta,pm25_wake,rh,temp,wet,added_dust,added_rh,added_temp\n';
+  const body = rows.map(r => [r.ts ? new Date(r.ts).toISOString() : '', r.secs, r.lat.toFixed(5), r.lon.toFixed(5), r.fix ? 1 : 0, r.wake, r.back, r.delta, r.pm25, r.rh.toFixed(1), r.temp.toFixed(1), r.wet ? 1 : 0, r.adj ? r.adj.dust : 0, r.adj ? r.adj.rh : 0, r.adj ? r.adj.t : 0].join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([head + body], { type: 'text/csv' })); a.download = 'dustlog.csv'; a.click();
 };
 
@@ -773,7 +803,7 @@ async function fetchRows(n) {
 async function netPoll(n) {
   try {
     const j = await fetchRows(n), fresh = j.rows.filter(x => x.ts > lastTs);
-    fresh.forEach(x => { const r = fromApi(x); if (!sim) addRow(r); else if (r.rh >= 0) { realRH = r.rh; realT = r.temp; } });   // fill-in on: keep only the real DHT22 values
+    fresh.forEach(x => { const r = fromApi(x); if (!sim) addRow(applyAdj(r)); else if (r.rh >= 0) { realRH = r.rh; realT = r.temp; } });   // fill-in on: keep only the real DHT22 values
     if (fresh.length) lastTs = fresh[fresh.length - 1].ts;
     if (lastTs) lastLineAt = Date.now() - (j.serverTime - lastTs);
     const age = lastTs ? Math.max(0, Math.round((j.serverTime - lastTs) / 1000)) : null;
@@ -844,18 +874,19 @@ async function dspPoll() {
 }
 async function raiseOrder(r, how) {
   try {
-    const road = nearestRoad(r.lat, r.lon);
+    const road = r.handSpot ? { name: SPOT.short } : nearestRoad(r.lat, r.lon);
     const j = await dspCall({ action: 'raise', lat: r.lat, lon: r.lon, peak: r.delta, road: road ? road.name : null, how });
     if (!j.merged) log(`# dispatch #${j.order.id}: ${j.order.who || j.order.veh || 'waiting for a worker'} -> ${roadOf(j.order)} (${j.order.lat.toFixed(5)}, ${j.order.lon.toFixed(5)}), road dust ${j.order.peak}`, 'note');
   } catch (e) { log('# dispatch failed: ' + e.message, 'err'); }
 }
 function maybeDispatch(r) {
-  if (!r.fix || r.wet || r.wake < 0 || r.delta < DSP_LINE) return;
-  if (r.ts) return;                                    // uploaded by the box: the server already raised it
+  if (r.wet || r.wake < 0 || r.delta < DSP_LINE) return;
+  if (r.ts && !r.adjusted) return;                     // uploaded by the box: the server already raised it (when it had a GPS fix)
   if (r.simulated && !simDriven) return;               // simulated dust counts only on the laptop steering it
-  const near = orders.find(o => o.state !== 'done' && distM(o, r) < DSP_MERGE_M);
-  if ((near && r.delta <= near.peak) || raising) return;
-  raising = true; raiseOrder(r, 'auto').finally(() => { raising = false; });
+  const at = r.fix ? r : { ...r, lat: SPOT.lat, lon: SPOT.lon, handSpot: true };   // no GPS fix: the spot set by hand
+  const near = orders.find(o => o.state !== 'done' && distM(o, at) < DSP_MERGE_M);
+  if ((near && at.delta <= near.peak) || raising) return;
+  raising = true; raiseOrder(at, r.adjusted ? 'hand' : 'auto').finally(() => { raising = false; });
 }
 function orderText(o) {
   const A = areaAt(o.lat, o.lon);
@@ -911,9 +942,9 @@ $('dspList').addEventListener('click', e => {
     .catch(err => log('# dispatch failed: ' + err.message, 'err')), act === 'copy' ? 700 : 0);
 });
 $('bDsp').onclick = () => {
-  const r = [...hist].reverse().find(h => h.fix && h.lat && h.lon);
-  if (!r) { log('# dispatch: no GPS position yet, nothing to send a worker to', 'err'); const b = $('bDsp'), t = b.innerHTML; b.textContent = 'No GPS position yet'; setTimeout(() => b.innerHTML = t, 1800); return; }
-  raiseOrder(r, 'hand');
+  const g = [...hist].reverse().find(h => h.fix && h.lat && h.lon), last = hist[hist.length - 1];
+  if (!g && !last) { log('# dispatch: no readings yet, nothing to send a worker to', 'err'); const b = $('bDsp'), t = b.innerHTML; b.textContent = 'No readings yet'; setTimeout(() => b.innerHTML = t, 1800); return; }
+  raiseOrder(g || { ...last, lat: SPOT.lat, lon: SPOT.lon, handSpot: true }, 'hand');
 };
 $('bDspClr').onclick = () => {
   if (!confirm('Clear all cleaning orders? They disappear on every laptop. Workers stay.')) return;
@@ -984,7 +1015,7 @@ function simRow() {
   addRow({ secs: simT, lat, lon, fix: true, wake, back, delta, pm25, rh, temp, wet, simulated: true });
   if (delta >= 150 && !wet) { log('# photo trigger -> ESP32-CAM', 'note'); shots++; $('vS').textContent = shots; }
   if (!netTimer) setStatus((port ? 'USB · ' : '') + nLines + ' rows · partly simulated', 'on');   // online keeps its own "last row N s ago" status
-  $('spD').textContent = simDust; $('spH').textContent = (simRhOff >= 0 ? '+' : '') + simRhOff; $('spT').textContent = (simTOff >= 0 ? '+' : '') + simTOff.toFixed(1);
+  updatePad();
 }
 const liveMode = () => port ? 'usb' : netTimer ? 'net' : null;
 function startSim() {
@@ -1008,24 +1039,66 @@ const SIM_ACT = {
 // Humidity and temperature also keep their old keys: arrow right / left and [ ].
 const SIM_KEYS = { Numpad8: 'up', Numpad2: 'down', Numpad6: 'right', Numpad4: 'left', Numpad5: 'reset', Digit8: 'up', Digit2: 'down', Digit6: 'right', Digit4: 'left', Digit5: 'reset',
   ArrowRight: 'right', ArrowLeft: 'left', BracketRight: 'tup', BracketLeft: 'tdown' };
+function flashKey(k) { const b = $('np').querySelector(`[data-k="${k}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); } }
 function simKey(k) {
-  SIM_ACT[k](); simDriven = true; simRow();                // show the change straight away; this laptop now raises orders from its dust
-  const b = $('np').querySelector(`[data-k="${k}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); }
+  SIM_ACT[k](); simDriven = true; simRow(); flashKey(k);   // show the change straight away; this laptop now raises orders from its dust
+}
+
+// ---------- adjust by hand: the box's real readings plus what the keypad adds ----------
+const adj = { dust: 0, rh: 0, t: 0 };
+const adjOn = () => Boolean(adj.dust || adj.rh || adj.t);
+const liveBox = () => !sim && (mode === 'usb' || mode === 'net');
+function applyAdj(raw) {
+  const r = { ...raw, raw, adj: { ...adj }, adjusted: adjOn() };
+  if (raw.wake >= 0 && adj.dust) { r.wake = raw.wake + adj.dust; r.delta = raw.delta + adj.dust; r.pm25 = raw.pm25 + Math.round(adj.dust * .35); }
+  if (raw.rh >= 0 && adj.rh) { r.rh = Math.min(100, Math.max(0, raw.rh + adj.rh)); r.wet = r.rh >= 85; }
+  if (raw.rh >= 0 && adj.t) r.temp = raw.temp + adj.t;
+  return r;
+}
+const ADJ_ACT = {
+  up: () => { adj.dust = Math.min(400, adj.dust + 20); }, down: () => { adj.dust = Math.max(0, adj.dust - 20); },
+  right: () => { adj.rh = Math.min(45, adj.rh + 5); }, left: () => { adj.rh = Math.max(-45, adj.rh - 5); },
+  reset: () => { adj.dust = adj.rh = adj.t = 0; }, tup: () => { adj.t += .5; }, tdown: () => { adj.t -= .5; },
+};
+function adjKey(k) {
+  ADJ_ACT[k](); flashKey(k);
+  const i = hist.length - 1, last = hist[i];
+  if (last && last.raw) {                                   // the newest reading shows the change at once; the next rows carry it too
+    const r = applyAdj(last.raw); hist[i] = r; if (rows[rows.length - 1] === last) rows[rows.length - 1] = r;
+    render(r, true); maybeDispatch(r);
+  }
+  updateSrcTag(); updatePad();
+  const sg = v => (v >= 0 ? '+' : '') + v;
+  log(adjOn() ? `# adjusted by hand: road dust ${sg(adj.dust)}, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C` : '# back to the real readings', 'note');
+}
+function updatePad() {
+  const live = liveBox(), sg = v => (v >= 0 ? '+' : '') + v;
+  $('simpad').hidden = !(sim || live);
+  $('spTitle').textContent = sim ? 'Fill-in keys' : 'Adjust';
+  $('spTag').textContent = sim ? 'simulated' : adjOn() ? 'by hand' : 'real values';
+  if (sim) { $('spD').textContent = simDust; $('spH').textContent = sg(simRhOff); $('spT').textContent = sg(+simTOff.toFixed(1)); [$('spDl').textContent, $('spHl').textContent, $('spTl').textContent] = ['wake PM10', 'RH offset', '°C offset']; }
+  else { $('spD').textContent = '+' + adj.dust; $('spH').textContent = sg(adj.rh); $('spT').textContent = sg(+adj.t.toFixed(1)); [$('spDl').textContent, $('spHl').textContent, $('spTl').textContent] = ['dust added', 'RH added', '°C added']; }
+  $('spF').innerHTML = '<kbd>8</kbd><kbd>2</kbd> dust · <kbd>4</kbd><kbd>6</kbd> or <kbd>←</kbd><kbd>→</kbd> humidity · <kbd>[</kbd><kbd>]</kbd> temperature · ' + (sim ? '<kbd>S</kbd> stop' : '<kbd>5</kbd> real values');
 }
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
   if (e.key === 's' || e.key === 'S') { sim ? stopSim() : startSim(); return; }
-  if (!sim) return;
-  const k = SIM_KEYS[e.code]; if (k) { e.preventDefault(); simKey(k); }
+  const k = SIM_KEYS[e.code]; if (!k) return;
+  if (sim) { e.preventDefault(); simKey(k); } else if (liveBox()) { e.preventDefault(); adjKey(k); }
 });
 $('spMin').onclick = () => { const m = $('simpad').classList.toggle('min'); $('spMin').textContent = m ? '+' : '–'; };
-$('np').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && sim) simKey(b.dataset.k); });
+$('np').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (sim) simKey(b.dataset.k); else if (liveBox()) adjKey(b.dataset.k); });
 
 setMode(null); drawAll(); renderInsight();
-// open straight into Online when the box has uploaded in the last 10 minutes
-// with ?sim: go Online at once and fill in, so any laptop shows full readings; the box's DHT22 joins when it uploads
-if (SIM_ON_CONNECT) startNet();
-else fetchRows(1).then(j => { const x = j.rows[j.rows.length - 1]; if (x && j.serverTime - x.ts < 600000 && !port && !demoTimer && !netTimer) startNet(); }).catch(() => {});
+// 1. a box on USB that this browser was allowed before: connect at once
+// 2. else open straight into Online when the box has uploaded in the last 10 minutes
+//    (with ?sim: go Online at once and fill in, so any laptop shows full readings; the box's DHT22 joins when it uploads)
+(async () => {
+  const known = 'serial' in navigator ? await navigator.serial.getPorts().catch(() => []) : [];
+  if (known.length) { setStatus('box found on USB · connecting…', 'warn'); await openPort(known[0], true); if (port) return; }
+  if (SIM_ON_CONNECT) startNet();
+  else fetchRows(1).then(j => { const x = j.rows[j.rows.length - 1]; if (x && j.serverTime - x.ts < 600000 && !port && !demoTimer && !netTimer) startNet(); }).catch(() => {});
+})();
 </script>
 </body>
 </html>
