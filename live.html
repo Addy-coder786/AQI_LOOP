@@ -9,84 +9,102 @@
     html, body { height: auto; min-height: 100%; overflow: auto; }
     body { font-size: 12.5px; }
     *, *::before, *::after { box-sizing: border-box; }
-    .wrap { max-width: 1480px; margin: 0 auto; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
-    h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.6px; }
-    h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+    .wrap { max-width: 1480px; margin: 0 auto; padding: 18px 18px 30px; display: flex; flex-direction: column; gap: 14px; }
+    h1 { margin: 0; font-size: 25px; font-weight: 650; letter-spacing: -.7px; display: flex; align-items: center; gap: 10px; }
+    h2 { margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -.2px; }
+    h3 { margin: 0; font-size: 14px; font-weight: 600; }
     .muted { color: var(--muted); }
     .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; backdrop-filter: none; }
-    .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .ico { width: 16px; height: 16px; flex: 0 0 auto; display: inline-block; vertical-align: -3px; }
 
     /* header */
-    .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 2px 4px 0; }
-    .title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-    .sub { color: var(--muted); font-size: 12.5px; }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 2px 4px 0; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #7a70ff, #4b3fe0); box-shadow: 0 8px 20px rgba(91,79,245,.32); }
+    .logo svg { width: 24px; height: 24px; }
+    .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .loc { display: inline-flex; align-items: center; gap: 4px; color: #3b3e43; font-weight: 500; background: var(--surface); border-radius: 999px; padding: 2px 10px 2px 7px; box-shadow: var(--shadow); }
+    .loc svg { color: var(--bad); }
     .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #3b3e43; background: var(--surface); border-radius: 999px; padding: 9px 14px; box-shadow: var(--shadow); max-width: 440px; }
     .status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
-    .dot.on { background: var(--good); box-shadow: 0 0 0 4px var(--good-soft); }
+    .dot.on { background: var(--good); box-shadow: 0 0 0 4px var(--good-soft); animation: pulse 2s infinite; }
     .dot.warn { background: var(--today); box-shadow: 0 0 0 4px var(--today-soft); }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(31,157,85,.08); } }
     .seg { display: inline-flex; background: var(--surface); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); }
     .seg button { border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 500; color: #3b3e43; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
     .seg button.on { background: var(--text); color: #fff; }
     .seg button:disabled { opacity: .4; cursor: default; }
-    .pill { border: 0; background: var(--surface); color: var(--text); font: inherit; font-weight: 500; font-size: 12.5px; padding: 9px 15px; border-radius: 999px; cursor: pointer; box-shadow: var(--shadow); text-decoration: none; }
-    .pill:hover { background: var(--surface-2, #f6f4f0); }
+    .pill { border: 0; background: var(--surface); color: var(--text); font: inherit; font-weight: 500; font-size: 12.5px; padding: 9px 15px; border-radius: 999px; cursor: pointer; box-shadow: var(--shadow); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .pill:hover { background: var(--surface-2); }
     .pill.dark { background: var(--text); color: #fff; box-shadow: none; }
+    .pill.dark:hover { background: #2b2e33; }
     .pill:disabled { opacity: .45; cursor: default; }
-    .tag { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
     .tag.live { background: var(--good-soft); color: var(--good); }
     .tag.warn { background: var(--today-soft); color: #b85d1c; }
     .tag.bad { background: var(--bad-soft); color: var(--bad); }
     .tag.wet { background: #e6efff; color: #2f5fd0; }
-    .tag.soft { background: var(--surface-2, #f6f4f0); color: var(--muted); }
+    .tag.soft { background: var(--surface-2); color: var(--muted); }
     .nosup { background: var(--today-soft); color: #7a4a10; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12.5px; display: none; }
 
     /* KPI row */
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .kpi { position: relative; overflow: hidden; height: 132px; padding: 15px 18px; }
-    .kpi-h { display: flex; justify-content: space-between; align-items: center; color: #3b3e43; font-size: 13px; font-weight: 500; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi { position: relative; overflow: hidden; height: 138px; padding: 15px 18px; }
+    .kpi-h { display: flex; justify-content: space-between; align-items: center; color: #3b3e43; font-size: 13px; font-weight: 500; gap: 8px; }
+    .kpi-h > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+    .ki { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+    .ki svg { width: 15px; height: 15px; }
+    .ki.blue { background: #e6efff; color: #2f6fde; }
     .kpi-v { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; position: relative; z-index: 1; }
-    .kpi-v b { font-size: 40px; font-weight: 500; letter-spacing: -1.8px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .kpi-v b { font-size: 40px; font-weight: 550; letter-spacing: -1.8px; line-height: 1; font-variant-numeric: tabular-nums; }
     .kpi-v b.word { font-size: 24px; letter-spacing: -.6px; color: var(--bad); }
     .kpi-v small { font-size: 12.5px; color: var(--muted); }
     .kpi-b { margin-top: 8px; font-size: 12px; color: var(--muted); position: relative; z-index: 1; }
     .kpi-b span { color: #3b3e43; font-weight: 500; }
-    .spark { position: absolute; right: 0; bottom: 0; width: 40%; height: 46px; pointer-events: none; opacity: .9; }
+    .spark { position: absolute; right: 0; bottom: 0; width: 42%; height: 48px; pointer-events: none; opacity: .9; }
     .chg { font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-left: 4px; align-self: center; }
     .chg.good { background: var(--good-soft); color: var(--good); }
     .chg.bad { background: var(--bad-soft); color: var(--bad); }
-    .chg.flat { background: var(--surface-2, #f6f4f0); color: var(--muted); }
+    .chg.flat { background: var(--surface-2); color: var(--muted); }
+    .kpi.hero { background: linear-gradient(155deg, #1d1f24, #2a2d34); color: #fff; }
+    .kpi.hero .kpi-h, .kpi.hero .kpi-b span { color: #fff; }
+    .kpi.hero .kpi-b, .kpi.hero .kpi-v small { color: rgba(255,255,255,.62); }
+    .kpi.hero .ki { background: rgba(255,255,255,.12); color: #fff; }
 
     /* main row */
-    .row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; min-height: 330px; }
-    .row3 { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, 1.25fr); gap: 12px; }
+    .row2 { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; min-height: 360px; }
+    .row3 { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, 1.25fr); gap: 14px; }
     .flex { display: flex; flex-direction: column; }
-    .cv { position: relative; flex: 1 1 auto; min-height: 220px; }
+    .cv { position: relative; flex: 1 1 auto; min-height: 240px; }
     .cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 11.5px; flex-wrap: wrap; }
-    .tabs { display: inline-flex; flex-wrap: wrap; background: var(--surface-2, #f6f4f0); border-radius: 999px; padding: 3px; }
+    .tabs { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 999px; padding: 3px; }
     .tabs button { border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 500; color: #3b3e43; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
     .tabs button.on { background: var(--text); color: #fff; }
 
     /* map */
-    .mapwrap { position: relative; flex: 1 1 auto; min-height: 220px; border-radius: var(--radius-sm); overflow: hidden; background: #f4f1ec; }
+    .mapwrap { position: relative; flex: 1 1 auto; min-height: 260px; border-radius: var(--radius-sm); overflow: hidden; background: #f4f1ec; }
     .mapwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .mapmsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,.92); border-radius: 999px; padding: 8px 14px; font-size: 12px; color: #3b3e43; box-shadow: var(--shadow); white-space: nowrap; }
-    .mlegend { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+    .mapmsg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(255,255,255,.94); border-radius: 999px; padding: 7px 14px; font-size: 12px; color: #3b3e43; box-shadow: var(--shadow); white-space: nowrap; }
+    .maptag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.94); border-radius: 999px; padding: 5px 11px 5px 8px; font-size: 11.5px; font-weight: 600; color: #3b3e43; box-shadow: var(--shadow); }
+    .maptag svg { color: var(--bad); }
+    .mlegend { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
     .ramp { width: 90px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #85c99b, #f0cf62, #f09c54, #e5484d, #a0283c); }
     .grow { flex: 1; }
     #vG a { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
 
-    /* health list (like City bodies) */
+    /* health list */
     .hlist .hr { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
     .hlist .hr:last-child { border-bottom: 0; }
-    .hi { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 13px; }
+    .hi { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 13px; }
     .hk { flex: 1; min-width: 0; }
     .hk b { display: block; font-weight: 500; font-size: 13px; }
     .hk span { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hv { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-    .hv.ok { color: var(--good); } .hv.bad { color: var(--bad); } .hv.warn { color: #b85d1c; } .hv.na { color: var(--faint); }
+    .hv { font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; padding: 3px 9px; border-radius: 999px; }
+    .hv.ok { color: var(--good); background: var(--good-soft); } .hv.bad { color: var(--bad); background: var(--bad-soft); } .hv.warn { color: #b85d1c; background: var(--today-soft); } .hv.na { color: var(--faint); }
 
     /* insight (purple card) */
     .insight { background: linear-gradient(160deg, #6a5ff7 0%, #5b4ff5 55%, #4b3fe0 100%); color: #fff; display: flex; flex-direction: column; justify-content: space-between; min-height: 230px; }
@@ -102,41 +120,163 @@
     th { font-weight: 500; color: var(--muted); font-size: 11px; position: sticky; top: 0; background: var(--surface); }
     th:first-child, td:first-child { text-align: left; }
     td.hot b { color: var(--bad); }
-    #mon { background: var(--surface-2, #f6f4f0); color: #3b3e43; font-family: var(--mono); font-size: 10.5px; line-height: 1.55; height: 250px; overflow: auto; border-radius: var(--radius-sm); padding: 10px 12px; white-space: pre; }
+    #mon { background: var(--surface-2); color: #3b3e43; font-family: var(--mono); font-size: 10.5px; line-height: 1.55; height: 250px; overflow: auto; border-radius: var(--radius-sm); padding: 10px 12px; white-space: pre; }
     #mon .note { color: var(--accent); } #mon .err { color: var(--bad); }
-    .btn-mini { border: 0; background: var(--surface-2, #f6f4f0); font: inherit; font-size: 11.5px; font-weight: 500; color: #3b3e43; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+    .btn-mini { border: 0; background: var(--surface-2); font: inherit; font-size: 11.5px; font-weight: 500; color: #3b3e43; padding: 6px 12px; border-radius: 999px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-mini:hover { background: #ece8e2; }
 
-    /* cleaning dispatch */
-    .dsp-sub { font-size: 12px; margin: -4px 0 12px; }
-    .dsp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-    .dsp { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
-    .dsp.done { opacity: .6; }
-    .dsp-top { display: flex; align-items: center; gap: 8px; }
-    .dsp-top b { font-size: 14px; }
-    .dsp-top .muted { margin-left: auto; font-size: 11.5px; }
-    .dsp-msg { font-size: 12.5px; line-height: 1.5; color: #3b3e43; }
-    .dsp-msg a { color: inherit; }
-    .dsp-act { display: flex; gap: 6px; flex-wrap: wrap; }
-    .dsp-act a.btn-mini { text-decoration: none; }
-    .btn-mini.go { background: var(--good-soft); color: var(--good); }
-    .dsp-empty { color: var(--muted); font-size: 12.5px; padding: 14px 0 4px; }
+    /* ---------- cleaning dispatch ---------- */
+    .dsp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .dsp-head .muted { font-size: 12.5px; margin-top: 3px; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fs { position: relative; display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: var(--radius-sm); padding: 11px 12px; }
+    .fs:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 50%; width: 8px; height: 8px; border-top: 2px solid #cfc9c0; border-right: 2px solid #cfc9c0; transform: translateY(-50%) rotate(45deg); }
+    .fs i { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; color: #fff; }
+    .fs div { flex: 1; min-width: 0; }
+    .fs b { display: block; font-size: 12.5px; font-weight: 600; }
+    .fs span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fs em { font-style: normal; font-size: 22px; font-weight: 600; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+    .dsp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    .dsp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .dsp-empty { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; border: 1.5px dashed #ddd7ce; border-radius: var(--radius-sm); padding: 22px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+    .dsp-empty b { color: #3b3e43; display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .dsp-empty .ei { width: 44px; height: 44px; border-radius: 14px; background: var(--good-soft); color: var(--good); display: grid; place-items: center; flex: 0 0 auto; }
+    .tk { position: relative; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,22,26,.04); }
+    .tk.st-new { background: linear-gradient(180deg, #fff7ef 0, #fff 70px); border-color: #f6dcc3; }
+    .tk.st-sent { background: linear-gradient(180deg, #f1f0ff 0, #fff 70px); border-color: #dcd8fd; }
+    .tk.st-done { opacity: .72; }
+    .tk-top { display: flex; align-items: center; gap: 8px; }
+    .tk-no { font-weight: 700; font-size: 12px; color: #3b3e43; background: #fff; border-radius: 8px; padding: 3px 8px; box-shadow: 0 0 0 1px var(--line); }
+    .tk-t { margin-left: auto; font-size: 11px; color: var(--muted); }
+    .tk-road { display: flex; gap: 9px; align-items: flex-start; }
+    .tk-road .pin { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--bad-soft); color: var(--bad); flex: 0 0 auto; }
+    .tk-road b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.2px; line-height: 1.25; }
+    .tk-road a { font-size: 11.5px; color: var(--muted); text-decoration: none; }
+    .tk-road a:hover { color: var(--accent); }
+    .meter { display: flex; flex-direction: column; gap: 5px; }
+    .meter-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .meter-l b { color: var(--text); font-size: 13px; }
+    .bar { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #e3f5ea, #fbf3d6 25%, #fde6d6 37.5%, #fdecec); }
+    .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+    .bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #16181b; opacity: .35; border-radius: 2px; }
+    .who { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 8px 10px; }
+    .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 12px; flex: 0 0 auto; }
+    .who div { min-width: 0; flex: 1; }
+    .who b { display: block; font-size: 12.5px; font-weight: 600; }
+    .who div span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who.none { background: var(--today-soft); }
+    .who.none b { color: #b85d1c; }
+    .steps { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--faint); font-weight: 500; }
+    .steps span { display: inline-flex; align-items: center; gap: 5px; }
+    .steps span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #e2ddd5; }
+    .steps span.on { color: #3b3e43; }
+    .steps span.on::before { background: var(--good); }
+    .steps i { flex: 1; height: 2px; border-radius: 2px; background: #e9e5df; }
+    .steps i.on { background: var(--good); }
+    .tk-act { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-wa { background: #25d366; color: #fff; }
+    .btn-wa:hover { background: #1fb457; }
+    .btn-ok { background: var(--text); color: #fff; margin-left: auto; }
+    .btn-ok:hover { background: #2b2e33; }
+
+    /* workers */
+    .crew { background: var(--surface-2); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .crew-h { display: flex; align-items: center; justify-content: space-between; }
+    .wk { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 12px; padding: 8px 10px; }
+    .wk.off { opacity: .6; }
+    .wk-k { flex: 1; min-width: 0; }
+    .wk-k b { display: block; font-size: 12.5px; font-weight: 600; }
+    .wk-k span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .x { border: 0; background: transparent; color: var(--faint); font-size: 17px; line-height: 1; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+    .x:hover { color: var(--bad); background: var(--bad-soft); }
+    .tick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11.5px; font-weight: 500; color: #3b3e43; user-select: none; white-space: nowrap; }
+    .tick input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .tick span { width: 20px; height: 20px; border-radius: 7px; border: 2px solid #cfc9c0; background: #fff; display: grid; place-items: center; transition: .15s; }
+    .tick input:checked + span { background: var(--good); border-color: var(--good); }
+    .tick input:checked + span::after { content: ""; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+    .tick input:focus-visible + span { box-shadow: 0 0 0 3px var(--accent-soft); }
+    .crew-form { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-radius: 14px; padding: 12px; }
+    .crew-form .ft { font-weight: 600; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+    .crew-form input[type=text], .crew-form input[type=tel] { width: 100%; font: inherit; font-size: 12.5px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); outline: none; }
+    .crew-form input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
+    .ff { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ff-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .crew-note { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .crew-empty { font-size: 12px; color: var(--muted); line-height: 1.5; background: var(--surface); border-radius: 12px; padding: 10px 12px; }
+    .form-err { color: var(--bad); font-size: 11.5px; min-height: 0; }
+
+    /* where the data lives */
+    .db-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .db { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 16px; padding: 14px; transition: .15s; }
+    .db:hover { border-color: #cfc9c0; box-shadow: var(--shadow); transform: translateY(-1px); }
+    .db-i { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; margin-bottom: 4px; }
+    .db-i svg { width: 18px; height: 18px; }
+    .db b { font-size: 13.5px; font-weight: 600; }
+    .db span { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+    .db code { font-family: var(--mono); font-size: 10.5px; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; color: #3b3e43; word-break: break-all; }
+    .db em { margin-top: auto; padding-top: 6px; font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent); }
+    .db small { font-size: 11px; color: #3b3e43; font-weight: 500; }
 
     /* help */
     details.card summary { cursor: pointer; font-size: 15px; font-weight: 600; letter-spacing: -.2px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
     details.card summary::after { content: "+"; font-weight: 400; font-size: 20px; color: var(--muted); }
     details.card[open] summary::after { content: "–"; }
     .help { font-size: 12.5px; line-height: 1.6; color: #3b3e43; margin-top: 10px; }
-    .help code { background: var(--surface-2, #f6f4f0); padding: 1px 6px; border-radius: 6px; font-size: 11.5px; }
+    .help code, kbd { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: 11.5px; font-family: var(--mono); }
     .help ol { padding-left: 18px; margin: 6px 0; }
 
-    @media (max-width: 1100px) { .row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .row2 .chartcard { grid-column: 1 / -1; } .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .row3 .insight { grid-column: 1 / -1; min-height: 0; } }
-    @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row2, .row3 { grid-template-columns: minmax(0, 1fr); } .kpi-v b { font-size: 32px; } }
+    /* fill-in keypad (numpad 8 4 6 2) */
+    .simpad { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 206px; background: rgba(22,24,27,.94); color: #fff; border-radius: 20px; padding: 14px; box-shadow: var(--shadow-lg); backdrop-filter: blur(8px); }
+    .simpad[hidden] { display: none; }
+    .sp-h { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
+    .sp-h .tag { margin-left: auto; }
+    .sp-min { border: 0; background: rgba(255,255,255,.12); color: #fff; width: 22px; height: 22px; border-radius: 7px; cursor: pointer; font: inherit; font-size: 14px; line-height: 1; }
+    .simpad.min { width: auto; padding: 10px 12px; }
+    .simpad.min .sp-h { margin: 0; }
+    .simpad.min .np, .simpad.min .sp-v, .simpad.min .sp-f { display: none; }
+    .sp-h .tag { background: rgba(255,255,255,.12); color: #fff; }
+    .np { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .np button { border: 0; font: inherit; color: #fff; background: rgba(255,255,255,.09); border-radius: 11px; height: 44px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: .1s; }
+    .np button b { font-size: 17px; font-weight: 600; font-family: var(--mono); }
+    .np button small { font-size: 9.5px; opacity: .7; }
+    .np button:hover { background: rgba(255,255,255,.16); }
+    .np button.hit { background: var(--accent); transform: scale(.96); }
+    .np .blank { visibility: hidden; }
+    .sp-v { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; font-size: 10.5px; color: rgba(255,255,255,.6); text-align: center; }
+    .sp-v b { display: block; color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .sp-f { margin-top: 10px; font-size: 10.5px; color: rgba(255,255,255,.6); line-height: 1.6; }
+    .sp-f kbd { background: rgba(255,255,255,.12); color: #fff; padding: 0 5px; font-size: 10px; }
+
+    @media (max-width: 1180px) { .dsp-grid { grid-template-columns: minmax(0, 1fr); } .db-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1100px) { .row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .row2 .chartcard { grid-column: 1 / -1; } .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .row3 .insight { grid-column: 1 / -1; min-height: 0; } .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fs:nth-child(2)::after { display: none; } }
+    @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row2, .row3, .db-grid, .flow { grid-template-columns: minmax(0, 1fr); } .fs::after { display: none; } .kpi-v b { font-size: 32px; } .simpad { right: 10px; bottom: 10px; } }
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
+  <symbol id="i-dust" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12a3 3 0 0 1 3 3v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a3 3 0 0 1 3-3zm-1 4v5h14V6H5zm2 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="7" r="2.2"/><circle cx="14" cy="5" r="1.6"/><circle cx="18" cy="11" r="2.4"/><circle cx="9" cy="14" r="1.8"/><circle cx="15" cy="18" r="1.6"/><circle cx="5" cy="19" r="1.3"/></g></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l10 18H2z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+</svg>
 <div class="wrap">
   <header class="head">
-    <div class="title"><h1>Dust Box</h1><span class="sub">Live readings · <span id="boxName">dustbox-1</span> · Wakad</span></div>
+    <div class="brand">
+      <div class="logo"><svg><use href="#i-dust"/></svg></div>
+      <div>
+        <h1>Dust Box</h1>
+        <div class="sub">Live road-dust readings · <span id="boxName">dustbox-1</span> <span class="loc"><svg class="ico" style="width:13px;height:13px"><use href="#i-pin"/></svg><span id="areaName">IIT Bombay</span></span></div>
+      </div>
+    </div>
     <div class="actions">
       <span class="status"><i class="dot" id="dot"></i><span id="st">not connected</span></span>
       <div class="seg"><button id="bNet">Online</button><button id="bConn">USB</button><button id="bDemo">Demo</button></div>
@@ -148,26 +288,26 @@
   <div class="nosup" id="nosup">This browser cannot talk to USB ports. Use <b>Chrome</b> or <b>Edge</b> on a laptop for USB. Online mode works everywhere, including phones.</div>
 
   <section class="kpis">
-    <div class="card kpi">
-      <div class="kpi-h">Road dust <span class="tag soft" id="tagD">waiting</span></div>
+    <div class="card kpi hero">
+      <div class="kpi-h"><span><i class="ki"><svg><use href="#i-dust"/></svg></i>Road dust</span><span class="tag soft" id="tagD">waiting</span></div>
       <div class="kpi-v"><b id="vD">–</b><small>µg/m³</small><span class="chg flat" id="cD" hidden></span></div>
-      <div class="kpi-b">wake − background · photo at <span>150</span></div>
+      <div class="kpi-b">wake − background · order at <span>150</span></div>
       <canvas class="spark" id="sp1"></canvas>
     </div>
     <div class="card kpi">
-      <div class="kpi-h">Wake PM10 <span class="tag soft" id="tagW">behind tyre</span></div>
+      <div class="kpi-h"><span><i class="ki"><svg><use href="#i-bus"/></svg></i>Wake PM10</span><span class="tag soft" id="tagW">behind tyre</span></div>
       <div class="kpi-v"><b id="vW">–</b><small>µg/m³</small></div>
       <div class="kpi-b">Background <span id="vB">–</span> µg/m³</div>
       <canvas class="spark" id="sp2"></canvas>
     </div>
     <div class="card kpi">
-      <div class="kpi-h">PM2.5 <span class="tag soft">fine dust</span></div>
+      <div class="kpi-h"><span><i class="ki"><svg><use href="#i-dots"/></svg></i>PM2.5</span><span class="tag soft">fine dust</span></div>
       <div class="kpi-v"><b id="vP">–</b><small>µg/m³</small></div>
       <div class="kpi-b">Same sensor, finer particles</div>
       <canvas class="spark" id="sp3"></canvas>
     </div>
     <div class="card kpi">
-      <div class="kpi-h">Road surface <span class="tag soft" id="tagH">–</span></div>
+      <div class="kpi-h"><span><i class="ki blue"><svg><use href="#i-drop"/></svg></i>Road surface</span><span class="tag soft" id="tagH">–</span></div>
       <div class="kpi-v"><b id="vH">–</b><small>% humidity</small></div>
       <div class="kpi-b">Temperature <span id="vT">–</span> °C · wet at 85 %</div>
       <canvas class="spark" id="sp4"></canvas>
@@ -185,10 +325,10 @@
     </div>
 
     <div class="card flex">
-      <div class="card-h"><h2>Route map</h2><span class="tag soft" id="tG">GPS</span></div>
-      <div class="mapwrap"><canvas id="map"></canvas><div class="mapmsg" id="mapMsg">waiting for a GPS fix…</div></div>
-      <div class="mlegend"><span class="ramp"></span><span>clean</span><span class="grow"></span><span>dusty</span><span style="margin-left:10px"><b id="vG" style="color:#3b3e43;font-weight:600">–</b></span></div>
-      <div class="foot" style="margin-top:4px"><span id="lG">Roads: OpenStreetMap contributors</span></div>
+      <div class="card-h"><h2>Location</h2><span class="tag soft" id="tG">GPS</span></div>
+      <div class="mapwrap"><canvas id="map"></canvas><div class="maptag" id="mapArea"><svg class="ico" style="width:13px;height:13px"><use href="#i-pin"/></svg><span>IIT Bombay · Powai</span></div><div class="mapmsg" id="mapMsg">waiting for a GPS fix…</div></div>
+      <div class="mlegend"><span class="ramp"></span><span>clean</span><span class="grow" style="flex:0 0 2px"></span><span>dusty</span><span style="margin-left:4px">· circle colour = road dust</span><span class="grow"></span><b id="vG" style="color:#3b3e43;font-weight:600">–</b></div>
+      <div class="foot" style="margin-top:4px"><span id="lG">Roads: © OpenStreetMap contributors</span></div>
     </div>
 
     <div class="card flex">
@@ -212,18 +352,74 @@
     </div>
   </section>
 
+  <section class="card" id="dispatch">
+    <div class="dsp-head">
+      <div><h2>Cleaning dispatch</h2><div class="muted">A dusty stretch becomes a cleaning order for a worker on duty. Every laptop sees the same list.</div></div>
+      <div class="actions"><button class="pill dark" id="bDsp"><svg class="ico"><use href="#i-pin"/></svg>Dispatch to current spot</button><button class="btn-mini" id="bDspClr" hidden>Clear all</button></div>
+    </div>
+    <div class="flow">
+      <div class="fs"><i style="background:#e5484d">1</i><div><b>Dust found</b><span>road dust ≥ 150, dry road</span></div><em id="fN1">0</em></div>
+      <div class="fs"><i style="background:#e8833a">2</i><div><b>Worker assigned</b><span>first free worker on duty</span></div><em id="fN2">0</em></div>
+      <div class="fs"><i style="background:#5b4ff5">3</i><div><b>Message sent</b><span>WhatsApp or copied</span></div><em id="fN3">0</em></div>
+      <div class="fs"><i style="background:#1f9d55"><svg class="ico"><use href="#i-check"/></svg></i><div><b>Cleaned</b><span>worker replied DONE</span></div><em id="fN4">0</em></div>
+    </div>
+    <div class="dsp-grid">
+      <div class="dsp-list" id="dspList"></div>
+      <aside class="crew">
+        <div class="crew-h"><h3>Workers</h3><span class="tag soft" id="tagCrew">none added</span></div>
+        <div id="crewList" style="display:flex;flex-direction:column;gap:6px"></div>
+        <form class="crew-form" id="crewForm" autocomplete="off">
+          <div class="ft"><svg class="ico"><use href="#i-user"/></svg>Add worker</div>
+          <input type="text" id="wName" placeholder="Name" maxlength="40" required>
+          <div class="ff"><input type="tel" id="wPhone" placeholder="WhatsApp no." maxlength="16"><input type="text" id="wVeh" placeholder="Vehicle (optional)" maxlength="16"></div>
+          <div class="ff-row"><label class="tick"><input type="checkbox" id="wDuty" checked><span></span>On duty now</label><button class="pill dark" type="submit" id="wAdd">＋ Add</button></div>
+          <div class="form-err" id="wErr"></div>
+        </form>
+        <div class="crew-note">Tick = on duty. Orders go to the first ticked worker with no open order. Names and numbers are saved in the project database, and anyone with this page's link can see them: the dispatch API has no login yet, so use work numbers.</div>
+      </aside>
+    </div>
+  </section>
+
   <section class="card">
-    <div class="card-h"><h2>Cleaning dispatch</h2><div class="actions"><span class="tag soft" id="tagDsp">no orders</span><button class="btn-mini" id="bDsp">Dispatch to current spot</button><button class="btn-mini" id="bDspClr" hidden>clear</button></div></div>
-    <div class="dsp-sub muted">Road dust at 150 µg/m³ or more on a dry road raises an order: the nearest free sweeper is sent to that spot, with a message for its driver.</div>
-    <div class="dsp-list" id="dspList"><div class="dsp-empty">No orders yet. They appear here when the box finds a dusty stretch.</div></div>
+    <div class="card-h"><h2>Where the data lives</h2><span class="tag soft" id="tagDb">checking…</span></div>
+    <div class="db-grid">
+      <a class="db" href="https://console.upstash.com/" target="_blank" rel="noopener">
+        <div class="db-i" style="background:#00c98d"><svg><use href="#i-db"/></svg></div>
+        <b>Upstash Redis</b>
+        <span>The database. Each key below is one list or record:</span>
+        <span><code id="kRows">dustbox:dustbox-1</code> rows · <code id="kOrd">dispatch:dustbox-1</code> orders · <code id="kFleet">fleet:dustbox-1</code> workers</span>
+        <em>Open Upstash console ↗ <span class="muted" style="font-weight:400">(login)</span></em>
+      </a>
+      <a class="db" href="https://vercel.com/dashboard" target="_blank" rel="noopener">
+        <div class="db-i" style="background:#16181b"><svg><use href="#i-tri"/></svg></div>
+        <b>Vercel project</b>
+        <span>Hosts this page and the two APIs. The database is connected under <b style="font-size:inherit">Storage</b>; its tokens stay in the project's environment variables, never on this page.</span>
+        <em>Open Vercel dashboard ↗ <span class="muted" style="font-weight:400">(login)</span></em>
+      </a>
+      <a class="db" id="lnkRows" href="/api/readings?id=dustbox-1&amp;n=20" target="_blank" rel="noopener">
+        <div class="db-i" style="background:#5b4ff5"><svg><use href="#i-code"/></svg></div>
+        <b>Readings API</b>
+        <span>Raw JSON, the newest 20 rows. Anyone can read; only the box can write (it sends a device key).</span>
+        <small id="dbRows">–</small>
+        <em>Open JSON ↗</em>
+      </a>
+      <a class="db" id="lnkDsp" href="/api/dispatch?id=dustbox-1" target="_blank" rel="noopener">
+        <div class="db-i" style="background:#e8833a"><svg><use href="#i-list"/></svg></div>
+        <b>Dispatch API</b>
+        <span>Cleaning orders and workers as JSON. Open to read and change: no login yet.</span>
+        <small id="dbOrders">–</small>
+        <em>Open JSON ↗</em>
+      </a>
+    </div>
   </section>
 
   <details class="card">
     <summary>How to read the numbers</summary>
     <div class="help">
-      <b>Road dust</b> is the number that matters: dust the road itself throws up (wake sensor behind the tyre minus background). Under 50 is a clean road; 150 and above makes the box take a photo. At 85 % humidity or more the road counts as wet and the score is paused.
+      <b>Road dust</b> is the number that matters: dust the road itself throws up (wake sensor behind the tyre minus background). Under 50 is a clean road; 150 and above makes the box take a photo and raises a cleaning order. At 85 % humidity or more the road counts as wet and the score is paused.
       <b>No sensor</b> in Wake PM10 means the PMS5003 is not answering: TX to RX2 (D16), RX to TX2 (D17), VCC on VIN 5 V. <b>No reply</b> for the DHT22 means nothing on D21.
       GPS <i>searching</i> means the module is alive but has no satellites yet (indoors this never ends; outside 2 to 15 minutes the first time). <i>Silent</i> means no text at all arrives: the module has no power or its TX is not on D26.
+      <br><br><b>Fill-in (simulated)</b>: press <kbd>S</kbd> (or open <code>live.html?sim</code>). The page makes the dust, GPS and microSD values and puts the box at a fixed spot, IIT Bombay Main Building (19.13285° N, 72.91505° E); only the box's humidity and temperature are real. Steer it with the number pad: <kbd>8</kbd> more dust, <kbd>2</kbd> less dust, <kbd>6</kbd> or <kbd>→</kbd> wetter, <kbd>4</kbd> or <kbd>←</kbd> drier, <kbd>5</kbd> back to normal, <kbd>[</kbd> <kbd>]</kbd> temperature. The keypad on screen does the same.
       <br><br><b>Online</b> (box on the bus): turn on the phone hotspot named in the firmware; the box joins it, uploads every 30 s and keeps up to 30 minutes of rows if the signal drops. This page switches to Online by itself when the box has uploaded in the last 10 minutes.
       <br><b>USB</b> (bench):
       <ol>
@@ -234,6 +430,17 @@
       Without internet: join the box's own Wi-Fi <code>DustBox-BITFLARE</code> (password <code>dustbox123</code>) and open <code>http://192.168.4.1</code>.
     </div>
   </details>
+</div>
+
+<div class="simpad" id="simpad" hidden>
+  <div class="sp-h">Fill-in keys <span class="tag">simulated</span><button class="sp-min" id="spMin" title="Hide or show the keypad (the keys keep working)">–</button></div>
+  <div class="np" id="np">
+    <button class="blank" tabindex="-1"></button><button data-k="up"><b>8</b><small>dust +</small></button><button class="blank" tabindex="-1"></button>
+    <button data-k="left"><b>4</b><small>drier</small></button><button data-k="reset"><b>5</b><small>normal</small></button><button data-k="right"><b>6</b><small>wetter</small></button>
+    <button class="blank" tabindex="-1"></button><button data-k="down"><b>2</b><small>dust −</small></button><button class="blank" tabindex="-1"></button>
+  </div>
+  <div class="sp-v"><div><b id="spD">90</b>wake PM10</div><div><b id="spH">+0</b>RH offset</div><div><b id="spT">+0.0</b>°C offset</div></div>
+  <div class="sp-f"><kbd>8</kbd><kbd>2</kbd> dust · <kbd>4</kbd><kbd>6</kbd> or <kbd>←</kbd><kbd>→</kbd> humidity · <kbd>[</kbd><kbd>]</kbd> temperature · <kbd>S</kbd> stop</div>
 </div>
 
 <script>
@@ -257,8 +464,9 @@ function setMode(m) {
   $('bNet').classList.toggle('on', m === 'net'); $('bConn').classList.toggle('on', m === 'usb'); $('bDemo').classList.toggle('on', m === 'demo');
   $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : m === 'net' ? 'Online · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
   $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' ? ' warn' : m ? ' live' : ' soft');
-  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position, microSD. Real: DHT22 humidity and temperature from the box (USB or online).' : '';
-  renderHealth();
+  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position (fixed at IIT Bombay Main Building), microSD. Real: DHT22 humidity and temperature from the box (USB or online).' : '';
+  $('simpad').hidden = !sim;
+  renderHealth(); drawMap();
 }
 
 function handleLine(line) {
@@ -318,8 +526,8 @@ function render(r) {
   const gRate = r.gpsRate ?? gpsDiag.rate, gView = r.inView ?? gpsDiag.inView;
   if (r.fix) {
     const ll = r.lat.toFixed(5) + ',' + r.lon.toFixed(5);
-    $('vG').innerHTML = `<a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener">${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}</a>`;
-    $('tG').textContent = 'GPS fix'; $('tG').className = 'tag live';
+    $('vG').innerHTML = `<a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener" title="Open in Google Maps">${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</a>`;
+    $('tG').textContent = r.simulated ? 'GPS · simulated' : 'GPS fix'; $('tG').className = 'tag ' + (r.simulated ? 'soft' : 'live');
   } else if (gRate !== null && gRate < 100) {
     $('vG').textContent = 'GPS silent'; $('tG').textContent = 'no data'; $('tG').className = 'tag bad';
   } else {
@@ -331,21 +539,21 @@ function render(r) {
   drawAll(); renderHealth(); renderInsight();
 }
 
-// ---------- box health (like "City bodies") ----------
+// ---------- box health ----------
 function renderHealth() {
   const r = hist[hist.length - 1];
   const gRate = r ? (r.gpsRate ?? gpsDiag.rate) : null, gView = r ? (r.inView ?? gpsDiag.inView) : null;
   const age = lastLineAt ? Math.round((Date.now() - lastLineAt) / 1000) : null;
   const items = [
-    ['P', '#5b4ff5', 'PMS5003', 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
-    ['G', '#1f9d55', 'NEO-6M GPS', r && !r.fix && gView !== null ? gView + ' satellites heard' : 'position for every row', !r ? ['–', 'na'] : r.fix ? ['Fix', 'ok'] : gRate !== null && gRate < 100 ? ['Silent', 'bad'] : ['Searching', 'warn']],
+    ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated in fill-in' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['Sim', 'na'] : ['OK', 'ok']],
+    ['G', '#1f9d55', 'NEO-6M GPS', sim ? 'simulated in fill-in' : r && !r.fix && gView !== null ? gView + ' satellites heard' : 'position for every row', !r ? ['–', 'na'] : sim ? ['Sim', 'na'] : r.fix ? ['Fix', 'ok'] : gRate !== null && gRate < 100 ? ['Silent', 'bad'] : ['Searching', 'warn']],
     ['D', '#e8833a', 'DHT22', 'humidity: is the road wet?', !r ? ['–', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
-    ['S', '#5c5248', 'microSD', 'full log on the card', sdState === null ? ['–', 'na'] : sdState ? ['OK', 'ok'] : ['Not found', 'bad']],
+    ['S', '#5c5248', 'microSD', sim ? 'simulated in fill-in' : 'full log on the card', sdState === null ? ['–', 'na'] : sim ? ['Sim', 'na'] : sdState ? ['OK', 'ok'] : ['Not found', 'bad']],
     ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' : mode === 'demo' ? 'demo, numbers invented' : sim ? 'simulated feed' : 'not connected', !mode && !sim ? ['Off', 'na'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
   ];
   $('health').innerHTML = items.map(([l, c, k, s, [v, cl]]) => `<div class="hr"><div class="hi" style="background:${c}">${l}</div><div class="hk"><b>${k}</b><span>${s}</span></div><div class="hv ${cl}">${v}</div></div>`).join('');
   const on = mode || sim;
-  $('tagLink').textContent = !on ? 'offline' : mode === 'demo' ? 'demo' : 'live'; $('tagLink').className = 'tag ' + (!on ? 'soft' : mode === 'demo' ? 'warn' : 'live');
+  $('tagLink').textContent = !on ? 'offline' : mode === 'demo' ? 'demo' : sim ? 'partly simulated' : 'live'; $('tagLink').className = 'tag ' + (!on ? 'soft' : mode === 'demo' ? 'warn' : sim ? 'soft' : 'live');
 }
 
 // ---------- insight (purple card) ----------
@@ -357,8 +565,8 @@ function renderInsight() {
   if (r.wet) { $('insT').innerHTML = 'Road is <em>wet</em>: dust score paused.'; $('insS').textContent = `Humidity ${r.rh.toFixed(0)} %. Wet roads hold their dust, so readings are not scored until it dries.`; return; }
   const dry = last.filter(h => !h.wet && h.wake >= 0), hot = dry.filter(h => h.delta >= 150).length, avg = Math.round(dry.reduce((a, h) => a + h.delta, 0) / Math.max(1, dry.length));
   const pct = Math.round(hot / Math.max(1, dry.length) * 100);
-  if (pct > 0) { $('insT').innerHTML = `Dusty for <em>${pct}%</em> of the last ${mins} min.`; $('insS').textContent = `Road dust averaged ${avg} µg/m³; ${hot} reading${hot === 1 ? '' : 's'} crossed the photo line of 150. These stretches go to the sweeping list.`; }
-  else { $('insT').innerHTML = `Road is <em>${avg < 50 ? 'clean' : 'a bit dusty'}</em> right now.`; $('insS').textContent = `Road dust averaged ${avg} µg/m³ over the last ${mins} min, below the photo line of 150.`; }
+  if (pct > 0) { $('insT').innerHTML = `Dusty for <em>${pct}%</em> of the last ${mins} min.`; $('insS').textContent = `Road dust averaged ${avg} µg/m³; ${hot} reading${hot === 1 ? '' : 's'} crossed the line of 150. These stretches go to the cleaning dispatch below.`; }
+  else { $('insT').innerHTML = `Road is <em>${avg < 50 ? 'clean' : 'a bit dusty'}</em> right now.`; $('insS').textContent = `Road dust averaged ${avg} µg/m³ over the last ${mins} min, below the line of 150.`; }
 }
 
 // ---------- canvases ----------
@@ -376,7 +584,7 @@ function spark(id, vals, color) {
   g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(px(i), py(v)) : g.moveTo(px(i), py(v))); g.strokeStyle = color; g.lineWidth = 2; g.stroke();
 }
 const SERIES = {
-  delta: { title: 'Road dust over time', unit: 'µg/m³', get: h => h.delta, line: 150, color: ACC, note: 'dashed = photo line 150 µg/m³ · blue band = wet road, score paused' },
+  delta: { title: 'Road dust over time', unit: 'µg/m³', get: h => h.delta, line: 150, color: ACC, note: 'dashed = photo and order line 150 µg/m³ · blue band = wet road, score paused' },
   wake: { title: 'Wake PM10 over time', unit: 'µg/m³', get: h => h.wake < 0 ? null : h.wake, color: ACC, second: h => h.back < 0 ? null : h.back, note: 'purple = behind the tyre · orange = background' },
   pm25: { title: 'PM2.5 over time', unit: 'µg/m³', get: h => h.wake < 0 ? null : h.pm25, color: ACC, note: 'fine dust from the same sensor' },
   rh: { title: 'Humidity over time', unit: '%', get: h => h.rh < 0 ? null : h.rh, line: 85, color: '#2f6fde', note: 'dashed = 85 %: above it the road counts as wet' },
@@ -409,9 +617,19 @@ function chart() {
 }
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { chartKey = b.dataset.k; $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); chart(); });
 
-// route map on the real Wakad roads (data/area.json, OpenStreetMap)
-let AREA = null;
-fetch('data/area.json').then(r => r.json()).then(a => { AREA = a; drawMap(); renderDispatch(); }).catch(() => {});
+// ---------- location map on real OpenStreetMap roads ----------
+// Two areas: IIT Bombay (data/iitb.json) and Wakad, Pune (data/area.json, the twin's area). The map shows one circle
+// at the newest GPS position, with its coordinates. Demo and the fill-in put the box at a fixed spot: SPOT.
+const SPOT = { lat: 19.13285, lon: 72.91505, name: 'IIT Bombay Main Building' };
+let IITB = null, WAKAD = null;
+const AREAS = () => [IITB, WAKAD].filter(Boolean);
+const labelOf = A => A.short || A.area.split(',')[0];
+const placeOf = A => A ? A.area : '';
+const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+function areaAt(lat, lon) { return AREAS().find(A => lat > A.bbox.minlat - .004 && lat < A.bbox.maxlat + .004 && lon > A.bbox.minlon - .004 && lon < A.bbox.maxlon + .004) || null; }
+Promise.all([fetch('data/iitb.json').then(r => r.json()).catch(() => null), fetch('data/area.json').then(r => r.json()).catch(() => null)])
+  .then(([i, w]) => { IITB = i; WAKAD = w; if (w) w.short = 'Wakad'; drawMap(); renderDispatch(); });
+
 const DRAMP = [[0, [133, 201, 155]], [50, [240, 207, 98]], [100, [240, 156, 84]], [150, [229, 72, 77]], [250, [160, 40, 60]]];
 function dColor(v) {
   if (v <= DRAMP[0][0]) return `rgb(${DRAMP[0][1]})`;
@@ -419,40 +637,64 @@ function dColor(v) {
   return `rgb(${DRAMP.at(-1)[1]})`;
 }
 function drawMap() {
-  const [g, w, h] = fit($('map'));
+  const cv = $('map'); if (!cv.clientWidth) return;
+  const [g, w, h] = fit(cv);
   g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, w, h);
-  const pts = hist.filter(r => r.fix && r.lat && r.lon);
-  const c = AREA ? AREA.center : { lat: 18.599, lon: 73.76 }, k = Math.cos(c.lat * Math.PI / 180);
-  const toXZ = r => [(r.lon - c.lon) * 111320 * k, (c.lat - r.lat) * 111320];
-  const P = pts.map(r => [...toXZ(r), r]);
-  let half = AREA ? Math.max(...AREA.halfSize) : 800, cx = 0, cz = 0;
-  const inside = P.length && P.every(([x, z]) => Math.abs(x) < half * 1.2 && Math.abs(z) < half * 1.2);
-  if (P.length && !inside) { const xs = P.map(p => p[0]), zs = P.map(p => p[1]); cx = (Math.min(...xs) + Math.max(...xs)) / 2; cz = (Math.min(...zs) + Math.max(...zs)) / 2; half = Math.max(150, (Math.max(...xs) - Math.min(...xs)) / 2 * 1.3, (Math.max(...zs) - Math.min(...zs)) / 2 * 1.3); }
-  const s = Math.min(w, h) / (2 * half), sx = x => w / 2 + (x - cx) * s, sy = z => h / 2 + (z - cz) * s;
+  const r = [...hist].reverse().find(h => h.fix && h.lat && h.lon);      // newest position only: one static circle
+  const A = r ? areaAt(r.lat, r.lon) : IITB;
+  const c = A ? A.center : r ? { lat: r.lat, lon: r.lon } : { lat: SPOT.lat, lon: SPOT.lon }, k = Math.cos(c.lat * Math.PI / 180);
+  const toXZ = p => [(p.lon - c.lon) * 111320 * k, (c.lat - p.lat) * 111320];
+  const here = r ? toXZ(r) : null;
+  // view: about 650 m across around the position, else the whole area
+  let cx = 0, cz = 0, hx = A ? A.halfSize[0] : 400, hz = A ? A.halfSize[1] : 400;
+  if (here) { [cx, cz] = here; hx = hz = 325; }
+  const s = Math.min(w / (2 * hx), h / (2 * hz)), sx = x => w / 2 + (x - cx) * s, sy = z => h / 2 + (z - cz) * s;
   const path = pp => { g.beginPath(); pp.forEach(([x, z], i) => i ? g.lineTo(sx(x), sy(z)) : g.moveTo(sx(x), sy(z))); };
-  if (AREA && (inside || !P.length)) {
-    g.fillStyle = '#e6e1d8'; for (const b of AREA.buildings) { path(b.pts); g.fill(); }
-    g.fillStyle = 'rgba(31,157,85,.12)'; for (const p of AREA.parks) { path(p.pts); g.fill(); }
+  if (A) {
+    g.fillStyle = '#cfe0f5'; for (const wt of A.water || []) { path(wt.pts); g.closePath(); g.fill(); }
+    g.fillStyle = 'rgba(31,157,85,.13)'; for (const p of A.parks || []) { path(p.pts); g.fill(); }
+    g.fillStyle = '#e4dfd6'; for (const b of A.buildings) { path(b.pts); g.fill(); }
     g.lineCap = 'round'; g.lineJoin = 'round';
-    for (const r of AREA.roads) { g.strokeStyle = '#ffffff'; g.lineWidth = /primary|trunk|secondary/.test(r.cls) ? 5 : 2.6; path(r.pts); g.stroke(); }
-    for (const r of AREA.roads) { g.strokeStyle = '#d9d3c8'; g.lineWidth = /primary|trunk|secondary/.test(r.cls) ? 1.4 : .8; path(r.pts); g.stroke(); }
+    const major = r => /primary|trunk|secondary/.test(r.cls);
+    for (const r of A.roads) { g.strokeStyle = '#ffffff'; g.lineWidth = major(r) ? 6 : r.name ? 3.6 : 2.4; path(r.pts); g.stroke(); }
+    for (const r of A.roads) { g.strokeStyle = major(r) ? '#cfc6b8' : '#ddd6cb'; g.lineWidth = major(r) ? 1.4 : .8; path(r.pts); g.stroke(); }
+    const lake = (A.water || []).find(wt => wt.name);
+    if (lake) {                                               // label the lake where it is in view
+      const inView = lake.pts.filter(([x, z]) => sx(x) > 20 && sx(x) < w - 20 && sy(z) > 40 && sy(z) < h - 20);
+      if (inView.length > 4) { const lx = inView.reduce((a, p) => a + sx(p[0]), 0) / inView.length, lz = inView.reduce((a, p) => a + sy(p[1]), 0) / inView.length;
+        g.font = 'italic 500 12px Inter, system-ui'; g.fillStyle = '#6d8fbf'; const t = lake.name; g.fillText(t, lx - g.measureText(t).width / 2, lz); }
+    }
   }
-  if (P.length > 1) { g.strokeStyle = 'rgba(91,79,245,.35)'; g.lineWidth = 3; path(P.map(p => [p[0], p[1]])); g.stroke(); }
-  for (const [x, z, r] of P) { g.fillStyle = r.wet ? '#9db6ea' : dColor(r.delta); g.beginPath(); g.arc(sx(x), sy(z), 4.2, 0, 7); g.fill(); }
-  if (P.length) { const [x, z, r] = P[P.length - 1]; g.fillStyle = '#fff'; g.beginPath(); g.arc(sx(x), sy(z), 9, 0, 7); g.fill(); g.fillStyle = ACC; g.beginPath(); g.arc(sx(x), sy(z), 6, 0, 7); g.fill(); }
-  for (const o of orders) {                                  // dispatch targets: a square with the sweeper's name
-    const [x, z] = toXZ(o), X = sx(x), Y = sy(z), done = o.state === 'done';
-    g.fillStyle = '#fff'; g.fillRect(X - 8, Y - 8, 16, 16);
-    g.fillStyle = done ? '#1f9d55' : '#e8833a'; g.fillRect(X - 6, Y - 6, 12, 12);
-    g.font = '600 10.5px Inter, system-ui'; const t = o.veh + (done ? ' ✓' : ''), tw = g.measureText(t).width;
-    g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(X + 10, Y - 8, tw + 8, 16); g.fillStyle = '#17271f'; g.fillText(t, X + 14, Y + 4);
+  if (here) {
+    const X = sx(here[0]), Y = sy(here[1]), col = r.wake < 0 ? '#a3a6aa' : r.wet ? '#9db6ea' : dColor(r.delta);
+    g.fillStyle = 'rgba(91,79,245,.12)'; g.beginPath(); g.arc(X, Y, 28, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(91,79,245,.45)'; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, 28, 0, 7); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, 12, 0, 7); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(X, Y, 9, 0, 7); g.fill();
+    // callout: the place and its coordinates
+    const road = nearestRoad(r.lat, r.lon), atSpot = distM(r, SPOT) < 30;
+    const t1 = atSpot ? SPOT.name : road ? road.name : A ? labelOf(A) : 'GPS position', t2 = fmtLL(r.lat, r.lon);
+    g.font = '600 12px Inter, system-ui'; const w1 = g.measureText(t1).width; g.font = '500 11px Inter, system-ui'; const w2 = g.measureText(t2).width;
+    const bw = Math.max(w1, w2) + 22, bh = 42;
+    let bx0 = X + 36; if (bx0 + bw > w - 8) bx0 = X - 36 - bw; bx0 = Math.max(8, bx0);
+    const by0 = Math.min(h - bh - 30, Math.max(46, Y - bh / 2));
+    g.save(); g.shadowColor = 'rgba(20,22,26,.16)'; g.shadowBlur = 12; g.shadowOffsetY = 3;
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx0, by0, bw, bh, 10); g.fill(); g.restore();
+    g.fillStyle = '#16181b'; g.font = '600 12px Inter, system-ui'; g.fillText(t1, bx0 + 11, by0 + 17);
+    g.fillStyle = '#74777c'; g.font = '500 11px Inter, system-ui'; g.fillText(t2, bx0 + 11, by0 + 32);
   }
-  $('mapMsg').hidden = P.length > 0;
-  $('mapMsg').textContent = !hist.length ? 'waiting for readings…' : 'no GPS fix yet: the dots appear once the GPS sees the sky';
+  // scale bar
+  const m = [100, 200, 250, 500, 1000].find(v => v * s > 60) || 1000, bx = 12, by = h - 14;
+  g.strokeStyle = '#3b3e43'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by); g.lineTo(bx + m * s, by); g.lineTo(bx + m * s, by - 4); g.stroke();
+  g.font = '500 10.5px Inter, system-ui'; g.fillStyle = '#3b3e43'; g.fillText(m >= 1000 ? m / 1000 + ' km' : m + ' m', bx + m * s + 6, by + 1);
+  $('mapArea').querySelector('span').textContent = A ? labelOf(A) + (A === IITB ? ' · Powai' : ' · Pune') : 'outside the mapped areas';
+  $('areaName').textContent = A ? labelOf(A) : r ? r.lat.toFixed(3) + ', ' + r.lon.toFixed(3) : 'IIT Bombay';
+  $('mapMsg').hidden = Boolean(r);
+  $('mapMsg').textContent = !hist.length ? 'waiting for readings…' : 'no GPS fix yet: the circle appears once the GPS sees the sky';
 }
 function drawAll() {
   const t = hist.slice(-40);
-  spark('sp1', t.map(h => h.delta), ACC); spark('sp2', t.filter(h => h.wake >= 0).map(h => h.wake), ACC);
+  spark('sp1', t.map(h => h.delta), '#8f86ff'); spark('sp2', t.filter(h => h.wake >= 0).map(h => h.wake), ACC);
   spark('sp3', t.filter(h => h.wake >= 0).map(h => h.pm25), ACC); spark('sp4', t.filter(h => h.rh >= 0).map(h => h.rh), '#2f6fde');
   chart(); drawMap();
 }
@@ -496,27 +738,28 @@ $('bCsv').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([head + body], { type: 'text/csv' })); a.download = 'dustlog.csv'; a.click();
 };
 
-// ---------- demo: fake rows every 2 s so the page can be shown without the box ----------
+// ---------- demo: invented rows every 2 s at the fixed IIT Bombay spot, so the page can be shown without the box ----------
 let demoT = 0;
 function stopDemo() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; if (mode === 'demo') setMode(null); } }
 $('bDemo').onclick = () => {
   if (demoTimer) { stopDemo(); setStatus('not connected'); return; }
   stopSim(); if (port) disconnect();
   stopNet(); resetData(); setMode('demo');
-  setStatus('demo · fake rows every 2 s', 'warn');
+  setStatus('demo · invented rows every 2 s', 'warn');
   log('# SiltLoop Dust Box v0.4 starting', 'note'); log('# microSD OK', 'note'); sdState = true; log('# demo mode: numbers are invented', 'note');
   demoTimer = setInterval(() => {
     demoT += 10; const phase = (demoT / 10) % 40;
     const wake = phase < 12 ? 70 + Math.random() * 30 : phase < 24 ? 250 + Math.random() * 120 : 90 + Math.random() * 20;
     const rh = phase >= 30 ? 90 : 55 + Math.random() * 5, back = 60, delta = Math.max(0, Math.round(wake - back));
-    const a = demoT / 10 * 0.08;   // drive a loop around Wakad
-    handleLine([demoT, (18.599 + 0.004 * Math.sin(a)).toFixed(5), (73.76 + 0.005 * Math.cos(a)).toFixed(5), 1, Math.round(wake), back, delta, Math.round(wake / 3), rh.toFixed(1), (31 + Math.random()).toFixed(1), rh >= 85 ? 1 : 0].join(','));
+    const p = SPOT;
+    handleLine([demoT, p.lat.toFixed(5), p.lon.toFixed(5), 1, Math.round(wake), back, delta, Math.round(wake / 3), rh.toFixed(1), (31 + Math.random()).toFixed(1), rh >= 85 ? 1 : 0].join(','));
     if (delta >= 150 && rh < 85) handleLine('# photo trigger -> ESP32-CAM');
   }, 2000);
 };
 
 // ---------- online: rows the box uploaded to /api/readings over a phone hotspot (firmware v0.4, CLOUD 1) ----------
-const API = location.protocol === 'file:' ? 'https://siltloop.vercel.app/api/readings' : '/api/readings';
+const BASE = location.protocol === 'file:' ? 'https://siltloop.vercel.app' : '';
+const API = BASE + '/api/readings';
 const BOX_ID = (new URLSearchParams(location.search).get('box') || 'dustbox-1').replace(/[^a-z0-9-]/g, '');
 $('boxName').textContent = BOX_ID;
 let netTimer = null, lastTs = 0;
@@ -549,51 +792,61 @@ async function startNet() {
 }
 $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
 
-// ---------- cleaning dispatch: dusty spot -> order for the nearest free sweeper, with a message for its driver ----------
-// Orders live on the server (/api/dispatch), so every laptop sees the same list. Who raises them:
+// ---------- cleaning dispatch: dusty spot -> order for a worker on duty, with a WhatsApp message ----------
+// Orders and workers live on the server (/api/dispatch), so every laptop sees the same list. Who raises orders:
 // the server for rows the box uploads; this page for USB rows and for simulated dust it is steering.
 const DSP_LINE = 150, DSP_MERGE_M = 300;
-const DSP_API = location.protocol === 'file:' ? 'https://siltloop.vercel.app/api/dispatch' : '/api/dispatch';
-let orders = [], dspErr = null, raising = false;
+const DSP_API = BASE + '/api/dispatch';
+let orders = [], workers = [], dspErr = null, raising = false;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const distM = (a, b) => Math.hypot((a.lat - b.lat) * 111320, (a.lon - b.lon) * 111320 * Math.cos(a.lat * Math.PI / 180));
-function nearestRoad(lat, lon) {
-  if (!AREA) return null;
-  const c = AREA.center, k = Math.cos(c.lat * Math.PI / 180), px = (lon - c.lon) * 111320 * k, pz = (c.lat - lat) * 111320;
+function nearestRoad(lat, lon, maxM = 60) {                   // named road within maxM metres, in whichever mapped area the point is
+  const A = areaAt(lat, lon); if (!A) return null;
+  const c = A.center, k = Math.cos(c.lat * Math.PI / 180), px = (lon - c.lon) * 111320 * k, pz = (c.lat - lat) * 111320;
   let best = null;
-  for (const r of AREA.roads) {
-    if (!r.name) continue;
+  for (const r of A.roads) {
+    if (!r.name || r.name.length < 3) continue;
     for (let i = 1; i < r.pts.length; i++) {
       const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1;
       const u = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / L)), d = Math.hypot(px - ax - u * dx, pz - az - u * dz);
       if (!best || d < best.d) best = { name: r.name, d };
     }
   }
-  return best;
+  return best && best.d <= maxM ? best : null;
 }
-const roadOf = o => o.road || nearestRoad(o.lat, o.lon)?.name || 'lane near ' + o.lat.toFixed(4) + ', ' + o.lon.toFixed(4);
+function roadOf(o) {
+  if (o.road) return o.road;
+  const r = nearestRoad(o.lat, o.lon, 250);
+  return !r ? 'lane near ' + o.lat.toFixed(4) + ', ' + o.lon.toFixed(4) : r.d <= 60 ? r.name : 'lane off ' + r.name;
+}
 function setOrders(list) {
   if (JSON.stringify(list) === JSON.stringify(orders)) return;
   orders = list; renderDispatch(); drawMap();
+}
+function setWorkers(list) {
+  if (!Array.isArray(list) || JSON.stringify(list) === JSON.stringify(workers)) return;
+  workers = list; renderWorkers(); renderDispatch();
 }
 async function dspCall(body) {
   const r = await fetch(DSP_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: BOX_ID, ...body }) });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'HTTP ' + r.status);
   if (j.orders) setOrders(j.orders);
+  if (j.workers) setWorkers(j.workers);
   return j;
 }
 async function dspPoll() {
   try {
     const r = await fetch(DSP_API + '?id=' + BOX_ID, { cache: 'no-store' }), j = await r.json();
     if (!j.ok) throw new Error(j.error || 'HTTP ' + r.status);
-    dspErr = null; setOrders(j.orders);
-  } catch (e) { if (dspErr !== e.message) log('# dispatch: ' + e.message, 'err'); dspErr = e.message; }
+    dspErr = null; setOrders(j.orders); setWorkers(j.workers || []);
+    $('dbOrders').textContent = `${j.orders.length} order${j.orders.length === 1 ? '' : 's'} · ${(j.workers || []).length} worker${(j.workers || []).length === 1 ? '' : 's'} stored`;
+  } catch (e) { if (dspErr !== e.message) log('# dispatch: ' + e.message, 'err'); dspErr = e.message; $('dbOrders').textContent = 'not answering: ' + e.message; }
 }
 async function raiseOrder(r, how) {
   try {
     const road = nearestRoad(r.lat, r.lon);
     const j = await dspCall({ action: 'raise', lat: r.lat, lon: r.lon, peak: r.delta, road: road ? road.name : null, how });
-    if (!j.merged) log(`# dispatch #${j.order.id}: ${j.order.veh} -> ${roadOf(j.order)} (${j.order.lat.toFixed(5)}, ${j.order.lon.toFixed(5)}), road dust ${j.order.peak}`, 'note');
+    if (!j.merged) log(`# dispatch #${j.order.id}: ${j.order.who || j.order.veh || 'waiting for a worker'} -> ${roadOf(j.order)} (${j.order.lat.toFixed(5)}, ${j.order.lon.toFixed(5)}), road dust ${j.order.peak}`, 'note');
   } catch (e) { log('# dispatch failed: ' + e.message, 'err'); }
 }
 function maybeDispatch(r) {
@@ -605,51 +858,119 @@ function maybeDispatch(r) {
   raising = true; raiseOrder(r, 'auto').finally(() => { raising = false; });
 }
 function orderText(o) {
-  return `SiltLoop cleaning order #${o.id}\nVehicle: ${o.veh}\nGo to: ${roadOf(o)}, Wakad, Pune\nMap: https://www.google.com/maps?q=${o.lat.toFixed(5)},${o.lon.toFixed(5)}\n` +
+  const A = areaAt(o.lat, o.lon);
+  return `${o.who ? 'Hello ' + o.who + ', ' : ''}SiltLoop cleaning order #${o.id}\n${o.veh ? 'Vehicle: ' + o.veh + '\n' : ''}Go to: ${roadOf(o)}${A ? ', ' + placeOf(A) : ''}\nMap: https://www.google.com/maps?q=${o.lat.toFixed(5)},${o.lon.toFixed(5)}\n` +
     `Road dust: ${o.peak} µg/m³ (action line ${DSP_LINE})\nTask: sweep and water this stretch, then reply DONE.`;
 }
-const STATE = { new: ['Order raised', 'warn'], sent: ['Message sent', ''], done: ['Cleaned', 'live'] };
+const AVC = ['#5b4ff5', '#1f9d55', '#e8833a', '#2f6fde', '#c2417a', '#0e8a8a', '#7a5c3e'];
+const avColor = s => AVC[[...String(s)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length];
+const initials = s => String(s).trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?';
+const maskPhone = p => p ? '•••• ' + String(p).slice(-4) : 'no number';
+const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 45 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
+const STATE = { new: ['New', 'warn'], sent: ['Message sent', ''], done: ['Cleaned', 'live'] };
 function renderDispatch() {
-  const open = orders.filter(o => o.state !== 'done').length, done = orders.length - open;
-  $('tagDsp').textContent = orders.length ? `${open} open · ${done} cleaned` : 'no orders';
-  $('tagDsp').className = 'tag ' + (open ? 'warn' : orders.length ? 'live' : 'soft');
+  const open = orders.filter(o => o.state !== 'done');
+  $('fN1').textContent = orders.length;
+  $('fN2').textContent = orders.filter(o => o.state === 'new' && o.veh).length;
+  $('fN3').textContent = orders.filter(o => o.state === 'sent').length;
+  $('fN4').textContent = orders.length - open.length;
   $('bDspClr').hidden = !orders.length;
-  if (!orders.length) { $('dspList').innerHTML = '<div class="dsp-empty">No orders yet. They appear here, on every laptop, when the box finds a dusty stretch.</div>'; return; }
-  $('dspList').innerHTML = orders.slice(0, 12).map(o => {
-    const [st, cl] = STATE[o.state] || STATE.new, ll = o.lat.toFixed(5) + ',' + o.lon.toFixed(5);
-    return `<div class="dsp${o.state === 'done' ? ' done' : ''}" data-id="${o.id}">
-      <div class="dsp-top"><b>${esc(o.veh)}</b><span class="tag ${cl}">${st}</span><span class="muted">#${o.id} · ${new Date(o.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span></div>
-      <div class="dsp-msg">Go to <b>${esc(roadOf(o))}</b> · <a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener">${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}</a><br>
-        Road dust <b>${o.peak}</b> µg/m³ · ${o.how === 'hand' ? 'raised by hand' : 'raised by the box'} · sweep and water this stretch.</div>
-      <div class="dsp-act">${o.state !== 'done' ? `<a class="btn-mini go" data-act="wa" href="https://wa.me/?text=${encodeURIComponent(orderText(o))}" target="_blank" rel="noopener">Send on WhatsApp</a>
-        <button class="btn-mini" data-act="copy">Copy message</button><button class="btn-mini" data-act="done">Mark cleaned</button>` : ''}</div>
+  if (!orders.length) {
+    $('dspList').innerHTML = `<div class="dsp-empty"><div class="ei"><svg class="ico" style="width:22px;height:22px"><use href="#i-check"/></svg></div><div><b>No cleaning orders. The roads look clean.</b>An order appears here, on every laptop, when the box finds road dust of 150 or more on a dry road. To try it, press <kbd>S</kbd> for fill-in and <kbd>8</kbd> a few times.</div></div>`;
+    return;
+  }
+  const list = [...open, ...orders.filter(o => o.state === 'done')].slice(0, 12);
+  $('dspList').innerHTML = list.map(o => {
+    const [st, cl] = STATE[o.state] || STATE.new, ll = o.lat.toFixed(5) + ',' + o.lon.toFixed(5), A = areaAt(o.lat, o.lon);
+    const pct = Math.min(100, o.peak / 400 * 100), sent = o.state !== 'new', done = o.state === 'done';
+    const name = o.who || o.veh;
+    const who = name
+      ? `<div class="who"><span class="av" style="background:${avColor(name)}">${esc(initials(o.who || o.veh.replace(/[^A-Za-z]/g, '') || 'SW'))}</span><div><b>${esc(o.who || 'Sweeper ' + o.veh)}</b><span>${o.who ? esc(o.veh) + ' · ' + (o.phone ? 'WhatsApp ' + maskPhone(o.phone) : 'no number saved') : 'demo vehicle · add workers on the right'}</span></div></div>`
+      : `<div class="who none"><span class="av" style="background:#e8833a">?</span><div><b>Waiting for a worker</b><span>tick a worker "on duty" and it goes to them</span></div></div>`;
+    const wa = `https://wa.me/${o.phone || ''}?text=${encodeURIComponent(orderText(o))}`;
+    return `<div class="tk st-${o.state}" data-id="${o.id}">
+      <div class="tk-top"><span class="tk-no">#${o.id}</span><span class="tag ${cl}">${st}</span><span class="tk-t" title="${new Date(o.t).toLocaleString()}">${o.how === 'hand' ? 'by hand' : 'by the box'} · ${ago(o.t)}</span></div>
+      <div class="tk-road"><span class="pin"><svg class="ico"><use href="#i-pin"/></svg></span><div><b>${esc(roadOf(o))}</b><a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener">${A ? esc(labelOf(A)) + ' · ' : ''}${o.lat.toFixed(4)}, ${o.lon.toFixed(4)} ↗</a></div></div>
+      <div class="meter"><div class="meter-l"><span><b>${o.peak}</b> µg/m³ road dust</span><span>${(o.peak / DSP_LINE).toFixed(1)}× the line</span></div><div class="bar"><i style="width:${pct}%;background:${dColor(o.peak)}"></i><u style="left:${DSP_LINE / 400 * 100}%"></u></div></div>
+      ${who}
+      <div class="steps"><span class="on">Raised</span><i class="${sent ? 'on' : ''}"></i><span class="${sent ? 'on' : ''}">Sent</span><i class="${done ? 'on' : ''}"></i><span class="${done ? 'on' : ''}">Cleaned</span></div>
+      ${done ? '' : `<div class="tk-act"><a class="btn-mini btn-wa" data-act="wa" href="${wa}" target="_blank" rel="noopener"><svg class="ico" style="width:14px;height:14px"><use href="#i-wa"/></svg>WhatsApp</a><button class="btn-mini" data-act="copy"><svg class="ico" style="width:13px;height:13px"><use href="#i-copy"/></svg>Copy</button><button class="btn-mini btn-ok" data-act="done"><svg class="ico" style="width:13px;height:13px"><use href="#i-check"/></svg>Mark cleaned</button></div>`}
     </div>`;
   }).join('');
 }
+setInterval(() => { if (orders.length) renderDispatch(); }, 30000);   // keep "3 min ago" fresh
 $('dspList').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const o = orders.find(x => x.id === +b.closest('.dsp').dataset.id); if (!o) return;
+  const o = orders.find(x => x.id === +b.closest('.tk').dataset.id); if (!o) return;
   const act = b.dataset.act;
-  if (act === 'copy') { navigator.clipboard?.writeText(orderText(o)); b.textContent = 'Copied'; }
+  if (act === 'copy') { navigator.clipboard?.writeText(orderText(o)); b.lastChild.textContent = 'Copied'; }
   const state = act === 'done' ? 'done' : o.state === 'new' ? 'sent' : null;   // WhatsApp or copy -> sent; the link itself still opens
   if (!state) return;
   setTimeout(() => dspCall({ action: 'state', order: o.id, state })
-    .then(() => log(`# dispatch #${o.id}: ${state === 'done' ? o.veh + ' cleaned ' + roadOf(o) : 'message sent to ' + o.veh}`, 'note'))
+    .then(() => log(`# dispatch #${o.id}: ${state === 'done' ? (o.who || o.veh || 'worker') + ' cleaned ' + roadOf(o) : 'message sent to ' + (o.who || o.veh || 'worker')}`, 'note'))
     .catch(err => log('# dispatch failed: ' + err.message, 'err')), act === 'copy' ? 700 : 0);
 });
 $('bDsp').onclick = () => {
   const r = [...hist].reverse().find(h => h.fix && h.lat && h.lon);
-  if (!r) { log('# dispatch: no GPS position yet, nothing to send a sweeper to', 'err'); $('bDsp').textContent = 'No GPS position yet'; setTimeout(() => $('bDsp').textContent = 'Dispatch to current spot', 1800); return; }
+  if (!r) { log('# dispatch: no GPS position yet, nothing to send a worker to', 'err'); const b = $('bDsp'), t = b.innerHTML; b.textContent = 'No GPS position yet'; setTimeout(() => b.innerHTML = t, 1800); return; }
   raiseOrder(r, 'hand');
 };
 $('bDspClr').onclick = () => {
-  if (!confirm('Clear all cleaning orders? They disappear on every laptop.')) return;
+  if (!confirm('Clear all cleaning orders? They disappear on every laptop. Workers stay.')) return;
   dspCall({ action: 'clear' }).then(() => log('# dispatch: all orders cleared', 'note')).catch(err => log('# dispatch failed: ' + err.message, 'err'));
 };
+
+// ---------- workers: add, tick on duty, remove ----------
+function renderWorkers() {
+  const on = workers.filter(w => w.onDuty).length;
+  $('tagCrew').textContent = workers.length ? `${on} of ${workers.length} on duty` : 'none added';
+  $('tagCrew').className = 'tag ' + (!workers.length ? 'soft' : on ? 'live' : 'warn');
+  if (!workers.length) { $('crewList').innerHTML = '<div class="crew-empty">No workers yet, so orders go to the demo vehicles SW-01 and SW-02. Add the real crew below.</div>'; return; }
+  $('crewList').innerHTML = workers.map(w => {
+    const load = orders.filter(o => o.state !== 'done' && o.wid === w.id).length;
+    return `<div class="wk${w.onDuty ? '' : ' off'}"><span class="av" style="background:${avColor(w.name)}">${esc(initials(w.name))}</span>
+      <div class="wk-k"><b>${esc(w.name)}</b><span>${esc(w.veh)} · ${maskPhone(w.phone)}${load ? ' · ' + load + ' open order' + (load > 1 ? 's' : '') : ''}</span></div>
+      <label class="tick" title="On duty"><input type="checkbox" data-w="${esc(w.id)}" ${w.onDuty ? 'checked' : ''}><span></span>${w.onDuty ? 'On duty' : 'Off'}</label>
+      <button class="x" data-rm="${esc(w.id)}" title="Remove ${esc(w.name)}">×</button></div>`;
+  }).join('');
+}
+$('crewList').addEventListener('change', e => {
+  const cb = e.target.closest('input[data-w]'); if (!cb) return;
+  dspCall({ action: 'worker-duty', worker: cb.dataset.w, onDuty: cb.checked })
+    .then(() => log(`# worker ${cb.dataset.w}: ${cb.checked ? 'on duty' : 'off duty'}`, 'note'))
+    .catch(err => { cb.checked = !cb.checked; log('# worker: ' + err.message, 'err'); });
+});
+$('crewList').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const w = workers.find(x => x.id === b.dataset.rm); if (!w || !confirm(`Remove ${w.name} from the workers?`)) return;
+  dspCall({ action: 'worker-remove', worker: w.id }).then(() => log(`# worker removed: ${w.name}`, 'note')).catch(err => log('# worker: ' + err.message, 'err'));
+});
+$('crewForm').addEventListener('submit', e => {
+  e.preventDefault(); $('wErr').textContent = '';
+  const body = { action: 'worker-add', name: $('wName').value.trim(), phone: $('wPhone').value.trim(), veh: $('wVeh').value.trim(), onDuty: $('wDuty').checked };
+  if (!body.name) return;
+  $('wAdd').disabled = true;
+  dspCall(body).then(j => { log(`# worker added: ${j.worker.name} (${j.worker.veh})${j.worker.onDuty ? ', on duty' : ''}`, 'note'); $('wName').value = $('wPhone').value = $('wVeh').value = ''; $('wDuty').checked = true; })
+    .catch(err => { $('wErr').textContent = err.message; }).finally(() => { $('wAdd').disabled = false; });
+});
+renderWorkers();
 dspPoll(); setInterval(dspPoll, 4000);
 
+// ---------- where the data lives: links and a live check (no secrets on this page) ----------
+for (const [id, k] of [['kRows', 'dustbox:'], ['kOrd', 'dispatch:'], ['kFleet', 'fleet:']]) $(id).textContent = k + BOX_ID;
+$('lnkRows').href = API + '?id=' + BOX_ID + '&n=20'; $('lnkDsp').href = DSP_API + '?id=' + BOX_ID;
+async function dbCheck() {
+  try {
+    const j = await fetchRows(1), x = j.rows[j.rows.length - 1];
+    $('dbRows').textContent = x ? 'newest row ' + fmtAge(Math.max(0, Math.round((j.serverTime - x.ts) / 1000))) + ' ago' : 'no rows stored yet';
+    $('tagDb').textContent = 'database answering'; $('tagDb').className = 'tag live';
+  } catch (e) { $('dbRows').textContent = 'not answering: ' + e.message; $('tagDb').textContent = e.message === 'no database yet' ? 'no database connected' : 'not answering'; $('tagDb').className = 'tag bad'; }
+}
+dbCheck(); setInterval(dbCheck, 30000);
+
 // ---------- fill-in: simulated PMS5003 dust, GPS and microSD on top of the box's real DHT22 ----------
-// S toggles it (or open live.html?sim and it starts when USB connects). Arrow up/down = dust, left/right = humidity, [ ] = temperature.
+// S toggles it (or open live.html?sim and it starts when USB connects). The GPS stays at SPOT (IIT Bombay Main Building).
+// Number pad 8 / 2 = dust up / down; 6 / 4 or arrow right / left = humidity up / down; 5 = back to normal; [ ] = temperature.
 let sim = false, simDriven = false, simTimer = null, simT = 0, simDust = 90, simRhOff = 0, simTOff = 0, realRH = null, realT = null;
 const SIM_ON_CONNECT = new URLSearchParams(location.search).has('sim');
 function simRow() {
@@ -658,11 +979,12 @@ function simRow() {
   const pm25 = Math.max(2, Math.round(wake * .35 + (Math.random() - .5) * 6));
   const rh = Math.min(99, Math.max(10, (realRH ?? 55) + simRhOff + (Math.random() - .5) * 1.2));
   const temp = (realT ?? 29.5) + simTOff + (Math.random() - .5) * .2;
-  const a = simT / 10 * 0.08, lat = 18.599 + 0.004 * Math.sin(a), lon = 73.76 + 0.005 * Math.cos(a), wet = rh >= 85;
+  const { lat, lon } = SPOT, wet = rh >= 85;
   log([simT, lat.toFixed(5), lon.toFixed(5), 1, wake, back, delta, pm25, rh.toFixed(1), temp.toFixed(1), wet ? 1 : 0].join(','));
   addRow({ secs: simT, lat, lon, fix: true, wake, back, delta, pm25, rh, temp, wet, simulated: true });
   if (delta >= 150 && !wet) { log('# photo trigger -> ESP32-CAM', 'note'); shots++; $('vS').textContent = shots; }
-  if (!netTimer) setStatus((port ? 'USB · ' : '') + nLines + ' rows', 'on');   // online keeps its own "last row N s ago" status
+  if (!netTimer) setStatus((port ? 'USB · ' : '') + nLines + ' rows · partly simulated', 'on');   // online keeps its own "last row N s ago" status
+  $('spD').textContent = simDust; $('spH').textContent = (simRhOff >= 0 ? '+' : '') + simRhOff; $('spT').textContent = (simTOff >= 0 ? '+' : '') + simTOff.toFixed(1);
 }
 const liveMode = () => port ? 'usb' : netTimer ? 'net' : null;
 function startSim() {
@@ -677,17 +999,27 @@ function stopSim() {
   sim = false; clearInterval(simTimer); simTimer = null; setMode(liveMode());
   if (!liveMode()) setStatus('not connected');
 }
+const SIM_ACT = {
+  up: () => { simDust = Math.min(400, simDust + 20); }, down: () => { simDust = Math.max(10, simDust - 20); },
+  right: () => { simRhOff = Math.min(45, simRhOff + 5); }, left: () => { simRhOff = Math.max(-45, simRhOff - 5); },
+  reset: () => { simDust = 90; simRhOff = 0; simTOff = 0; }, tup: () => { simTOff += .5; }, tdown: () => { simTOff -= .5; },
+};
+// e.code names the physical key, so the number pad works with Num Lock on or off; the top-row digits work too.
+// Humidity and temperature also keep their old keys: arrow right / left and [ ].
+const SIM_KEYS = { Numpad8: 'up', Numpad2: 'down', Numpad6: 'right', Numpad4: 'left', Numpad5: 'reset', Digit8: 'up', Digit2: 'down', Digit6: 'right', Digit4: 'left', Digit5: 'reset',
+  ArrowRight: 'right', ArrowLeft: 'left', BracketRight: 'tup', BracketLeft: 'tdown' };
+function simKey(k) {
+  SIM_ACT[k](); simDriven = true; simRow();                // show the change straight away; this laptop now raises orders from its dust
+  const b = $('np').querySelector(`[data-k="${k}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); }
+}
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
   if (e.key === 's' || e.key === 'S') { sim ? stopSim() : startSim(); return; }
   if (!sim) return;
-  const act = {
-    ArrowUp: () => { simDust = Math.min(400, simDust + 20); }, ArrowDown: () => { simDust = Math.max(10, simDust - 20); },
-    ArrowRight: () => { simRhOff = Math.min(45, simRhOff + 5); }, ArrowLeft: () => { simRhOff = Math.max(-45, simRhOff - 5); },
-    ']': () => { simTOff += .5; }, '[': () => { simTOff -= .5; },
-  }[e.key];
-  if (act) { e.preventDefault(); simDriven = true; act(); simRow(); }    // show the change straight away; this laptop now raises orders from its dust
+  const k = SIM_KEYS[e.code]; if (k) { e.preventDefault(); simKey(k); }
 });
+$('spMin').onclick = () => { const m = $('simpad').classList.toggle('min'); $('spMin').textContent = m ? '+' : '–'; };
+$('np').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && sim) simKey(b.dataset.k); });
 
 setMode(null); drawAll(); renderInsight();
 // open straight into Online when the box has uploaded in the last 10 minutes

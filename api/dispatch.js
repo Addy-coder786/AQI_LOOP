@@ -5,15 +5,24 @@
 //        -> a free sweeper is sent to that spot; an open order within MERGE_M is reused (its peak goes up instead)
 //   POST /api/dispatch  {"id":"dustbox-1","action":"state","order":7,"state":"sent"|"done"}
 //   POST /api/dispatch  {"id":"dustbox-1","action":"clear"}                 removes every order, numbering restarts at #1
+//   POST /api/dispatch  {"id":"dustbox-1","action":"worker-add","name":"..","phone":"91..","veh":"..","onDuty":true}
+//   POST /api/dispatch  {"id":"dustbox-1","action":"worker-duty","worker":"W2","onDuty":false}
+//   POST /api/dispatch  {"id":"dustbox-1","action":"worker-remove","worker":"W2"}
+//
+// Who gets an order: the first worker ticked "on duty" who has no open order (else the on-duty worker with
+// the fewest open orders). With no workers added yet, the demo vehicles SW-01 / SW-02 are used, as before.
+// If workers exist but nobody is on duty, the order waits unassigned and goes to the next worker ticked on duty.
 //
 // Rows the box uploads to /api/readings also raise orders here (autoRaise), so real dusty spots are
 // dispatched even when no page is open. Storage: the same Upstash Redis as /api/readings.
-// Anyone with the link can raise, mark or clear orders: fine for a pilot, add a login before real use.
+// Anyone with the link can raise, mark or clear orders and read or change the worker list (names and phone
+// numbers included): fine for a pilot with work numbers, add a login before real use.
 
 const LINE = 150;          // road dust (ug/m3) that raises an order, same as the box's photo line
 const MERGE_M = 300;       // an open order this close is the same stretch
 const FLEET = ['SW-01', 'SW-02'];
 const KEEP = 50;           // orders kept per box
+const MAX_WORKERS = 20;
 
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
@@ -45,6 +54,14 @@ const store = {
     if (REDIS_URL) return redis([['DEL', 'dispatch:' + id, 'dispatch:seq:' + id]]);
     mem.delete('dispatch:' + id); mem.delete('dispatch:seq:' + id);
   },
+  async loadWorkers(id) {
+    if (REDIS_URL) { const [s] = await redis([['GET', 'fleet:' + id]]); return s ? JSON.parse(s) : []; }
+    return mem.get('fleet:' + id) || [];
+  },
+  async saveWorkers(id, list) {
+    if (REDIS_URL) return redis([['SET', 'fleet:' + id, JSON.stringify(list)]]);
+    mem.set('fleet:' + id, list);
+  },
   async nextId(id) {
     if (REDIS_URL) { const [n] = await redis([['INCR', 'dispatch:seq:' + id]]); return n; }
     const k = 'dispatch:seq:' + id, n = (mem.get(k) || 0) + 1; mem.set(k, n); return n;
@@ -54,7 +71,15 @@ const store = {
 const num = (v, lo, hi) => { const x = Number(v); return v === null || v === '' || !Number.isFinite(x) ? null : Math.min(hi, Math.max(lo, x)); };
 const distM = (a, b) => Math.hypot((a.lat - b.lat) * 111320, (a.lon - b.lon) * 111320 * Math.cos(a.lat * Math.PI / 180));
 
-// one spot -> merged into an open order nearby, or a new order for the first free sweeper
+// the worker for a new order: first on-duty worker with no open order, else the on-duty one with the fewest
+function pickWorker(workers, orders) {
+  const on = workers.filter(w => w.onDuty); if (!on.length) return null;
+  const load = w => orders.filter(o => o.state !== 'done' && o.wid === w.id).length;
+  return on.find(w => !load(w)) || on.reduce((a, b) => (load(b) < load(a) ? b : a));
+}
+const assignTo = (o, w) => { o.wid = w.id; o.veh = w.veh; o.who = w.name; o.phone = w.phone || null; };
+
+// one spot -> merged into an open order nearby, or a new order for a free worker
 async function raise(id, spot) {
   const orders = await store.load(id);
   const near = orders.find(o => o.state !== 'done' && distM(o, spot) < MERGE_M);
@@ -62,14 +87,29 @@ async function raise(id, spot) {
     if (spot.peak > near.peak) { near.peak = spot.peak; await store.save(id, orders); }
     return { orders, order: near, merged: true };
   }
-  const busy = new Set(orders.filter(o => o.state !== 'done').map(o => o.veh));
+  const workers = await store.loadWorkers(id);
   const n = await store.nextId(id);
-  const order = { id: n, veh: FLEET.find(v => !busy.has(v)) || FLEET[(n - 1) % FLEET.length], lat: spot.lat, lon: spot.lon,
-    road: spot.road || null, peak: spot.peak, how: spot.how, state: 'new', t: Date.now() };
+  const order = { id: n, veh: null, lat: spot.lat, lon: spot.lon, road: spot.road || null, peak: spot.peak, how: spot.how, state: 'new', t: Date.now() };
+  if (workers.length) { const w = pickWorker(workers, orders); if (w) assignTo(order, w); }
+  else { const busy = new Set(orders.filter(o => o.state !== 'done').map(o => o.veh)); order.veh = FLEET.find(v => !busy.has(v)) || FLEET[(n - 1) % FLEET.length]; }
   orders.unshift(order);
   await store.save(id, orders);
   return { orders, order, merged: false };
 }
+
+// a worker just came on duty: open orders that nobody has get a worker now
+async function assignWaiting(id, workers) {
+  const orders = await store.load(id); let changed = false;
+  for (const o of [...orders].reverse()) {                // oldest first
+    if (o.state === 'done' || o.veh) continue;
+    const w = pickWorker(workers, orders); if (!w) break;
+    assignTo(o, w); changed = true;
+  }
+  if (changed) await store.save(id, orders);
+  return orders;
+}
+
+const clean = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, max) : '');
 
 // called by /api/readings with the rows the box just uploaded
 async function autoRaise(id, rows) {
@@ -106,7 +146,8 @@ async function handler(req, res) {
     if (req.method === 'GET') {
       const id = url.searchParams.get('id') || 'dustbox-1';
       if (!/^[a-z0-9-]{1,32}$/.test(id)) return send(res, 400, { ok: false, error: 'bad id' });
-      return send(res, 200, { ok: true, id, serverTime: Date.now(), orders: await store.load(id) });
+      const [orders, workers] = await Promise.all([store.load(id), store.loadWorkers(id)]);
+      return send(res, 200, { ok: true, id, serverTime: Date.now(), orders, workers });
     }
     if (req.method === 'POST') {
       const b = await readJson(req);
@@ -128,8 +169,29 @@ async function handler(req, res) {
         await store.save(id, orders);
         return send(res, 200, { ok: true, serverTime: Date.now(), orders, order: o });
       }
+      if (b.action === 'worker-add') {
+        const workers = await store.loadWorkers(id);
+        if (workers.length >= MAX_WORKERS) return send(res, 400, { ok: false, error: 'at most ' + MAX_WORKERS + ' workers' });
+        const name = clean(b.name, 40); if (!name) return send(res, 400, { ok: false, error: 'a name is needed' });
+        let phone = String(b.phone || '').replace(/\D/g, '');
+        if (phone.length === 10) phone = '91' + phone;     // Indian mobile without the country code
+        if (phone && (phone.length < 8 || phone.length > 15)) return send(res, 400, { ok: false, error: 'phone: 10 digits, or the country code and number' });
+        const next = workers.reduce((m, w) => Math.max(m, Number(String(w.id).slice(1)) || 0), 0) + 1;
+        const w = { id: 'W' + next, name, phone: phone || null, veh: clean(b.veh, 16) || 'SW-' + String(next).padStart(2, '0'), onDuty: b.onDuty !== false, t: Date.now() };
+        workers.push(w); await store.saveWorkers(id, workers);
+        const orders = w.onDuty ? await assignWaiting(id, workers) : await store.load(id);
+        return send(res, 200, { ok: true, serverTime: Date.now(), workers, orders, worker: w });
+      }
+      if (b.action === 'worker-duty' || b.action === 'worker-remove') {
+        let workers = await store.loadWorkers(id); const w = workers.find(x => x.id === b.worker);
+        if (!w) return send(res, 404, { ok: false, error: 'no such worker' });
+        if (b.action === 'worker-remove') workers = workers.filter(x => x !== w); else w.onDuty = Boolean(b.onDuty);
+        await store.saveWorkers(id, workers);
+        const orders = b.action === 'worker-duty' && w.onDuty ? await assignWaiting(id, workers) : await store.load(id);
+        return send(res, 200, { ok: true, serverTime: Date.now(), workers, orders });
+      }
       if (b.action === 'clear') { await store.clear(id); return send(res, 200, { ok: true, serverTime: Date.now(), orders: [] }); }
-      return send(res, 400, { ok: false, error: 'action must be raise, state or clear' });
+      return send(res, 400, { ok: false, error: 'action must be raise, state, clear, worker-add, worker-duty or worker-remove' });
     }
     res.setHeader('Allow', 'GET, POST, OPTIONS');
     return send(res, 405, { ok: false, error: 'use GET or POST' });
