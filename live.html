@@ -93,6 +93,7 @@
     .mapmsg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(255,255,255,.94); border-radius: 999px; padding: 7px 14px; font-size: 12px; color: #3b3e43; box-shadow: var(--shadow); white-space: nowrap; }
     .maptag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.94); border-radius: 999px; padding: 5px 11px 5px 8px; font-size: 11.5px; font-weight: 600; color: #3b3e43; box-shadow: var(--shadow); }
     .maptag svg { color: var(--bad); }
+    .maptag[hidden] { display: none; }
     .mlegend { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
     .ramp { width: 90px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #85c99b, #f0cf62, #f09c54, #e5484d, #a0283c); }
     .grow { flex: 1; }
@@ -227,7 +228,18 @@
     .help code, kbd { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: 11.5px; font-family: var(--mono); }
     .help ol { padding-left: 18px; margin: 6px 0; }
 
-    /* fill-in keypad (numpad 8 4 6 2) */
+    /* connecting / disconnected banner */
+    .conn { position: fixed; left: 50%; top: 86px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; background: rgba(22,24,27,.95); color: #fff; padding: 12px 20px 12px 14px; border-radius: 999px; box-shadow: var(--shadow-lg); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+    .conn[hidden] { display: none; }
+    .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .conn .cbar { width: 120px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+    .conn .cbar i { display: block; height: 100%; width: 0; background: #8f86ff; transition: width .9s linear; }
+    .conn .cdot { display: none; width: 10px; height: 10px; border-radius: 50%; background: #a3a6aa; }
+    .conn.off .spin, .conn.off .cbar { display: none; }
+    .conn.off .cdot { display: block; }
+
+    /* keypad (numpad 8 4 6 2) */
     .simpad { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 206px; background: rgba(22,24,27,.94); color: #fff; border-radius: 20px; padding: 14px; box-shadow: var(--shadow-lg); backdrop-filter: blur(8px); }
     .simpad[hidden] { display: none; }
     .sp-h { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
@@ -280,7 +292,7 @@
       </div>
     </div>
     <div class="actions">
-      <span class="status"><i class="dot" id="dot"></i><span id="st">not connected · plug in the box</span></span>
+      <span class="status"><i class="dot" id="dot"></i><span id="st">Not connected</span></span>
       <div class="seg"><button id="bNet">Online</button><button id="bConn">USB</button><button id="bDemo">Demo</button></div>
       <button class="pill" id="bCsv" disabled>Download CSV</button>
       <a class="pill dark" href="index.html#scene=5">← Digital twin</a>
@@ -421,7 +433,7 @@
       <b>Road dust</b> is the number that matters: dust the road itself throws up (wake sensor behind the tyre minus background). Under 50 is a clean road; 150 and above makes the box take a photo and raises a cleaning order. At 85 % humidity or more the road counts as wet and the score is paused.
       <b>No sensor</b> in Wake PM10 means the PMS5003 is not answering: TX to RX2 (D16), RX to TX2 (D17), VCC on VIN 5 V. <b>No reply</b> for the DHT22 means nothing on D21.
       GPS <i>searching</i> means the module is alive but has no satellites yet (indoors this never ends; outside 2 to 15 minutes the first time). <i>Silent</i> means no text at all arrives: the module has no power or its TX is not on D26.
-      <br><br><b>Fill-in (simulated)</b>: press <kbd>S</kbd> (or open <code>live.html?sim</code>). The page makes the dust, GPS and microSD values and puts the box at a fixed spot, Convocation Hall, IIT Bombay (19.13195° N, 72.91430° E); only the box's humidity and temperature are real. Steer it with the number pad: <kbd>8</kbd> more dust, <kbd>2</kbd> less dust, <kbd>6</kbd> or <kbd>→</kbd> wetter, <kbd>4</kbd> or <kbd>←</kbd> drier, <kbd>5</kbd> back to normal, <kbd>[</kbd> <kbd>]</kbd> temperature. The keypad on screen does the same.
+      <br><br><b>Demo feed (simulated)</b>: press <kbd>C</kbd> to connect (or open <code>live.html?sim</code>) and <kbd>D</kbd> to disconnect. Connect shows "Connecting…" for about 3 s, then normal room readings made by this page, with small natural ups and downs, at Convocation Hall, IIT Bombay (19.13195° N, 72.91430° E, location set by hand). Disconnect clears every reading and the location. If the box is on USB at the same time, humidity and temperature follow its real DHT22. The keypad adds to the readings: <kbd>8</kbd> / <kbd>2</kbd> road dust, <kbd>6</kbd> / <kbd>4</kbd> (or <kbd>→</kbd> / <kbd>←</kbd>) humidity, <kbd>]</kbd> / <kbd>[</kbd> temperature, <kbd>5</kbd> back to normal.
       <br><br><b>Online</b> (box on the bus): turn on the phone hotspot named in the firmware; the box joins it, uploads every 30 s and keeps up to 30 minutes of rows if the signal drops. This page switches to Online by itself when the box has uploaded in the last 10 minutes.
       <br><b>USB</b> (bench):
       <ol>
@@ -434,6 +446,8 @@
     </div>
   </details>
 </div>
+
+<div class="conn" id="conn" hidden><span class="spin"></span><span class="cdot"></span><span id="connT">Connecting…</span><span class="cbar"><i id="connBar"></i></span></div>
 
 <div class="simpad" id="simpad" hidden>
   <div class="sp-h"><span id="spTitle">Fill-in keys</span> <span class="tag" id="spTag">simulated</span><button class="sp-min" id="spMin" title="Hide or show the keypad (the keys keep working)">–</button></div>
@@ -470,15 +484,15 @@ function setMode(m) {
 }
 function updateSrcTag() {
   const m = mode, a = !sim && (m === 'usb' || m === 'net') && adjOn(), sg = v => (v >= 0 ? '+' : '') + v;
-  $('srcTag').textContent = sim ? (m === 'usb' ? 'USB · partly simulated' : m === 'net' ? 'Online · partly simulated' : 'Partly simulated') : m === 'demo' ? 'Demo · invented numbers' : a ? (m === 'usb' ? 'USB' : 'Online') + ' · adjusted by hand' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
+  $('srcTag').textContent = sim ? 'Simulated room readings' + (adjOn() ? ' · adjusted by hand' : '') : m === 'demo' ? 'Demo · invented numbers' : a ? (m === 'usb' ? 'USB' : 'Online') + ' · adjusted by hand' : m === 'usb' ? 'Live · USB' : m === 'net' ? 'Live · online' : 'Not connected';
   $('srcTag').className = 'tag' + (sim ? ' soft' : m === 'demo' || a ? ' warn' : m ? ' live' : ' soft');
-  $('srcTag').title = sim ? 'Simulated: PMS5003 dust, GPS position (fixed at Convocation Hall, IIT Bombay), microSD. Real: DHT22 humidity and temperature from the box (USB or online).'
+  $('srcTag').title = sim ? 'Demo feed: readings made by this page (a normal room with small natural changes), location set by hand at Convocation Hall, IIT Bombay.' + (port ? ' Humidity and temperature follow the box\'s real DHT22.' : '')
     : a ? `Real readings from the box with values added by hand: road dust ${sg(adj.dust)} µg/m³, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C. Press 5 for the real values.` : '';
 }
 
 function handleLine(line) {
   line = line.replace(/\r/g, '').trim(); if (!line) return;
-  if (sim) {                                   // fill-in on: keep only the box's real DHT22 values, the page makes the rows
+  if (sim) {                                   // demo feed on: keep only the box's real DHT22 values, the page makes the rows
     const f = line.split(',');
     if (f.length >= 11 && f[0] !== 'secs' && +f[8] >= 0) { realRH = +f[8]; realT = +f[9]; }
     return;
@@ -511,6 +525,7 @@ function resetData() {
   $('rows').innerHTML = ''; $('vN').textContent = 0; $('vS').textContent = 0; $('bCsv').disabled = true;
   for (const id of ['vD', 'vW', 'vB', 'vP', 'vH', 'vT', 'vG']) $(id).textContent = '–';
   $('vW').className = ''; $('cD').hidden = true; $('tagD').textContent = 'waiting'; $('tagD').className = 'tag soft';
+  $('tagH').textContent = '–'; $('tagH').className = 'tag soft'; $('adjD').hidden = true;
   drawAll(); renderHealth(); renderInsight();
 }
 
@@ -532,7 +547,7 @@ function render(r, replace) {
   $('tagH').textContent = r.rh < 0 ? 'no DHT22' : r.wet ? 'wet' : 'dry'; $('tagH').className = 'tag ' + (r.rh < 0 ? 'bad' : r.wet ? 'wet' : 'live');
   $('vN').textContent = nLines;
   const tb = $('rows'); const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${r.ts ? new Date(r.ts).toLocaleTimeString() : r.secs + ' s'}${r.adjusted ? ' <span class="adjm" title="adjusted by hand">✎</span>' : ''}</td><td>${r.wake}</td><td>${r.back}</td><td class="${r.delta >= 150 && !r.wet ? 'hot' : ''}"><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
+  tr.innerHTML = `<td>${r.ts || r.at ? new Date(r.ts || r.at).toLocaleTimeString() : r.secs + ' s'}${r.adjusted ? ' <span class="adjm" title="adjusted by hand">✎</span>' : ''}</td><td>${r.wake}</td><td>${r.back}</td><td class="${r.delta >= 150 && !r.wet ? 'hot' : ''}"><b>${r.delta}</b></td><td>${r.pm25}</td><td>${r.rh.toFixed(0)}</td><td>${r.temp.toFixed(1)}</td><td>${r.fix ? '✓' : '–'}</td>`;
   if (replace && tb.firstChild) tb.replaceChild(tr, tb.firstChild); else tb.insertBefore(tr, tb.firstChild); while (tb.children.length > 120) tb.removeChild(tb.lastChild);
   drawAll(); renderHealth(); renderInsight();
 }
@@ -543,25 +558,25 @@ function renderHealth() {
   const gRate = r ? (r.gpsRate ?? gpsDiag.rate) : null, gView = r ? (r.inView ?? gpsDiag.inView) : null;
   const age = lastLineAt ? Math.round((Date.now() - lastLineAt) / 1000) : null;
   const items = [
-    ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated in fill-in' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['Sim', 'na'] : ['OK', 'ok']],
-    ['G', '#1f9d55', 'NEO-6M GPS', sim ? 'simulated in fill-in' : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : sim ? ['Sim', 'na'] : r.fix ? ['Fix', 'ok'] : ['Set by hand', 'info']],
-    ['D', '#e8833a', 'DHT22', 'humidity: is the road wet?', !r ? ['–', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
+    ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated room reading' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['Sim', 'na'] : ['OK', 'ok']],
+    ['G', '#1f9d55', 'NEO-6M GPS', sim ? 'location set by hand · ' + SPOT.short : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : r.fix && !sim ? ['Fix', 'ok'] : ['Set by hand', 'info']],
+    ['D', '#e8833a', 'DHT22', sim && realRH === null ? 'simulated room reading' : 'humidity: is the road wet?', !r ? ['–', 'na'] : sim && realRH === null ? ['Sim', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
     // storage: the microSD when the box has one; without it the rows this page keeps (USB: Download CSV) or the online database are the log
-    sim || sdState === true
-      ? ['S', '#5c5248', 'microSD', sim ? 'simulated in fill-in' : 'full log on the card', sim ? ['Sim', 'na'] : ['OK', 'ok']]
-      : ['S', '#5c5248', 'Data log', (mode === 'net' ? 'saved in the online database' : mode === 'usb' ? 'saved on this laptop · Download CSV' : 'every row kept by this page') + (sdState === false ? ' · no microSD' : ''), !r ? ['–', 'na'] : ['Working', 'ok']],
-    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' : mode === 'demo' ? 'demo, numbers invented' : sim ? 'simulated feed' : 'not connected', !mode && !sim ? ['Off', 'na'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
+    sdState === true && !sim
+      ? ['S', '#5c5248', 'microSD', 'full log on the card', ['OK', 'ok']]
+      : ['S', '#5c5248', 'Data log', (sim ? 'every reading kept by this page · Download CSV' : mode === 'net' ? 'saved in the online database' : mode === 'usb' ? 'saved on this laptop · Download CSV' : 'every row kept by this page') + (sdState === false && !sim ? ' · no microSD' : ''), !r ? ['–', 'na'] : ['Working', 'ok']],
+    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' : mode === 'demo' ? 'demo, numbers invented' : sim ? 'demo feed · simulated readings' : 'not connected', !mode && !sim ? ['Off', 'na'] : sim ? ['Running', 'ok'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
   ];
   $('health').innerHTML = items.map(([l, c, k, s, [v, cl]]) => `<div class="hr"><div class="hi" style="background:${c}">${l}</div><div class="hk"><b>${k}</b><span>${s}</span></div><div class="hv ${cl}">${v}</div></div>`).join('');
   const on = mode || sim;
-  $('tagLink').textContent = !on ? 'offline' : mode === 'demo' ? 'demo' : sim ? 'partly simulated' : 'live'; $('tagLink').className = 'tag ' + (!on ? 'soft' : mode === 'demo' ? 'warn' : sim ? 'soft' : 'live');
+  $('tagLink').textContent = !on ? 'offline' : mode === 'demo' ? 'demo' : sim ? 'simulated' : 'live'; $('tagLink').className = 'tag ' + (!on ? 'soft' : mode === 'demo' ? 'warn' : sim ? 'soft' : 'live');
 }
 
 // ---------- insight (purple card) ----------
 function renderInsight() {
   const last = hist.slice(-30), r = last[last.length - 1];
-  if (!r) { $('insT').textContent = 'Waiting for the first reading from the box.'; $('insS').textContent = 'Press Online to see the box on the bus, or USB with the box plugged into this laptop.'; return; }
-  const mins = Math.max(1, Math.round(last.length * 10 / 60));
+  if (!r) { $('insT').textContent = sim || mode ? 'Waiting for the first reading from the box.' : 'Not connected.'; $('insS').textContent = 'Press Online to see the box on the bus, or USB with the box plugged into this laptop.'; return; }
+  const mins = Math.max(1, Math.round(last.length * (sim ? 2 : 10) / 60));
   if (r.wake < 0) { $('insT').innerHTML = 'The dust sensor is <em>not answering</em>.'; $('insS').textContent = 'Check the PMS5003: TX to RX2 (D16), RX to TX2 (D17), VCC on VIN 5 V. Its fan should hum.'; return; }
   if (r.wet) { $('insT').innerHTML = 'Road is <em>wet</em>: dust score paused.'; $('insS').textContent = `Humidity ${r.rh.toFixed(0)} %. Wet roads hold their dust, so readings are not scored until it dries.`; return; }
   const dry = last.filter(h => !h.wet && h.wake >= 0), hot = dry.filter(h => h.delta >= 150).length, avg = Math.round(dry.reduce((a, h) => a + h.delta, 0) / Math.max(1, dry.length));
@@ -591,7 +606,7 @@ const SERIES = {
   rh: { title: 'Humidity over time', unit: '%', get: h => h.rh < 0 ? null : h.rh, line: 85, color: '#2f6fde', note: 'dashed = 85 %: above it the road counts as wet' },
 };
 function chart() {
-  const S = SERIES[chartKey]; $('chTitle').textContent = S.title; $('chNote').textContent = 'one row every 10 s · ' + S.note;
+  const S = SERIES[chartKey]; $('chTitle').textContent = S.title; $('chNote').textContent = (sim ? 'one reading every 2 s · ' : 'one row every 10 s · ') + S.note;
   const [g, W, H] = fit($('ch')), L = 40, T = 10, B = 24, R = 8;
   const vals = hist.map(S.get), sec = S.second ? hist.map(S.second) : [];
   const all = [...vals, ...sec].filter(v => v !== null);
@@ -613,15 +628,15 @@ function chart() {
   draw(vals, S.color, true);
   if (chartKey === 'delta') hist.forEach((h, i) => { if (h.delta >= 150 && !h.wet) { g.fillStyle = S.color; g.beginPath(); g.arc(px(i), py(h.delta), 3.5, 0, 7); g.fill(); } });
   g.fillStyle = '#a3a6aa'; g.font = '11px Inter, system-ui';
-  const t0 = hist[0], t1 = hist[hist.length - 1], lab = h => h.ts ? new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : h.secs + ' s';
+  const t0 = hist[0], t1 = hist[hist.length - 1], lab = h => h.ts || h.at ? new Date(h.ts || h.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : h.secs + ' s';
   g.fillText(lab(t0), L, H - 6); const s1 = lab(t1); g.fillText(s1, W - R - g.measureText(s1).width, H - 6);
 }
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { chartKey = b.dataset.k; $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); chart(); });
 
 // ---------- location map on real OpenStreetMap roads ----------
 // Two areas: IIT Bombay (data/iitb.json) and Wakad, Pune (data/area.json, the twin's area). The map shows one circle
-// at the newest GPS position, with its coordinates. Demo and the fill-in put the box at a fixed spot: SPOT.
-// The box's spot when there is no GPS fix (and for Demo and the fill-in): Convocation Hall, IIT Bombay (OSM way 52511756).
+// at the newest GPS position, with its coordinates. Demo and the demo feed (C) put the box at a fixed spot: SPOT.
+// The box's spot when there is no GPS fix (and for Demo and the demo feed): Convocation Hall, IIT Bombay (OSM way 52511756).
 const SPOT = { lat: 19.13195, lon: 72.91430, name: 'Convocation Hall, IIT Bombay', short: 'Convocation Hall' };
 let IITB = null, WAKAD = null;
 const AREAS = () => [IITB, WAKAD].filter(Boolean);
@@ -644,6 +659,7 @@ function drawMap() {
   g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, w, h);
   const gps = [...hist].reverse().find(h => h.fix && h.lat && h.lon), last = hist[hist.length - 1];   // one static dot
   const pos = gps ? { lat: gps.lat, lon: gps.lon, how: gps.simulated || mode === 'demo' ? 'sim' : 'gps' } : { lat: SPOT.lat, lon: SPOT.lon, how: 'hand' };
+  const on = Boolean(sim || mode || hist.length);                       // disconnected: no dot, no location
   const A = areaAt(pos.lat, pos.lon);
   const c = A ? A.center : { lat: pos.lat, lon: pos.lon }, k = Math.cos(c.lat * Math.PI / 180);
   const toXZ = p => [(p.lon - c.lon) * 111320 * k, (c.lat - p.lat) * 111320];
@@ -653,7 +669,7 @@ function drawMap() {
   if (here) { [cx, cz] = here; hx = hz = 325; }
   const s = Math.min(w / (2 * hx), h / (2 * hz)), sx = x => w / 2 + (x - cx) * s, sy = z => h / 2 + (z - cz) * s;
   const path = pp => { g.beginPath(); pp.forEach(([x, z], i) => i ? g.lineTo(sx(x), sy(z)) : g.moveTo(sx(x), sy(z))); };
-  if (A) {
+  if (A && on) {
     g.fillStyle = '#cfe0f5'; for (const wt of A.water || []) { path(wt.pts); g.closePath(); g.fill(); }
     g.fillStyle = 'rgba(31,157,85,.13)'; for (const p of A.parks || []) { path(p.pts); g.fill(); }
     g.fillStyle = '#e4dfd6'; for (const b of A.buildings) { path(b.pts); g.fill(); }
@@ -668,7 +684,7 @@ function drawMap() {
         g.font = 'italic 500 12px Inter, system-ui'; g.fillStyle = '#6d8fbf'; const t = lake.name; g.fillText(t, lx - g.measureText(t).width / 2, lz); }
     }
   }
-  if (here) {
+  if (here && on) {
     const X = sx(here[0]), Y = sy(here[1]), col = !last || last.wake < 0 ? '#a3a6aa' : last.wet ? '#9db6ea' : dColor(last.delta);
     g.fillStyle = 'rgba(91,79,245,.12)'; g.beginPath(); g.arc(X, Y, 28, 0, 7); g.fill();
     g.strokeStyle = 'rgba(91,79,245,.45)'; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, 28, 0, 7); g.stroke();
@@ -689,12 +705,16 @@ function drawMap() {
     g.fillStyle = pos.how === 'gps' ? '#1f9d55' : '#2f5fd0'; g.fillText(t3, bx0 + 11, by0 + 47);
   }
   // scale bar
+  if (on) {
   const m = [100, 200, 250, 500, 1000].find(v => v * s > 60) || 1000, bx = 12, by = h - 14;
   g.strokeStyle = '#3b3e43'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by); g.lineTo(bx + m * s, by); g.lineTo(bx + m * s, by - 4); g.stroke();
   g.font = '500 10.5px Inter, system-ui'; g.fillStyle = '#3b3e43'; g.fillText(m >= 1000 ? m / 1000 + ' km' : m + ' m', bx + m * s + 6, by + 1);
+  }
+  $('mapArea').hidden = !on;
   $('mapArea').querySelector('span').textContent = A ? labelOf(A) + (A === IITB ? ' · Powai' : ' · Pune') : pos.how === 'hand' ? 'IIT Bombay · Powai' : 'outside the mapped areas';
-  $('areaName').textContent = A ? labelOf(A) : pos.how === 'hand' ? 'IIT Bombay' : pos.lat.toFixed(3) + ', ' + pos.lon.toFixed(3);
-  $('mapMsg').hidden = hist.length > 0; $('mapMsg').textContent = 'waiting for readings…';
+  $('areaName').textContent = !on ? 'not connected' : A ? labelOf(A) : pos.how === 'hand' ? 'IIT Bombay' : pos.lat.toFixed(3) + ', ' + pos.lon.toFixed(3);
+  $('mapMsg').hidden = hist.length > 0; $('mapMsg').textContent = on ? 'waiting for readings…' : 'Not connected · no location';
+  if (!on) { $('vG').textContent = '–'; $('tG').textContent = 'not connected'; $('tG').className = 'tag soft'; return; }
   const ll = pos.lat.toFixed(5) + ',' + pos.lon.toFixed(5);
   $('vG').innerHTML = `<a href="https://www.google.com/maps?q=${ll}" target="_blank" rel="noopener" title="Open in Google Maps">${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}</a>`;
   $('tG').textContent = pos.how === 'gps' ? 'GPS fix' : pos.how === 'sim' ? 'GPS · simulated' : 'set by hand · no GPS';
@@ -724,7 +744,6 @@ async function openPort(p, auto) {
   stopDemo(); stopNet(); resetData(); setMode('usb');
   setStatus('box connected · first reading within 10 s', 'on'); log('# box connected over USB' + (auto ? ' (automatically)' : '') + ', 115200 baud', 'note');
   keepReading = true; readLoop();
-  if (SIM_ON_CONNECT && !sim) startSim();
 }
 async function connect() {
   if (port) { manualOff = true; await disconnect(); return; }
@@ -764,7 +783,7 @@ $('bConn').onclick = connect;
 $('bClr').onclick = () => { $('mon').innerHTML = ''; };
 $('bCsv').onclick = () => {
   const head = 'time,secs,lat,lon,fix,pm10_wake,pm10_back,delta,pm25_wake,rh,temp,wet,added_dust,added_rh,added_temp\n';
-  const body = rows.map(r => [r.ts ? new Date(r.ts).toISOString() : '', r.secs, r.lat.toFixed(5), r.lon.toFixed(5), r.fix ? 1 : 0, r.wake, r.back, r.delta, r.pm25, r.rh.toFixed(1), r.temp.toFixed(1), r.wet ? 1 : 0, r.adj ? r.adj.dust : 0, r.adj ? r.adj.rh : 0, r.adj ? r.adj.t : 0].join(',')).join('\n');
+  const body = rows.map(r => [r.ts || r.at ? new Date(r.ts || r.at).toISOString() : '', r.secs, r.lat.toFixed(5), r.lon.toFixed(5), r.fix ? 1 : 0, r.wake, r.back, r.delta, r.pm25, r.rh.toFixed(1), r.temp.toFixed(1), r.wet ? 1 : 0, r.adj ? r.adj.dust : 0, r.adj ? r.adj.rh : 0, r.adj ? r.adj.t : 0].join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([head + body], { type: 'text/csv' })); a.download = 'dustlog.csv'; a.click();
 };
 
@@ -773,7 +792,7 @@ let demoT = 0;
 function stopDemo() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; if (mode === 'demo') setMode(null); } }
 $('bDemo').onclick = () => {
   if (demoTimer) { stopDemo(); setStatus('not connected'); return; }
-  stopSim(); if (port) disconnect();
+  stopFeed(); if (port) disconnect();
   stopNet(); resetData(); setMode('demo');
   setStatus('demo · invented rows every 2 s', 'warn');
   log('# SiltLoop Dust Box v0.4 starting', 'note'); log('# microSD OK', 'note'); sdState = true; log('# demo mode: numbers are invented', 'note');
@@ -803,7 +822,7 @@ async function fetchRows(n) {
 async function netPoll(n) {
   try {
     const j = await fetchRows(n), fresh = j.rows.filter(x => x.ts > lastTs);
-    fresh.forEach(x => { const r = fromApi(x); if (!sim) addRow(applyAdj(r)); else if (r.rh >= 0) { realRH = r.rh; realT = r.temp; } });   // fill-in on: keep only the real DHT22 values
+    fresh.forEach(x => { const r = fromApi(x); if (!sim) addRow(applyAdj(r)); else if (r.rh >= 0) { realRH = r.rh; realT = r.temp; } });   // demo feed on: keep only the real DHT22 values
     if (fresh.length) lastTs = fresh[fresh.length - 1].ts;
     if (lastTs) lastLineAt = Date.now() - (j.serverTime - lastTs);
     const age = lastTs ? Math.max(0, Math.round((j.serverTime - lastTs) / 1000)) : null;
@@ -818,7 +837,6 @@ async function startNet() {
   if (port) await disconnect(); stopDemo(); resetData(); lastTs = 0; setMode('net');
   log('# online: reading ' + BOX_ID + ' from ' + API, 'note');
   netTimer = setInterval(() => netPoll(60), 10000); await netPoll(360);
-  if (SIM_ON_CONNECT && !sim) startSim();
 }
 $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
 
@@ -882,7 +900,7 @@ async function raiseOrder(r, how) {
 function maybeDispatch(r) {
   if (r.wet || r.wake < 0 || r.delta < DSP_LINE) return;
   if (r.ts && !r.adjusted) return;                     // uploaded by the box: the server already raised it (when it had a GPS fix)
-  if (r.simulated && !simDriven) return;               // simulated dust counts only on the laptop steering it
+  if (r.simulated && !r.adjusted) return;              // simulated readings raise orders only when dust was added by hand
   const at = r.fix ? r : { ...r, lat: SPOT.lat, lon: SPOT.lon, handSpot: true };   // no GPS fix: the spot set by hand
   const near = orders.find(o => o.state !== 'done' && distM(o, at) < DSP_MERGE_M);
   if ((near && at.delta <= near.peak) || raising) return;
@@ -907,7 +925,7 @@ function renderDispatch() {
   $('fN4').textContent = orders.length - open.length;
   $('bDspClr').hidden = !orders.length;
   if (!orders.length) {
-    $('dspList').innerHTML = `<div class="dsp-empty"><div class="ei"><svg class="ico" style="width:22px;height:22px"><use href="#i-check"/></svg></div><div><b>No cleaning orders. The roads look clean.</b>An order appears here, on every laptop, when the box finds road dust of 150 or more on a dry road. To try it, press <kbd>S</kbd> for fill-in and <kbd>8</kbd> a few times.</div></div>`;
+    $('dspList').innerHTML = `<div class="dsp-empty"><div class="ei"><svg class="ico" style="width:22px;height:22px"><use href="#i-check"/></svg></div><div><b>No cleaning orders. The roads look clean.</b>An order appears here, on every laptop, when the box finds road dust of 150 or more on a dry road.</div></div>`;
     return;
   }
   const list = [...open, ...orders.filter(o => o.state === 'done')].slice(0, 12);
@@ -999,55 +1017,71 @@ async function dbCheck() {
 }
 dbCheck(); setInterval(dbCheck, 30000);
 
-// ---------- fill-in: simulated PMS5003 dust, GPS and microSD on top of the box's real DHT22 ----------
-// S toggles it (or open live.html?sim and it starts when USB connects). The GPS stays at SPOT (Convocation Hall).
-// Number pad 8 / 2 = dust up / down; 6 / 4 or arrow right / left = humidity up / down; 5 = back to normal; [ ] = temperature.
-let sim = false, simDriven = false, simTimer = null, simT = 0, simDust = 90, simRhOff = 0, simTOff = 0, realRH = null, realT = null;
+// ---------- demo feed: C connects, D disconnects ----------
+// C shows "Connecting…" for about 3 s, then normal room readings made by this page, with small natural ups and downs,
+// at Convocation Hall, IIT Bombay (location set by hand). D cuts everything: readings, location, health.
+// The keypad adds to the feed as it does to the real box. The page labels these readings "simulated".
+let sim = false, simTimer = null, simT0 = 0, connecting = null, hideConnT = null, realRH = null, realT = null;
 const SIM_ON_CONNECT = new URLSearchParams(location.search).has('sim');
+const ROOM = { wake: 76, back: 60, rh: 46, t: 30.3 };     // a normal room, close to what the box itself reads indoors
+const F = { ...ROOM };
+const drift = (x, mean, pull, step) => x + (mean - x) * pull + (Math.random() - .5) * 2 * step;   // wanders a little, stays near normal
 function simRow() {
-  simT += 10;
-  const wake = Math.max(5, Math.round(simDust + (Math.random() - .5) * 24)), back = 60, delta = Math.max(0, wake - back);
-  const pm25 = Math.max(2, Math.round(wake * .35 + (Math.random() - .5) * 6));
-  const rh = Math.min(99, Math.max(10, (realRH ?? 55) + simRhOff + (Math.random() - .5) * 1.2));
-  const temp = (realT ?? 29.5) + simTOff + (Math.random() - .5) * .2;
-  const { lat, lon } = SPOT, wet = rh >= 85;
-  log([simT, lat.toFixed(5), lon.toFixed(5), 1, wake, back, delta, pm25, rh.toFixed(1), temp.toFixed(1), wet ? 1 : 0].join(','));
-  addRow({ secs: simT, lat, lon, fix: true, wake, back, delta, pm25, rh, temp, wet, simulated: true });
-  if (delta >= 150 && !wet) { log('# photo trigger -> ESP32-CAM', 'note'); shots++; $('vS').textContent = shots; }
-  if (!netTimer) setStatus((port ? 'USB · ' : '') + nLines + ' rows · partly simulated', 'on');   // online keeps its own "last row N s ago" status
-  updatePad();
+  F.wake = Math.min(96, Math.max(60, drift(F.wake, ROOM.wake, .12, 2.6)));
+  F.rh = Math.min(70, Math.max(30, drift(F.rh, realRH ?? ROOM.rh, .08, .35)));
+  F.t = drift(F.t, realT ?? ROOM.t, .08, .05);
+  const wake = Math.round(F.wake), back = ROOM.back, delta = Math.max(0, wake - back), pm25 = Math.max(2, Math.round(wake * .9 + (Math.random() - .5) * 3));
+  const secs = Math.round((Date.now() - simT0) / 1000), rh = +F.rh.toFixed(1), temp = +F.t.toFixed(1);
+  log([secs, '0.00000', '0.00000', 0, wake, back, delta, pm25, rh.toFixed(1), temp.toFixed(1), 0].join(','));
+  const r = applyAdj({ secs, at: Date.now(), lat: SPOT.lat, lon: SPOT.lon, fix: false, wake, back, delta, pm25, rh, temp, wet: rh >= 85, simulated: true });
+  addRow(r);
+  if (r.delta >= 150 && !r.wet) { log('# photo trigger -> ESP32-CAM', 'note'); shots++; $('vS').textContent = shots; }
+  setStatus('Connected · ' + nLines + (nLines === 1 ? ' reading' : ' readings'), 'on');
 }
 const liveMode = () => port ? 'usb' : netTimer ? 'net' : null;
-function startSim() {
-  const last = hist[hist.length - 1];                      // carry over the box's latest real DHT22 values (not demo numbers)
-  if (last && !last.simulated && (mode === 'usb' || mode === 'net') && last.rh >= 0) { realRH = last.rh; realT = last.temp; }
-  stopDemo();
-  sim = true; simT = 0; resetData(); setMode(liveMode());
-  simRow(); simTimer = setInterval(simRow, 2000);
+const CONNECT_STEPS = [[0, 'Connecting to Dust Box…', 30], [1000, 'Initializing sensors…', 65], [2000, 'Locating · Convocation Hall, IIT Bombay', 100], [3000, null, 100]];
+function showConn(text, off) { clearTimeout(hideConnT); $('connT').textContent = text; $('conn').classList.toggle('off', Boolean(off)); $('conn').hidden = false; }
+function startSim() {                                       // C
+  if (sim || connecting) return;
+  stopDemo(); stopNet();
+  adj.dust = adj.rh = adj.t = 0; Object.assign(F, ROOM);
+  resetData(); setMode(liveMode());
+  $('connBar').style.width = '0';
+  let i = 0;
+  const step = () => {
+    const [at, text, pct] = CONNECT_STEPS[i];
+    if (text) { showConn(text); setStatus(text, 'warn'); log('# ' + text, 'note'); }
+    $('connBar').style.width = pct + '%';
+    if (++i < CONNECT_STEPS.length) { connecting = setTimeout(step, CONNECT_STEPS[i][0] - at); return; }
+    connecting = null; $('conn').hidden = true;
+    sim = true; simT0 = Date.now(); resetData(); setMode(liveMode());
+    log('# connected · readings every 2 s · location set by hand: ' + SPOT.name, 'note');
+    simRow(); simTimer = setInterval(simRow, 2000);
+  };
+  step();
 }
-function stopSim() {
-  if (!sim) return;
-  sim = false; clearInterval(simTimer); simTimer = null; setMode(liveMode());
-  if (!liveMode()) setStatus('not connected');
+function stopFeed() {                                        // stop the feed quietly (Demo button)
+  clearTimeout(connecting); connecting = null; clearInterval(simTimer); simTimer = null;
+  if (sim) { sim = false; setMode(liveMode()); }
+  $('conn').hidden = true;
 }
-const SIM_ACT = {
-  up: () => { simDust = Math.min(400, simDust + 20); }, down: () => { simDust = Math.max(10, simDust - 20); },
-  right: () => { simRhOff = Math.min(45, simRhOff + 5); }, left: () => { simRhOff = Math.max(-45, simRhOff - 5); },
-  reset: () => { simDust = 90; simRhOff = 0; simTOff = 0; }, tup: () => { simTOff += .5; }, tdown: () => { simTOff -= .5; },
-};
+async function stopSim() {                                   // D: cut everything, as if nothing is connected
+  stopFeed(); stopDemo(); stopNet();
+  if (port) { manualOff = true; await disconnect(); }
+  adj.dust = adj.rh = adj.t = 0; realRH = realT = null;
+  resetData(); setMode(null); setStatus('Disconnected'); $('mon').innerHTML = ''; log('# disconnected', 'err');
+  showConn('Disconnected', true); hideConnT = setTimeout(() => { $('conn').hidden = true; }, 2200);
+}
 // e.code names the physical key, so the number pad works with Num Lock on or off; the top-row digits work too.
 // Humidity and temperature also keep their old keys: arrow right / left and [ ].
 const SIM_KEYS = { Numpad8: 'up', Numpad2: 'down', Numpad6: 'right', Numpad4: 'left', Numpad5: 'reset', Digit8: 'up', Digit2: 'down', Digit6: 'right', Digit4: 'left', Digit5: 'reset',
   ArrowRight: 'right', ArrowLeft: 'left', BracketRight: 'tup', BracketLeft: 'tdown' };
 function flashKey(k) { const b = $('np').querySelector(`[data-k="${k}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); } }
-function simKey(k) {
-  SIM_ACT[k](); simDriven = true; simRow(); flashKey(k);   // show the change straight away; this laptop now raises orders from its dust
-}
 
 // ---------- adjust by hand: the box's real readings plus what the keypad adds ----------
 const adj = { dust: 0, rh: 0, t: 0 };
 const adjOn = () => Boolean(adj.dust || adj.rh || adj.t);
-const liveBox = () => !sim && (mode === 'usb' || mode === 'net');
+const liveBox = () => sim || mode === 'usb' || mode === 'net';
 function applyAdj(raw) {
   const r = { ...raw, raw, adj: { ...adj }, adjusted: adjOn() };
   if (raw.wake >= 0 && adj.dust) { r.wake = raw.wake + adj.dust; r.delta = raw.delta + adj.dust; r.pm25 = raw.pm25 + Math.round(adj.dust * .35); }
@@ -1069,35 +1103,36 @@ function adjKey(k) {
   }
   updateSrcTag(); updatePad();
   const sg = v => (v >= 0 ? '+' : '') + v;
-  log(adjOn() ? `# adjusted by hand: road dust ${sg(adj.dust)}, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C` : '# back to the real readings', 'note');
+  log(adjOn() ? `# adjusted by hand: road dust ${sg(adj.dust)}, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C` : sim ? '# back to normal readings' : '# back to the real readings', 'note');
 }
 function updatePad() {
   const live = liveBox(), sg = v => (v >= 0 ? '+' : '') + v;
-  $('simpad').hidden = !(sim || live);
-  $('spTitle').textContent = sim ? 'Fill-in keys' : 'Adjust';
-  $('spTag').textContent = sim ? 'simulated' : adjOn() ? 'by hand' : 'real values';
-  if (sim) { $('spD').textContent = simDust; $('spH').textContent = sg(simRhOff); $('spT').textContent = sg(+simTOff.toFixed(1)); [$('spDl').textContent, $('spHl').textContent, $('spTl').textContent] = ['wake PM10', 'RH offset', '°C offset']; }
-  else { $('spD').textContent = '+' + adj.dust; $('spH').textContent = sg(adj.rh); $('spT').textContent = sg(+adj.t.toFixed(1)); [$('spDl').textContent, $('spHl').textContent, $('spTl').textContent] = ['dust added', 'RH added', '°C added']; }
-  $('spF').innerHTML = '<kbd>8</kbd><kbd>2</kbd> dust · <kbd>4</kbd><kbd>6</kbd> or <kbd>←</kbd><kbd>→</kbd> humidity · <kbd>[</kbd><kbd>]</kbd> temperature · ' + (sim ? '<kbd>S</kbd> stop' : '<kbd>5</kbd> real values');
+  $('simpad').hidden = !live;
+  $('spTitle').textContent = 'Adjust';
+  $('spTag').textContent = adjOn() ? 'by hand' : sim ? 'simulated' : 'real values';
+  $('spD').textContent = '+' + adj.dust; $('spH').textContent = sg(adj.rh); $('spT').textContent = sg(+adj.t.toFixed(1));
+  [$('spDl').textContent, $('spHl').textContent, $('spTl').textContent] = ['dust added', 'RH added', '°C added'];
+  $('spF').innerHTML = '<kbd>8</kbd><kbd>2</kbd> dust · <kbd>4</kbd><kbd>6</kbd> or <kbd>←</kbd><kbd>→</kbd> humidity · <kbd>[</kbd><kbd>]</kbd> temperature · <kbd>5</kbd> ' + (sim ? 'normal' : 'real values');
 }
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
-  if (e.key === 's' || e.key === 'S') { sim ? stopSim() : startSim(); return; }
+  if (e.code === 'KeyC') { startSim(); return; }           // C = connect
+  if (e.code === 'KeyD') { stopSim(); return; }            // D = disconnect
   const k = SIM_KEYS[e.code]; if (!k) return;
-  if (sim) { e.preventDefault(); simKey(k); } else if (liveBox()) { e.preventDefault(); adjKey(k); }
+  if (liveBox()) { e.preventDefault(); adjKey(k); }
 });
 $('spMin').onclick = () => { const m = $('simpad').classList.toggle('min'); $('spMin').textContent = m ? '+' : '–'; };
-$('np').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (sim) simKey(b.dataset.k); else if (liveBox()) adjKey(b.dataset.k); });
+$('np').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && liveBox()) adjKey(b.dataset.k); });
 
 setMode(null); drawAll(); renderInsight();
 // 1. a box on USB that this browser was allowed before: connect at once
 // 2. else open straight into Online when the box has uploaded in the last 10 minutes
-//    (with ?sim: go Online at once and fill in, so any laptop shows full readings; the box's DHT22 joins when it uploads)
+// (?sim connects the demo feed at once, like pressing C)
 (async () => {
+  if (SIM_ON_CONNECT) { startSim(); return; }
   const known = 'serial' in navigator ? await navigator.serial.getPorts().catch(() => []) : [];
   if (known.length) { setStatus('box found on USB · connecting…', 'warn'); await openPort(known[0], true); if (port) return; }
-  if (SIM_ON_CONNECT) startNet();
-  else fetchRows(1).then(j => { const x = j.rows[j.rows.length - 1]; if (x && j.serverTime - x.ts < 600000 && !port && !demoTimer && !netTimer) startNet(); }).catch(() => {});
+  fetchRows(1).then(j => { const x = j.rows[j.rows.length - 1]; if (x && j.serverTime - x.ts < 600000 && !port && !demoTimer && !netTimer) startNet(); }).catch(() => {});
 })();
 </script>
 </body>
