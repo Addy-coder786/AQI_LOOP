@@ -331,13 +331,13 @@
         <button class="go">Add account</button>
         <div class="err" id="nuErr"></div>
       </form>
-      <hr>
+      <div id="cpBlock"><hr>
       <h3 style="margin-bottom:10px">Change my password</h3>
       <form id="fPass" autocomplete="off">
         <div class="two"><label>Current password<input id="cpOld" type="password" required autocomplete="current-password"></label><label>New password<input id="cpNew" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label></div>
         <button class="go dark">Change password</button>
         <div class="err" id="cpErr"></div>
-      </form>
+      </form></div>
     </div>
   </section>
 </div>
@@ -741,7 +741,7 @@ new ResizeObserver(() => { drawMap(); drawAll(); renderDetail(); $('tiles').quer
   if (!j.user) { location.replace('login.html?as=admin&next=' + encodeURIComponent(location.pathname)); return; }
   document.body.classList.remove('wait');
   if (j.user.role !== 'admin') { $('wrap').hidden = true; $('gate').hidden = false; $('gateT').textContent = `You are signed in as ${j.user.name} (${j.user.u}), a user account.`; return; }
-  ME = j.user; $('meName').textContent = ME.name; $('meAv').textContent = (ME.name || ME.u).trim()[0].toUpperCase();
+  ME = j.user; $('cpBlock').hidden = Boolean(ME.open); $('meName').textContent = ME.name; $('meAv').textContent = (ME.name || ME.u).trim()[0].toUpperCase();
   fetch('data/iitb.json').then(r => r.json()).then(d => { IITB = d; drawMap(); }).catch(() => {});
   await refresh(); loadUsers();
   setInterval(refresh, 10000);

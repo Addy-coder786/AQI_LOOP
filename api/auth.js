@@ -1,10 +1,10 @@
 // SiltLoop login API. Vercel serverless function, no dependencies. Accounts and sessions: lib/auth.js.
 //
-//   GET  /api/auth                      {user: {u, name, role, boxes} | null, setup: true while no admin exists}
+//   GET  /api/auth                      {user: {u, name, role, boxes} | null, setup: true while no admin exists, setupKey: true when SETUP_KEY is set}
 //   GET  /api/auth?users=1              (admin) every account, without password hashes
 //   POST /api/auth {"action":"login","user":"..","pass":"..","as":"admin"|"user"}    sets the login cookie
 //   POST /api/auth {"action":"logout"}
-//   POST /api/auth {"action":"setup","user":"..","name":"..","pass":"..","code":"<device key of dustbox-1>"}   first admin only
+//   POST /api/auth {"action":"setup","user":"..","name":"..","pass":"..","code":"<SETUP_KEY; anything while it is not set>"}   first admin only
 //   POST /api/auth {"action":"password","old":"..","pass":".."}                       change your own password
 //   (admin) {"action":"user-add","user":"..","name":"..","pass":"..","role":"user"|"admin","boxes":["dustbox-1"]}
 //   (admin) {"action":"user-boxes","user":"..","boxes":[..]}   {"action":"user-pass","user":"..","pass":".."}   {"action":"user-remove","user":".."}
@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
   try {
     const users = await A.loadUsers(), me = await A.whoAmI(req, users);
     if (req.method === 'GET') {
-      const out = { ok: true, user: me, setup: !A.hasAdmin(users) };
+      const out = { ok: true, user: me, open: A.OPEN_LOGIN, setup: !A.OPEN_LOGIN && !A.hasAdmin(users), setupKey: A.setupKeySet() };
       if (me && me.role === 'admin' && url.searchParams.has('users')) out.users = Object.values(users).map(A.pub).sort((a, b) => (a.t || 0) - (b.t || 0));
       return A.send(res, 200, out);
     }
@@ -26,6 +26,12 @@ module.exports = async function handler(req, res) {
     const b = await A.readJson(req);
     if (!b || typeof b !== 'object') return A.send(res, 400, { ok: false, error: 'body must be JSON' });
 
+    if (b.action === 'login' && A.OPEN_LOGIN) {                // open demo sign-in: any name and password (lib/auth.js)
+      const name = A.clean(String(b.user || ''), 40) || 'Guest';
+      const u = name.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 24) || 'guest', role = b.as === 'admin' ? 'admin' : 'user';
+      const boxes = role === 'admin' ? [] : (await A.loadBoxes()).map(x => x.id);
+      return A.send(res, 200, { ok: true, user: await A.startOpenSession(req, res, { u, name, role, boxes }) });
+    }
     if (b.action === 'login') {
       if (await A.tooManyFails(req, b.user)) return A.send(res, 429, { ok: false, error: 'too many wrong tries for this username: wait 15 minutes' });
       const u = A.normUser(b.user), rec = u ? users[u] : null;
@@ -37,9 +43,10 @@ module.exports = async function handler(req, res) {
     if (b.action === 'logout') { await A.endSession(req, res); return A.send(res, 200, { ok: true }); }
 
     if (b.action === 'setup') {
+      if (A.OPEN_LOGIN) return A.send(res, 400, { ok: false, error: 'sign-in is open for now: no setup needed' });
       if (A.hasAdmin(users)) return A.send(res, 403, { ok: false, error: 'an admin already exists: log in instead' });
       if (await A.tooManyFails(req, '#setup')) return A.send(res, 429, { ok: false, error: 'too many wrong tries from here: wait 15 minutes' });
-      if (!A.deviceKeyOK(b.code)) { await A.addFail(req, '#setup'); return A.send(res, 401, { ok: false, error: 'that is not the device key of dustbox-1' }); }
+      if (!A.setupKeyOK(b.code)) { await A.addFail(req, '#setup'); return A.send(res, 401, { ok: false, error: 'wrong setup key' }); }
       const u = A.normUser(b.user), name = A.clean(b.name, 40) || u;
       if (!u) return A.send(res, 400, { ok: false, error: 'username: 3 to 24 letters, digits, dot, dash or underscore' });
       const bad = A.passProblem(b.pass); if (bad) return A.send(res, 400, { ok: false, error: bad });
@@ -50,6 +57,7 @@ module.exports = async function handler(req, res) {
 
     if (!me) return A.send(res, 401, { ok: false, error: 'log in first' });
     if (b.action === 'password') {
+      if (me.open) return A.send(res, 400, { ok: false, error: 'open demo sign-in: there is no password to change yet' });
       const rec = users[me.u];
       if (!A.passOK(rec, b.old)) return A.send(res, 401, { ok: false, error: 'your current password is not right' });
       const bad = A.passProblem(b.pass); if (bad) return A.send(res, 400, { ok: false, error: bad });

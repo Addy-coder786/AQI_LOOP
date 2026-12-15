@@ -120,8 +120,8 @@
           <label>Password <input id="suP" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
           <label>Repeat password<input id="suP2" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
         </div>
-        <label>Device key of dustbox-1 <span class="hint">proves you own this project: DEVICE_KEY in hardware/firmware/dustbox/dustbox.ino</span>
-          <input id="suK" type="password" required autocomplete="off" spellcheck="false"></label>
+        <label>Setup key <span class="hint" id="suKh">no setup key is set yet: type anything</span>
+          <input id="suK" type="password" autocomplete="off" spellcheck="false"></label>
         <button class="go dark" id="suB">Create admin and sign in</button>
         <div class="err" id="suE"></div>
       </form>
@@ -153,12 +153,15 @@ function show() {
   $('tUser').classList.toggle('on', tab === 'user'); $('tAdmin').classList.toggle('on', tab === 'admin');
   const u = state.user, setup = tab === 'admin' && state.setup && !u;
   $('vIn').hidden = !u; $('vLogin').hidden = Boolean(u) || setup; $('vSetup').hidden = !setup;
+  $('suK').required = Boolean(state.setupKey); $('lgP').required = !state.open;
+  $('suKh').textContent = state.setupKey ? 'the SETUP_KEY set in the Vercel project' : 'no setup key is set yet: type anything';
   $('sideT').textContent = tab === 'admin' ? 'Every Dust Box, in one control room.' : 'Road dust, measured on the move.';
   $('sideP').textContent = tab === 'admin' ? 'All boxes on one map, each box on its own, the readings of all boxes together, and who may see what.' : 'Dust Boxes ride on buses, read the dust each tyre throws up and send cleaning crews where the road needs them.';
   $('lgT').textContent = tab === 'admin' ? 'Admin login' : 'User login';
   $('lgL').textContent = tab === 'admin' ? 'The control room: every Dust Box and every account.' : 'See your Dust Box: live readings and cleaning orders.';
   $('lgB').className = 'go' + (tab === 'admin' ? ' dark' : '');
-  $('lgN').innerHTML = tab === 'admin' ? 'Admin accounts only. A user account signs in under <b>User</b>.' : 'No account yet? The admin makes accounts in the control room.';
+  $('lgN').innerHTML = state.open ? 'Sign-in is open for now: <b>any username and password</b> let you in' + (tab === 'admin' ? ' as an admin.' : '.')
+    : tab === 'admin' ? 'Admin accounts only. A user account signs in under <b>User</b>.' : 'No account yet? The admin makes accounts in the control room.';
   if (u) {
     $('inAv').textContent = (u.name || u.u).trim()[0].toUpperCase(); $('inName').textContent = u.name + ' (' + u.u + ')';
     $('inRole').textContent = u.role === 'admin' ? 'Admin · sees every Dust Box' : 'User · ' + (u.boxes.length ? u.boxes.join(', ') : 'no box on this account yet');
