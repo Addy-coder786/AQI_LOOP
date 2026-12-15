@@ -1,6 +1,7 @@
 // SiltLoop Dust Box list. Vercel serverless function, no dependencies. Needs a login (api/auth.js).
 //
-//   GET  /api/boxes      the boxes you may see (admin: all), each with its newest row, rows stored and cleaning orders
+//   GET  /api/boxes      the boxes you may see (admin: all), each with its newest row, rows stored and cleaning orders,
+//                        and demo: {last, rows} when a Dust Box page runs its demo feed (simulated) for the box
 //   POST /api/boxes {"action":"add","name":"Box 2","place":"Main Gate Road","lat":19.12,"lon":72.91}     (admin)
 //        -> {box, key}: the new box's id and device key. The key is shown this once; only its hash is kept.
 //   POST /api/boxes {"action":"remove","id":"dustbox-2"}     (admin) the box, its rows, orders and workers go
@@ -23,8 +24,9 @@ module.exports = async function handler(req, res) {
     if (req.method === 'GET') {
       const mine = boxes.filter(b => A.canSee(me, b.id));
       const out = await Promise.all(mine.map(async b => {
-        const [last, rows, orders] = await Promise.all([readings.store.latest(b.id, 1), readings.store.count(b.id), dispatch.store.load(b.id)]);
-        const x = { ...A.boxPub(b), last: last[last.length - 1] || null, rows, orders: { open: orders.filter(o => o.state !== 'done').length, done: orders.filter(o => o.state === 'done').length } };
+        const [last, rows, orders, dLast, dRows] = await Promise.all([readings.store.latest(b.id, 1), readings.store.count(b.id), dispatch.store.load(b.id),
+          readings.store.latest(b.id, 1, 'demo'), readings.store.count(b.id, 'demo')]);
+        const x = { ...A.boxPub(b), last: last[last.length - 1] || null, rows, demo: dRows ? { last: dLast[dLast.length - 1] || null, rows: dRows } : null, orders: { open: orders.filter(o => o.state !== 'done').length, done: orders.filter(o => o.state === 'done').length } };
         if (me.role === 'admin') x.users = Object.values(users).filter(u => u.role !== 'admin' && (u.boxes || []).includes(b.id)).map(u => u.u);
         return x;
       }));

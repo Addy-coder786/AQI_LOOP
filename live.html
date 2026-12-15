@@ -601,7 +601,7 @@ function renderHealth() {
     sdState === true && !sim
       ? ['S', '#5c5248', 'microSD', 'full log on the card', ['OK', 'ok']]
       : ['S', '#5c5248', 'Data log', (sim ? 'every reading kept by this page · Download CSV' : mode === 'net' ? 'saved in the online database' : mode === 'usb' ? 'saved on this laptop · Download CSV' : 'every row kept by this page') + (sdState === false && !sim ? ' · no microSD' : ''), !r ? ['–', 'na'] : ['Working', 'ok']],
-    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' + (relayState === true ? ' · shared online' : relayState === false ? ' · not shared online: ' + relayErr : '') : mode === 'demo' ? 'demo, numbers invented' : sim ? 'demo feed · simulated readings' : 'not connected', !mode && !sim ? ['Off', 'na'] : sim ? ['Running', 'ok'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
+    ['L', '#2f6fde', 'Link', mode === 'net' ? 'phone hotspot → website' : mode === 'usb' ? 'USB cable' + (relayState === true ? ' · shared online' : relayState === false ? ' · not shared online: ' + relayErr : '') : mode === 'demo' ? 'demo, numbers invented' : sim ? 'demo feed · simulated readings' + (relayState === true ? ' · in the control room' : '') : 'not connected', !mode && !sim ? ['Off', 'na'] : sim ? ['Running', 'ok'] : age === null ? ['Waiting', 'warn'] : ['Live', 'ok']],
   ];
   $('health').innerHTML = items.map(([l, c, k, s, [v, cl]]) => `<div class="hr"><div class="hi" style="background:${c}">${l}</div><div class="hk"><b>${k}</b><span>${s}</span></div><div class="hv ${cl}">${v}</div></div>`).join('');
   const on = mode || sim;
@@ -888,30 +888,41 @@ $('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'
 
 // ---------- USB rows go on to the online database, so the control room (admin.html) and other laptops see them ----------
 // Only the box's own values are stored; anything the keypad added travels next to them as "added" and is shown as "by hand".
-const relayQ = []; let relayBusy = false;
-function relayRow(r) {
+// The demo feed (C) goes to a separate list (feed "demo"), kept an hour at most; the control room labels it "Simulated".
+const relayQ = { usb: [], demo: [] }; let relayBusy = false;
+function relayRow(r, feed = 'usb') {
   if (!ME) return;
-  const x = r.raw || r;
-  relayQ.push({ secs: x.secs, lat: x.lat, lon: x.lon, fix: x.fix ? 1 : 0, wake: x.wake, back: x.back, delta: x.delta, pm25: x.pm25, rh: x.rh, temp: x.temp, wet: x.wet ? 1 : 0,
+  const x = r.raw || r, q = relayQ[feed];
+  q.push({ secs: x.secs, lat: x.lat, lon: x.lon, fix: x.fix ? 1 : 0, wake: x.wake, back: x.back, delta: x.delta, pm25: x.pm25, rh: x.rh, temp: x.temp, wet: x.wet ? 1 : 0,
     ...(r.adjusted ? { added: { dust: r.adj.dust, rh: r.adj.rh, t: r.adj.t } } : {}) });
-  if (relayQ.length > 60) relayQ.splice(0, relayQ.length - 60);
+  if (q.length > 60) q.splice(0, q.length - 60);
   flushRelay();
 }
 async function flushRelay() {
-  if (relayBusy || !relayQ.length) return; relayBusy = true;
-  const batch = relayQ.splice(0, 30);
+  const feed = relayQ.usb.length ? 'usb' : relayQ.demo.length ? 'demo' : null;
+  if (relayBusy || !feed) return; relayBusy = true;
+  const q = relayQ[feed], batch = q.splice(0, 30);
   try {
-    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: BOX_ID, now: batch[batch.length - 1].secs, rows: batch }) });
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: BOX_ID, ...(feed === 'demo' ? { feed } : {}), now: batch[batch.length - 1].secs, rows: batch }) });
     const j = await res.json().catch(() => ({}));
     if (!j.ok) throw new Error(j.error || 'HTTP ' + res.status);
-    if (relayState !== true) log('# USB rows are shared with the online database: the control room sees them', 'note');
+    if (relayState !== true) log(feed === 'demo' ? '# demo feed shown in the control room too, labelled simulated' : '# USB rows are shared with the online database: the control room sees them', 'note');
     relayState = true;
   } catch (e) {
-    relayQ.unshift(...batch); if (relayQ.length > 60) relayQ.splice(0, relayQ.length - 60);
+    q.unshift(...batch); if (q.length > 60) q.splice(0, q.length - 60);
     if (relayState !== false || relayErr !== e.message) log('# could not share rows online: ' + e.message, 'err');
     relayState = false; relayErr = e.message;
   } finally { relayBusy = false; renderHealth(); }
-  if (relayState && relayQ.length) flushRelay();
+  if (relayState && (relayQ.usb.length || relayQ.demo.length)) flushRelay();
+}
+async function clearDemoFeed() {                              // C starts and D ends the demo feed in the control room too
+  relayQ.demo.length = 0;
+  if (!ME) return;
+  for (let i = 0; relayBusy && i < 30; i++) await new Promise(r => setTimeout(r, 100));   // a batch on its way lands first
+  relayBusy = true;
+  try { await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: BOX_ID, feed: 'demo', clear: true, rows: [] }) }); } catch {}
+  finally { relayBusy = false; }
+  flushRelay();
 }
 
 // ---------- cleaning dispatch: dusty spot -> order for a worker on duty, with a WhatsApp message ----------
@@ -1114,7 +1125,7 @@ function simRow() {
   const secs = Math.round((Date.now() - simT0) / 1000), rh = +F.rh.toFixed(1), temp = +F.t.toFixed(1);
   log([secs, '0.00000', '0.00000', 0, wake, back, delta, pm25, rh.toFixed(1), temp.toFixed(1), 0].join(','));
   const r = applyAdj({ secs, at: Date.now(), lat: SPOT.lat, lon: SPOT.lon, fix: false, wake, back, delta, pm25, rh, temp, wet: rh >= 85, simulated: true });
-  addRow(r);
+  addRow(r); relayRow(r, 'demo');
   if (r.delta >= 150 && !r.wet) { log('# photo trigger -> ESP32-CAM', 'note'); shots++; $('vS').textContent = shots; }
   setStatus('Connected · ' + nLines + (nLines === 1 ? ' reading' : ' readings'), 'on');
 }
@@ -1134,7 +1145,7 @@ function startSim() {                                       // C
     $('connBar').style.width = pct + '%';
     if (++i < CONNECT_STEPS.length) { connecting = setTimeout(step, CONNECT_STEPS[i][0] - at); return; }
     connecting = null; $('conn').hidden = true;
-    sim = true; simT0 = Date.now(); resetData(); setMode(liveMode());
+    sim = true; simT0 = Date.now(); resetData(); setMode(liveMode()); relayState = null; clearDemoFeed();
     log('# connected · readings every 2 s · location set by hand: ' + SPOT.name, 'note');
     simRow(); simTimer = setInterval(simRow, 2000);
   };
@@ -1146,7 +1157,7 @@ function stopFeed() {                                        // stop the feed qu
   $('conn').hidden = true;
 }
 async function stopSim() {                                   // D: cut everything, as if nothing is connected
-  stopFeed(); stopDemo(); stopNet();
+  stopFeed(); stopDemo(); stopNet(); clearDemoFeed();
   if (port) { manualOff = true; await disconnect(); }
   adj.dust = adj.rh = adj.t = 0; realRH = realT = null;
   resetData(); setMode(null); setStatus('Disconnected'); $('mon').innerHTML = ''; log('# disconnected', 'err');

@@ -78,6 +78,8 @@
     .slots { display: flex; gap: 4px; margin-top: 10px; }
     .slots i { flex: 1; height: 6px; border-radius: 6px; background: rgba(255,255,255,.14); }
     .slots i.reg { background: rgba(255,255,255,.45); } .slots i.on { background: #4ed38a; }
+    .simt { font-size: 10.5px; font-weight: 600; color: #5c5f66; background: #ecebf3; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+    .dk .main .simt { background: rgba(255,255,255,.14); color: #fff; margin-left: 6px; }
     .hand { font-size: 10.5px; font-weight: 600; color: #b85d1c; background: var(--today-soft); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
 
     /* map + boxes */
@@ -350,7 +352,7 @@ const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'
 const COLORS = ['#5b4ff5', '#e8833a', '#1f9d55', '#2f6fde', '#c2417a', '#8a6d3b'];
 const ORA = '#e8833a', LINE = 150, REPORT_S = 600, LIVE_S = 120;
 let ME = null, BOXES = [], SLOTS = 6, SEL = null, USERS = [], skew = 0, IITB = null, ADDING = false, PICK = null, VIEW = null, DOTS = [];
-const ROWS = {};                                  // box id -> its rows of the last hour, oldest first
+const ROWS = {}, DEMO = {};                        // box id -> its rows of the last hour, oldest first; DEMO: the demo feed (simulated)
 const now = () => Date.now() + skew;
 
 async function api(path, body) {
@@ -366,7 +368,7 @@ function setStatus(t, cls) { $('st').textContent = t; $('dot').className = 'dot'
 function shown(x) {
   if (!x) return null;
   const n = v => (v === null || v === undefined ? -1 : v);
-  const r = { ts: x.ts, lat: x.lat, lon: x.lon, fix: Boolean(x.fix), wake: n(x.wake), back: n(x.back), delta: x.delta ?? 0, pm25: n(x.pm25), rh: n(x.rh), temp: n(x.temp), wet: Boolean(x.wet), src: x.src || 'box', hand: false };
+  const r = { ts: x.ts, lat: x.lat, lon: x.lon, fix: Boolean(x.fix), wake: n(x.wake), back: n(x.back), delta: x.delta ?? 0, pm25: n(x.pm25), rh: n(x.rh), temp: n(x.temp), wet: Boolean(x.wet), src: x.src || 'box', sim: Boolean(x.sim), hand: false };
   const a = x.added;
   if (a) {
     r.hand = Boolean(a.dust || a.rh || a.t);
@@ -376,7 +378,13 @@ function shown(x) {
   }
   return r;
 }
+const fresh = (x, sec) => Boolean(x) && (now() - x.ts) / 1000 < sec;
+// what a box shows: its own readings; while it sends none, the demo feed a Dust Box page runs (key C), labelled "Simulated"
+const feedOf = b => (!fresh(b.last, REPORT_S) && b.demo && fresh(b.demo.last, LIVE_S) ? 'demo' : 'box');
+const lastOf = b => (feedOf(b) === 'demo' ? b.demo.last : b.last);
+const rowsOf = b => (b ? (feedOf(b) === 'demo' ? DEMO[b.id] : ROWS[b.id]) || [] : []);
 function stateOf(b) {
+  if (feedOf(b) === 'demo') return { k: 'live', label: 'Simulated · demo feed', cls: 'soft', sim: true, age: Math.max(0, (now() - b.demo.last.ts) / 1000) };
   const r = b.last; if (!r) return { k: 'none', label: 'No readings yet', cls: 'soft' };
   const age = Math.max(0, (now() - r.ts) / 1000), via = r.src === 'usb' ? 'USB' : 'online';
   if (age < LIVE_S) return { k: 'live', label: 'Live · ' + via, cls: 'live', age };
@@ -385,7 +393,7 @@ function stateOf(b) {
 }
 const reporting = b => ['live', 'quiet'].includes(stateOf(b).k);
 function posOf(b) {
-  const r = b.last;
+  const r = lastOf(b);
   if (r && r.fix && r.lat && r.lon) return { lat: r.lat, lon: r.lon, how: 'gps' };
   if (b.lat !== null && b.lon !== null) return { lat: b.lat, lon: b.lon, how: 'hand' };
   return null;
@@ -405,12 +413,17 @@ function fit(cv) {
 }
 
 // ---------- data ----------
-async function loadRows(b) {
-  if (!b.rows) { ROWS[b.id] = []; return; }
-  const have = ROWS[b.id] || [], lastTs = have.length ? have[have.length - 1].ts : 0;
-  const j = await api('/api/readings?id=' + encodeURIComponent(b.id) + '&n=' + (have.length ? 90 : 400));
+async function loadFeed(id, feed, count, have = []) {
+  if (!count) return [];
+  if (count < have.length) have = [];                    // the list was emptied (demo feed: key D, then C again)
+  const lastTs = have.length ? have[have.length - 1].ts : 0;
+  const j = await api('/api/readings?id=' + encodeURIComponent(id) + (feed ? '&feed=' + feed : '') + '&n=' + (have.length ? 90 : 400));
   const cut = j.serverTime - 3600e3;
-  ROWS[b.id] = have.concat(j.rows.filter(x => x.ts > lastTs)).filter(x => x.ts >= cut).slice(-400);
+  return have.concat(j.rows.filter(x => x.ts > lastTs)).filter(x => x.ts >= cut).slice(feed ? -1800 : -400);
+}
+async function loadRows(b) {
+  ROWS[b.id] = await loadFeed(b.id, '', b.rows, ROWS[b.id]);
+  DEMO[b.id] = b.demo ? await loadFeed(b.id, 'demo', b.demo.rows, DEMO[b.id]) : [];
 }
 let busy = false;
 async function refresh() {
@@ -430,7 +443,7 @@ function renderAll() { renderKpis(); renderTiles(); drawMap(); renderDetail(); d
 
 // ---------- all boxes together ----------
 function renderKpis() {
-  const rep = BOXES.filter(reporting), last = rep.map(b => ({ b, r: shown(b.last) }));
+  const rep = BOXES.filter(reporting), last = rep.map(b => ({ b, r: shown(lastOf(b)) }));
   const dry = last.filter(x => x.r.wake >= 0 && !x.r.wet), hum = last.filter(x => x.r.rh >= 0);
   const empty = Math.max(0, SLOTS - BOXES.length);
   $('kRep').textContent = rep.length; $('kRepOf').textContent = 'of ' + BOXES.length + ' registered';
@@ -449,8 +462,9 @@ function renderKpis() {
   } else { $('kRh').textContent = '–'; $('kT').textContent = '–'; $('kRhNote').textContent = 'average · road wet at 85 %'; }
   $('kRows').textContent = BOXES.reduce((a, b) => a + (b.rows || 0), 0).toLocaleString();
   $('kOpen').textContent = BOXES.reduce((a, b) => a + b.orders.open, 0); $('kDone').textContent = BOXES.reduce((a, b) => a + b.orders.done, 0);
-  const hand = last.some(x => x.r.hand);
-  $('sumNote').innerHTML = (rep.length ? `from the ${rep.length === 1 ? 'one box' : rep.length + ' boxes'} that reported in the last 10 minutes` : 'no box has reported in the last 10 minutes') + (hand ? ' · <span class="hand">includes values added by hand</span>' : '');
+  const hand = last.some(x => x.r.hand), simd = last.some(x => x.r.sim);
+  $('sumNote').innerHTML = (rep.length ? `from the ${rep.length === 1 ? 'one box' : rep.length + ' boxes'} that reported in the last 10 minutes` : 'no box has reported in the last 10 minutes')
+    + (simd ? ' · <span class="simt">includes simulated readings (demo feed)</span>' : '') + (hand ? ' · <span class="hand">includes values added by hand</span>' : '');
 }
 
 // ---------- the box tiles ----------
@@ -470,18 +484,18 @@ function renderTiles() {
       out.push(`<div class="tile empty"><div class="t-h"><b>Box ${i + 1}</b><span class="tag soft">empty slot</span></div><div class="t-e">No hardware yet</div><button class="addb" data-add>+ Add Dust Box</button></div>`);
       continue;
     }
-    const s = stateOf(b), r = shown(b.last), on = reporting(b);
+    const s = stateOf(b), r = shown(lastOf(b)), on = reporting(b);
     const val = !r ? '–' : r.wake < 0 ? 'no sensor' : r.delta;
     out.push(`<button class="tile${b.id === SEL && !ADDING ? ' on' : ''}" data-id="${esc(b.id)}">
       <div class="t-h"><b>${esc(b.name)}</b><span class="tag ${s.cls}">${esc(s.label)}</span></div>
       <div class="t-p">${esc(b.place || 'no place set')} · ${esc(b.id)}</div>
-      <div class="t-v"><i style="background:${dotColor(b, r)}"></i><b class="${r && r.wake < 0 ? 'word' : ''}" style="${on ? '' : 'color:var(--faint)'}">${val}</b><small>${r && r.wake >= 0 ? 'µg/m³ road dust' : !r ? 'waiting for the first reading' : ''}</small>${r && r.hand ? '<span class="hand">by hand</span>' : ''}</div>
+      <div class="t-v"><i style="background:${dotColor(b, r)}"></i><b class="${r && r.wake < 0 ? 'word' : ''}" style="${on ? '' : 'color:var(--faint)'}">${val}</b><small>${r && r.wake >= 0 ? 'µg/m³ road dust' : !r ? 'waiting for the first reading' : ''}</small>${r && r.sim ? '<span class="simt">simulated</span>' : ''}${r && r.hand ? '<span class="hand">by hand</span>' : ''}</div>
       <div class="t-f">${r && r.rh >= 0 ? r.rh.toFixed(0) + ' % · ' + r.temp.toFixed(1) + ' °C · ' : ''}${(b.rows || 0).toLocaleString()} rows · ${b.orders.open} open order${b.orders.open === 1 ? '' : 's'}</div>
       <canvas class="t-sp" data-sp="${esc(b.id)}"></canvas>
     </button>`);
   }
   $('tiles').innerHTML = out.join('');
-  $('tiles').querySelectorAll('[data-sp]').forEach(cv => spark(cv, (ROWS[cv.dataset.sp] || []).slice(-60).map(shown).filter(r => r.wake >= 0).map(r => r.delta), colorOf(cv.dataset.sp)));
+  $('tiles').querySelectorAll('[data-sp]').forEach(cv => spark(cv, rowsOf(BOXES.find(b => b.id === cv.dataset.sp)).slice(-60).map(shown).filter(r => r.wake >= 0).map(r => r.delta), colorOf(cv.dataset.sp)));
   $('boxCount').textContent = `${BOXES.length} registered · ${Math.max(0, SLOTS - BOXES.length)} empty`;
 }
 $('tiles').addEventListener('click', e => {
@@ -527,12 +541,12 @@ function drawMap() {
   }
   DOTS = [];
   for (const { b, p } of placed) {
-    const [x, z] = toXZ(p), X = sx(x), Y = sy(z), r = shown(b.last), sel = b.id === SEL && !ADDING, col = dotColor(b, r);
+    const [x, z] = toXZ(p), X = sx(x), Y = sy(z), r = shown(lastOf(b)), sel = b.id === SEL && !ADDING, col = dotColor(b, r);
     if (reporting(b)) { g.fillStyle = 'rgba(91,79,245,.12)'; g.beginPath(); g.arc(X, Y, sel ? 30 : 22, 0, 7); g.fill(); }
     if (sel) { g.strokeStyle = 'rgba(91,79,245,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, 30, 0, 7); g.stroke(); }
     g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, 12, 0, 7); g.fill();
     g.fillStyle = col; g.beginPath(); g.arc(X, Y, 9, 0, 7); g.fill();
-    const t1 = b.name + (r && reporting(b) && r.wake >= 0 ? ' · ' + r.delta : ''), t2 = b.place || fmtLL(p.lat, p.lon);
+    const t1 = b.name + (r && reporting(b) && r.wake >= 0 ? ' · ' + r.delta : ''), t2 = (r && r.sim && reporting(b) ? 'simulated · ' : '') + (b.place || fmtLL(p.lat, p.lon));
     g.font = '600 12px Inter, system-ui'; const w1 = g.measureText(t1).width; g.font = '500 10.5px Inter, system-ui'; const w2 = g.measureText(t2).width;
     const bw = Math.max(w1, w2) + 20, bh = 38; let bx = X + 20; if (bx + bw > w - 6) bx = X - 20 - bw; const by = Math.max(6, Math.min(h - bh - 6, Y - bh / 2));
     g.save(); g.shadowColor = 'rgba(20,22,26,.16)'; g.shadowBlur = 10; g.shadowOffsetY = 2; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx, by, bw, bh, 9); g.fill(); g.restore();
@@ -569,13 +583,13 @@ $('map').addEventListener('click', e => {
 function renderDetail() {
   const b = BOXES.find(x => x.id === SEL);
   $('detail').hidden = ADDING || !b; if (!b) return;
-  const s = stateOf(b), r = shown(b.last), p = posOf(b), on = reporting(b);
+  const s = stateOf(b), r = shown(lastOf(b)), p = posOf(b), on = reporting(b);
   $('dName').textContent = b.name; $('dId').textContent = b.id; $('dTag').textContent = s.label; $('dTag').className = 'tag ' + s.cls;
   $('dOpen').href = 'live.html?box=' + encodeURIComponent(b.id); $('dRemove').hidden = b.builtIn;
   const v = (x, unit, ok = true) => (r && ok ? x + (unit ? `<small>${unit}</small>` : '') : '–');
   const dTag = !r ? '' : r.wet ? 'wet road' : r.delta >= LINE ? 'dusty' : r.delta >= 50 ? 'some dust' : 'clean';
   $('dKpis').innerHTML = [
-    ['main', 'Road dust' + (r ? ' · ' + dTag : '') + (r && r.hand ? '<i class="hand" style="font-style:normal">by hand</i>' : ''), r && r.wake < 0 ? 'no sensor' : v(r && r.delta, 'µg/m³')],
+    ['main', 'Road dust' + (r ? ' · ' + dTag : '') + (r && r.sim ? '<i class="simt" style="font-style:normal">simulated</i>' : '') + (r && r.hand ? '<i class="hand" style="font-style:normal">by hand</i>' : ''), r && r.wake < 0 ? 'no sensor' : v(r && r.delta, 'µg/m³')],
     ['', 'Wake PM10', r && r.wake < 0 ? 'no sensor' : v(r && r.wake, 'µg/m³')],
     ['', 'Background', r && r.back < 0 ? '–' : v(r && r.back, 'µg/m³')],
     ['', 'PM2.5', v(r && r.pm25, 'µg/m³', r && r.wake >= 0)],
@@ -587,23 +601,24 @@ function renderDetail() {
   $('dInfo').innerHTML = [
     ['Location', `${esc(b.place || '–')}<em>${ll}${p ? ' · ' + (p.how === 'gps' ? 'GPS fix' : 'set by hand, no GPS fix') : ''}</em>`],
     ['Newest reading', r ? `${new Date(r.ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })}<em>${fmtAge(Math.max(0, (now() - r.ts) / 1000))} ago</em>` : 'none yet'],
-    ['Comes in by', !r ? 'nothing yet: the box uploads over a phone hotspot, or a signed-in Dust Box page passes on its USB rows' : r.src === 'usb' ? 'USB cable to a laptop<em>the signed-in Dust Box page passes each row on</em>' : 'phone hotspot<em>the box uploads every 30 s itself</em>'],
-    ['Rows stored', `${(b.rows || 0).toLocaleString()}<em>the newest 24 h are kept</em>`],
+    ['Comes in by', !r ? 'nothing yet: the box uploads over a phone hotspot, or a signed-in Dust Box page passes on its USB rows'
+      : r.sim ? 'demo feed on a Dust Box page<em>simulated readings made by that page (key C), not by the box · key D ends them</em>' : r.src === 'usb' ? 'USB cable to a laptop<em>the signed-in Dust Box page passes each row on</em>' : 'phone hotspot<em>the box uploads every 30 s itself</em>'],
+    ['Rows stored', `${(b.rows || 0).toLocaleString()}<em>the box's own, the newest 24 h kept${b.demo ? ' · plus ' + b.demo.rows.toLocaleString() + ' simulated demo rows, gone an hour after the feed stops' : ''}</em>`],
     ['Cleaning orders', `${b.orders.open} open · ${b.orders.done} done`],
     ['Who may see it', who],
   ].map(([k, val]) => `<div><span>${k}</span><b>${val}</b></div>`).join('');
-  const rows = (ROWS[b.id] || []).map(shown);
+  const rows = rowsOf(b).map(shown);
   lineChart($('dChart'), rows.length ? [{ name: b.name, color: colorOf(b.id), pts: rows.filter(x => x.wake >= 0).map(x => [x.ts, x.delta, x.wet]) }] : [], true);
-  $('dNote').textContent = rows.length ? `${rows.length} reading${rows.length === 1 ? '' : 's'} in the last hour · dashed = order line ${LINE} µg/m³` + (rows.some(x => x.hand) ? ' · includes values added by hand' : '')
+  $('dNote').textContent = rows.length ? `${rows.length} ${r && r.sim ? 'simulated demo-feed ' : ''}reading${rows.length === 1 ? '' : 's'} in the last hour · dashed = order line ${LINE} µg/m³` + (rows.some(x => x.hand) ? ' · includes values added by hand' : '')
     : r ? 'No reading in the last hour; the newest is ' + fmtAge((now() - r.ts) / 1000) + ' old.' : 'No reading from this box yet.';
   const last = rows.slice(-10).reverse();
   $('dTblWrap').hidden = !last.length;
-  $('dRows').innerHTML = last.map(x => `<tr><td>${new Date(x.ts).toLocaleTimeString()}${x.hand ? ' <span class="hand">by hand</span>' : ''}</td><td>${x.wake < 0 ? 'no sensor' : x.wake}</td><td>${x.back < 0 ? '–' : x.back}</td><td class="${x.delta >= LINE && !x.wet ? 'hot' : ''}"><b>${x.delta}</b></td><td>${x.wake < 0 ? '–' : x.pm25}</td><td>${x.rh < 0 ? '–' : x.rh.toFixed(0)}</td><td>${x.rh < 0 ? '–' : x.temp.toFixed(1)}</td><td>${x.fix ? '✓' : '–'}</td><td>${x.src === 'usb' ? 'USB' : 'hotspot'}</td></tr>`).join('');
+  $('dRows').innerHTML = last.map(x => `<tr><td>${new Date(x.ts).toLocaleTimeString()}${x.hand ? ' <span class="hand">by hand</span>' : ''}</td><td>${x.wake < 0 ? 'no sensor' : x.wake}</td><td>${x.back < 0 ? '–' : x.back}</td><td class="${x.delta >= LINE && !x.wet ? 'hot' : ''}"><b>${x.delta}</b></td><td>${x.wake < 0 ? '–' : x.pm25}</td><td>${x.rh < 0 ? '–' : x.rh.toFixed(0)}</td><td>${x.rh < 0 ? '–' : x.temp.toFixed(1)}</td><td>${x.fix ? '✓' : '–'}</td><td>${x.sim ? 'simulated' : x.src === 'usb' ? 'USB' : 'hotspot'}</td></tr>`).join('');
 }
 $('dRemove').onclick = async () => {
   const b = BOXES.find(x => x.id === SEL); if (!b || b.builtIn) return;
   if (!confirm(`Remove ${b.name} (${b.id})? Its readings, cleaning orders and workers are deleted too.`)) return;
-  try { await api('/api/boxes', { action: 'remove', id: b.id }); SEL = null; delete ROWS[b.id]; await refresh(); } catch (e) { alert(e.message); }
+  try { await api('/api/boxes', { action: 'remove', id: b.id }); SEL = null; delete ROWS[b.id]; delete DEMO[b.id]; await refresh(); } catch (e) { alert(e.message); }
 };
 
 // ---------- line chart over the last hour: one line per box ----------
@@ -634,7 +649,7 @@ function lineChart(cv, series, withWet) {
   }
 }
 function drawAll() {
-  const ser = BOXES.map(b => ({ name: b.name, color: colorOf(b.id), pts: (ROWS[b.id] || []).map(shown).filter(x => x.wake >= 0).map(x => [x.ts, x.delta]) })).filter(s => s.pts.length);
+  const ser = BOXES.map(b => ({ name: b.name, color: colorOf(b.id), pts: rowsOf(b).map(shown).filter(x => x.wake >= 0).map(x => [x.ts, x.delta]) })).filter(s => s.pts.length);
   let avg = null;
   if (ser.length >= 2) {                                 // average of the boxes, minute by minute
     const by = new Map();
@@ -732,7 +747,7 @@ $('fPass').addEventListener('submit', async e => {
 // ---------- sign in / out ----------
 async function signOut() { try { await api('/api/auth', { action: 'logout' }); } catch {} location.replace('login.html?as=admin'); }
 $('bOut').onclick = signOut; $('gateOut').onclick = signOut;
-new ResizeObserver(() => { drawMap(); drawAll(); renderDetail(); $('tiles').querySelectorAll('[data-sp]').forEach(cv => spark(cv, (ROWS[cv.dataset.sp] || []).slice(-60).map(shown).filter(r => r.wake >= 0).map(r => r.delta), colorOf(cv.dataset.sp))); }).observe($('wrap'));
+new ResizeObserver(() => { drawMap(); drawAll(); renderDetail(); $('tiles').querySelectorAll('[data-sp]').forEach(cv => spark(cv, rowsOf(BOXES.find(b => b.id === cv.dataset.sp)).slice(-60).map(shown).filter(r => r.wake >= 0).map(r => r.delta), colorOf(cv.dataset.sp))); }).observe($('wrap'));
 
 (async () => {
   let j;
