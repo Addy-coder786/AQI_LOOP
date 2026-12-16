@@ -596,9 +596,9 @@ function renderHealth() {
   const gRate = r ? (r.gpsRate ?? gpsDiag.rate) : null, gView = r ? (r.inView ?? gpsDiag.inView) : null;
   const age = lastLineAt ? Math.round((Date.now() - lastLineAt) / 1000) : null;
   const items = [
-    ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated room reading' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['Sim', 'na'] : ['OK', 'ok']],
+    ['P', '#5b4ff5', 'PMS5003', sim ? 'simulated room reading' : 'dust sensor behind the tyre', !r ? ['–', 'na'] : r.wake < 0 ? ['No reply', 'bad'] : sim ? ['On', 'ok'] : ['OK', 'ok']],
     ['G', '#1f9d55', 'NEO-6M GPS', mode === 'demo' && !sim ? SPOT.name : sim ? 'location set by hand · ' + SPOT.short : !r || r.fix ? 'position for every row' : (gRate !== null && gRate < 100 ? 'no GPS signal' : 'no fix yet' + (gView !== null ? ', ' + gView + ' satellites heard' : '')) + ' · dot at ' + SPOT.short, !r ? ['–', 'na'] : r.fix && !sim && mode !== 'demo' ? ['Fix', 'ok'] : mode === 'demo' && !sim ? ['Pinned', 'info'] : ['Set by hand', 'info']],
-    ['D', '#e8833a', 'DHT22', sim && realRH === null ? 'simulated room reading' : 'humidity: is the road wet?', !r ? ['–', 'na'] : sim && realRH === null ? ['Sim', 'na'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
+    ['D', '#e8833a', 'DHT22', sim && realRH === null ? 'simulated room reading' : 'humidity: is the road wet?', !r ? ['–', 'na'] : sim && realRH === null ? ['On', 'ok'] : r.rh < 0 ? ['No reply', 'bad'] : ['OK', 'ok']],
     // storage: the microSD when the box has one; without it the rows this page keeps (USB: Download CSV) or the online database are the log
     sdState === true && !sim
       ? ['S', '#5c5248', 'microSD', 'full log on the card', ['OK', 'ok']]
