@@ -444,7 +444,7 @@
       <b>No sensor</b> in Wake PM10 means the PMS5003 is not answering: TX to RX2 (D16), RX to TX2 (D17), VCC on VIN 5 V. <b>No reply</b> for the DHT22 means nothing on D21.
       GPS <i>searching</i> means the module is alive but has no satellites yet (indoors this never ends; outside 2 to 15 minutes the first time). <i>Silent</i> means no text at all arrives: the module has no power or its TX is not on D26.
       <br><br><b>Sign-in</b>: this page needs an account (login.html). A user sees the Dust Boxes the admin gave them; the admin sees every box and has the control room (admin.html). With the box on USB, each real reading is also passed on to the online database, so the control room shows it; values added with the keypad go with it, marked "by hand". Demo and demo-feed readings stay on this page.
-      <br><br><b>Demo feed (simulated)</b>: press <kbd>C</kbd> to connect (or open <code>live.html?sim</code>) and <kbd>D</kbd> to disconnect. Connect shows "Connecting…" for about 3 s, then normal room readings made by this page, with small natural ups and downs, at Convocation Hall, IIT Bombay (19.13195° N, 72.91430° E, location set by hand). Disconnect clears every reading and the location. If the box is on USB at the same time, humidity and temperature follow its real DHT22. The keypad adds to the readings: <kbd>8</kbd> / <kbd>2</kbd> road dust, <kbd>6</kbd> / <kbd>4</kbd> (or <kbd>→</kbd> / <kbd>←</kbd>) humidity, <kbd>]</kbd> / <kbd>[</kbd> temperature, <kbd>5</kbd> back to normal.
+      <br><br><b>Demo feed (simulated)</b>: press <kbd>C</kbd> to connect (or open <code>live.html?sim</code>) and <kbd>D</kbd> to disconnect. Connect shows "Connecting…" for about 3 s, then normal room readings made by this page, with small natural ups and downs, at Convocation Hall, IIT Bombay (19.13195° N, 72.91430° E, location set by hand). Disconnect clears every reading and the location. If the box is on USB at the same time, humidity and temperature follow its real DHT22. The keypad adds to the readings: <kbd>8</kbd> / <kbd>2</kbd> road dust, <kbd>6</kbd> / <kbd>4</kbd> (or <kbd>→</kbd> / <kbd>←</kbd>) humidity, <kbd>]</kbd> / <kbd>[</kbd> temperature, <kbd>5</kbd> back to normal. The <b>Demo</b> button works the same way without the Connecting… step: normal readings on a clean road every 2 s that change only when you use the keypad.
       <br><br><b>Online</b> (box on the bus): turn on the phone hotspot named in the firmware; the box joins it, uploads every 30 s and keeps up to 30 minutes of rows if the signal drops. This page switches to Online by itself when the box has uploaded in the last 10 minutes.
       <br><b>USB</b> (bench):
       <ol>
@@ -826,22 +826,22 @@ $('bCsv').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([head + body], { type: 'text/csv' })); a.download = 'dustlog.csv'; a.click();
 };
 
-// ---------- demo: invented rows every 2 s at the fixed IIT Bombay spot, so the page can be shown without the box ----------
+// ---------- demo: rows every 2 s at the fixed IIT Bombay spot, so the page can be shown without the box ----------
+// Normal room readings on a clean road, with small natural ups and downs; big changes come only from the keypad (8 2 4 6 [ ] 5).
 let demoT = 0;
-function stopDemo() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; if (mode === 'demo') setMode(null); } }
+function stopDemo() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; adj.dust = adj.rh = adj.t = 0; if (mode === 'demo') setMode(null); } }
 $('bDemo').onclick = () => {
   if (demoTimer) { stopDemo(); setStatus('not connected'); return; }
   stopFeed(); if (port) disconnect();
+  adj.dust = adj.rh = adj.t = 0; realRH = realT = null; Object.assign(F, ROOM);
   stopNet(); resetData(); setMode('demo');
   setStatus('running · a new row every 2 s', 'warn');
   log('# SiltLoop Dust Box v0.4 starting', 'note'); log('# microSD OK', 'note'); sdState = true;
   demoTimer = setInterval(() => {
-    demoT += 10; const phase = (demoT / 10) % 40;
-    const wake = phase < 12 ? 70 + Math.random() * 30 : phase < 24 ? 250 + Math.random() * 120 : 90 + Math.random() * 20;
-    const rh = phase >= 30 ? 90 : 55 + Math.random() * 5, back = 60, delta = Math.max(0, Math.round(wake - back));
-    const p = SPOT;
-    handleLine([demoT, p.lat.toFixed(5), p.lon.toFixed(5), 0, Math.round(wake), back, delta, Math.round(wake / 3), rh.toFixed(1), (31 + Math.random()).toFixed(1), rh >= 85 ? 1 : 0].join(','));
-    if (delta >= 150 && rh < 85) handleLine('# photo trigger -> ESP32-CAM');
+    demoT += 10; const x = roomStep();
+    handleLine([demoT, SPOT.lat.toFixed(5), SPOT.lon.toFixed(5), 0, x.wake, x.back, x.delta, x.pm25, x.rh.toFixed(1), x.temp.toFixed(1), 0].join(','));
+    const r = hist[hist.length - 1];                         // the row as shown, with anything the keypad added
+    if (r && r.delta >= 150 && !r.wet) handleLine('# photo trigger -> ESP32-CAM');
   }, 2000);
 };
 
@@ -1121,12 +1121,15 @@ const SIM_ON_CONNECT = new URLSearchParams(location.search).has('sim');
 const ROOM = { wake: 76, back: 60, rh: 46, t: 30.3 };     // a normal room, close to what the box itself reads indoors
 const F = { ...ROOM };
 const drift = (x, mean, pull, step) => x + (mean - x) * pull + (Math.random() - .5) * 2 * step;   // wanders a little, stays near normal
-function simRow() {
+function roomStep() {                                       // one normal room reading on a clean road: small ups and downs, never a big jump
   F.wake = Math.min(96, Math.max(60, drift(F.wake, ROOM.wake, .12, 2.6)));
   F.rh = Math.min(70, Math.max(30, drift(F.rh, realRH ?? ROOM.rh, .08, .35)));
   F.t = drift(F.t, realT ?? ROOM.t, .08, .05);
-  const wake = Math.round(F.wake), back = ROOM.back, delta = Math.max(0, wake - back), pm25 = Math.max(2, Math.round(wake * .9 + (Math.random() - .5) * 3));
-  const secs = Math.round((Date.now() - simT0) / 1000), rh = +F.rh.toFixed(1), temp = +F.t.toFixed(1);
+  const wake = Math.round(F.wake), back = ROOM.back;
+  return { wake, back, delta: Math.max(0, wake - back), pm25: Math.max(2, Math.round(wake * .9 + (Math.random() - .5) * 3)), rh: +F.rh.toFixed(1), temp: +F.t.toFixed(1) };
+}
+function simRow() {
+  const { wake, back, delta, pm25, rh, temp } = roomStep(), secs = Math.round((Date.now() - simT0) / 1000);
   log([secs, '0.00000', '0.00000', 0, wake, back, delta, pm25, rh.toFixed(1), temp.toFixed(1), 0].join(','));
   const r = applyAdj({ secs, at: Date.now(), lat: SPOT.lat, lon: SPOT.lon, fix: false, wake, back, delta, pm25, rh, temp, wet: rh >= 85, simulated: true });
   addRow(r); relayRow(r, 'demo');
@@ -1176,7 +1179,8 @@ function flashKey(k) { const b = $('np').querySelector(`[data-k="${k}"]`); if (b
 // ---------- adjust by hand: the box's real readings plus what the keypad adds ----------
 const adj = { dust: 0, rh: 0, t: 0 };
 const adjOn = () => Boolean(adj.dust || adj.rh || adj.t);
-const liveBox = () => sim || mode === 'usb' || mode === 'net';
+const liveBox = () => sim || mode === 'usb' || mode === 'net' || mode === 'demo';
+const normalBase = () => sim || mode === 'demo';            // readings made by this page: 5 goes back to normal, not to real values
 function applyAdj(raw) {
   const r = { ...raw, raw, adj: { ...adj }, adjusted: adjOn() };
   if (raw.wake >= 0 && adj.dust) { r.wake = raw.wake + adj.dust; r.delta = raw.delta + adj.dust; r.pm25 = raw.pm25 + Math.round(adj.dust * .35); }
@@ -1198,16 +1202,16 @@ function adjKey(k) {
   }
   updateSrcTag(); updatePad();
   const sg = v => (v >= 0 ? '+' : '') + v;
-  log(adjOn() ? `# adjusted by hand: road dust ${sg(adj.dust)}, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C` : sim ? '# back to normal readings' : '# back to the real readings', 'note');
+  log(adjOn() ? `# adjusted by hand: road dust ${sg(adj.dust)}, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C` : normalBase() ? '# back to normal readings' : '# back to the real readings', 'note');
 }
 function updatePad() {
   const live = liveBox(), sg = v => (v >= 0 ? '+' : '') + v;
   $('simpad').hidden = !live;
   $('spTitle').textContent = 'Adjust';
-  $('spTag').textContent = adjOn() ? 'by hand' : sim ? 'simulated' : 'real values';
+  $('spTag').textContent = adjOn() ? 'by hand' : sim ? 'simulated' : mode === 'demo' ? 'normal' : 'real values';
   $('spD').textContent = '+' + adj.dust; $('spH').textContent = sg(adj.rh); $('spT').textContent = sg(+adj.t.toFixed(1));
   [$('spDl').textContent, $('spHl').textContent, $('spTl').textContent] = ['dust added', 'RH added', '°C added'];
-  $('spF').innerHTML = '<kbd>8</kbd><kbd>2</kbd> dust · <kbd>4</kbd><kbd>6</kbd> or <kbd>←</kbd><kbd>→</kbd> humidity · <kbd>[</kbd><kbd>]</kbd> temperature · <kbd>5</kbd> ' + (sim ? 'normal' : 'real values');
+  $('spF').innerHTML = '<kbd>8</kbd><kbd>2</kbd> dust · <kbd>4</kbd><kbd>6</kbd> or <kbd>←</kbd><kbd>→</kbd> humidity · <kbd>[</kbd><kbd>]</kbd> temperature · <kbd>5</kbd> ' + (normalBase() ? 'normal' : 'real values');
 }
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
