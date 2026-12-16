@@ -300,7 +300,7 @@
     </div>
     <div class="actions">
       <span class="status"><i class="dot" id="dot"></i><span id="st">Not connected</span></span>
-      <div class="seg"><button id="bNet">Online</button><button id="bConn">USB</button><button id="bDemo">Demo</button></div>
+      <div class="seg"><button id="bLive" title="USB when the box is plugged into this laptop, otherwise the box online. Press again to disconnect.">Online · USB</button><button id="bDemo">Demo</button></div>
       <button class="pill" id="bCsv" disabled>Download CSV</button>
       <a class="pill" href="index.html#scene=5">← Digital twin</a>
       <a class="pill" id="lnkAdmin" href="admin.html" hidden>Control room</a>
@@ -309,7 +309,7 @@
   </header>
 
   <div class="nosup" id="noBox">No Dust Box is on your account yet. Ask the admin to tick one for you in the control room.</div>
-  <div class="nosup" id="nosup">This browser cannot talk to USB ports. Use <b>Chrome</b> or <b>Edge</b> on a laptop for USB. Online mode works everywhere, including phones.</div>
+  <div class="nosup" id="nosup">This browser cannot talk to USB ports. Use <b>Chrome</b> or <b>Edge</b> on a laptop for USB. <b>Online · USB</b> still shows the box online here, including on phones.</div>
 
   <section class="kpis">
     <div class="card kpi hero">
@@ -364,7 +364,7 @@
   <section class="row3">
     <div class="card insight">
       <div><div class="ih">✦ Insight</div><div class="it" id="insT">Waiting for the first reading from the box.</div></div>
-      <div class="is" id="insS">Press Online to see the box on the bus, or USB with the box plugged into this laptop.</div>
+      <div class="is" id="insS">Press Online · USB: it shows the box on the bus, or the box plugged into this laptop.</div>
     </div>
     <div class="card flex">
       <div class="card-h"><h2>Last rows</h2><span class="tag soft"><span id="vN">0</span> rows · <span id="vS">0</span> photos</span></div>
@@ -445,11 +445,12 @@
       GPS <i>searching</i> means the module is alive but has no satellites yet (indoors this never ends; outside 2 to 15 minutes the first time). <i>Silent</i> means no text at all arrives: the module has no power or its TX is not on D26.
       <br><br><b>Sign-in</b>: this page needs an account (login.html). A user sees the Dust Boxes the admin gave them; the admin sees every box and has the control room (admin.html). With the box on USB, each real reading is also passed on to the online database, so the control room shows it; values added with the keypad go with it, marked "by hand". Demo and demo-feed readings stay on this page.
       <br><br><b>Demo feed (simulated)</b>: press <kbd>C</kbd> to connect (or open <code>live.html?sim</code>) and <kbd>D</kbd> to disconnect. Connect shows "Connecting…" for about 3 s, then normal room readings made by this page, with small natural ups and downs, at Convocation Hall, IIT Bombay (19.13195° N, 72.91430° E, location set by hand). Disconnect clears every reading and the location. If the box is on USB at the same time, humidity and temperature follow its real DHT22. The keypad adds to the readings: <kbd>8</kbd> / <kbd>2</kbd> road dust, <kbd>6</kbd> / <kbd>4</kbd> (or <kbd>→</kbd> / <kbd>←</kbd>) humidity, <kbd>]</kbd> / <kbd>[</kbd> temperature, <kbd>5</kbd> back to normal. The <b>Demo</b> button works the same way without the Connecting… step: normal readings on a clean road every 2 s that change only when you use the keypad.
-      <br><br><b>Online</b> (box on the bus): turn on the phone hotspot named in the firmware; the box joins it, uploads every 30 s and keeps up to 30 minutes of rows if the signal drops. This page switches to Online by itself when the box has uploaded in the last 10 minutes.
+      <br><br><b>Online · USB</b> is one button for both: it uses USB when the box is plugged into this laptop, otherwise the box online (when it uploaded in the last 10 minutes); otherwise it asks for the USB port, and if none is chosen it waits for the box online. Press it again to disconnect.
+      <br><b>Online</b> (box on the bus): turn on the phone hotspot named in the firmware; the box joins it, uploads every 30 s and keeps up to 30 minutes of rows if the signal drops. This page switches to Online by itself when the box has uploaded in the last 10 minutes.
       <br><b>USB</b> (bench):
       <ol>
         <li>Close the Arduino Serial Monitor first. Only one program can hold the COM port.</li>
-        <li>The first time on this laptop: press <b>USB</b> and choose the port named CP210x, CH340 or CH9102. Chrome and Edge remember it: from then on the page connects by itself when it opens and whenever the box is plugged in or switched on.</li>
+        <li>The first time on this laptop: press <b>Online · USB</b> and choose the port named CP210x, CH340 or CH9102. Chrome and Edge remember it: from then on the page connects by itself when it opens and whenever the box is plugged in or switched on.</li>
         <li>The box sends one row every 10 s. If nothing appears for 40 s, press the EN button on the ESP32 once.</li>
       </ol>
       <b>Adjust by hand</b>: with the box connected, the keypad adds to its real readings: <kbd>8</kbd> / <kbd>2</kbd> road dust +20 / −20, <kbd>6</kbd> / <kbd>4</kbd> (or <kbd>→</kbd> / <kbd>←</kbd>) humidity +5 / −5 %, <kbd>[</kbd> <kbd>]</kbd> temperature −0.5 / +0.5 °C, <kbd>5</kbd> back to the real values. While anything is added the page says <i>adjusted by hand</i>, marks the rows with ✎ and writes what was added into the CSV.<br>
@@ -481,7 +482,7 @@ let ME = null, relayState = null, relayErr = '';       // the signed-in account;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ACC = css('--accent') || '#5b4ff5', ORA = css('--today') || '#e8833a';
 
-if (!('serial' in navigator)) { $('nosup').style.display = 'block'; $('bConn').disabled = true; }
+if (!('serial' in navigator)) $('nosup').style.display = 'block';
 
 // ---------- sign-in: this is the user page (login.html). The readings and dispatch APIs answer only a signed-in account ----------
 // A user sees only the boxes the admin gave them; an admin sees every box (and gets a link to the control room).
@@ -512,7 +513,7 @@ function log(s, cls) {
 function setStatus(txt, cls) { $('st').textContent = txt; $('dot').className = 'dot' + (cls ? ' ' + cls : ''); }
 function setMode(m) {
   mode = m;
-  $('bNet').classList.toggle('on', m === 'net'); $('bConn').classList.toggle('on', m === 'usb'); $('bDemo').classList.toggle('on', m === 'demo');
+  $('bLive').classList.toggle('on', m === 'net' || m === 'usb'); $('bDemo').classList.toggle('on', m === 'demo');
   updateSrcTag(); updatePad();
   renderHealth(); drawMap();
 }
@@ -613,7 +614,7 @@ function renderHealth() {
 // ---------- insight (purple card) ----------
 function renderInsight() {
   const last = hist.slice(-30), r = last[last.length - 1];
-  if (!r) { $('insT').textContent = sim || mode ? 'Waiting for the first reading from the box.' : 'Not connected.'; $('insS').textContent = 'Press Online to see the box on the bus, or USB with the box plugged into this laptop.'; return; }
+  if (!r) { $('insT').textContent = sim || mode ? 'Waiting for the first reading from the box.' : 'Not connected.'; $('insS').textContent = 'Press Online · USB: it shows the box on the bus, or the box plugged into this laptop.'; return; }
   const mins = Math.max(1, Math.round(last.length * (sim ? 2 : 10) / 60));
   if (r.wake < 0) { $('insT').innerHTML = 'The dust sensor is <em>not answering</em>.'; $('insS').textContent = 'Check the PMS5003: TX to RX2 (D16), RX to TX2 (D17), VCC on VIN 5 V. Its fan should hum.'; return; }
   if (r.wet) { $('insT').innerHTML = 'Road is <em>wet</em>: dust score paused.'; $('insS').textContent = `Humidity ${r.rh.toFixed(0)} %. Wet roads hold their dust, so readings are not scored until it dries.`; return; }
@@ -769,7 +770,7 @@ new ResizeObserver(() => drawAll()).observe(document.querySelector('.wrap'));
 
 // ---------- USB (Web Serial) ----------
 // After the port is chosen once, Chrome / Edge remember it: the page opens it by itself on load (getPorts)
-// and whenever the box is plugged in or switched on (the "connect" event). Pressing USB while connected stops that.
+// and whenever the box is plugged in or switched on (the "connect" event). Pressing Online · USB while on USB stops that.
 let manualOff = false;
 async function openPort(p, auto) {
   if (port) return;
@@ -784,10 +785,28 @@ async function openPort(p, auto) {
   setStatus('box connected · first reading within 10 s', 'on'); log('# box connected over USB' + (auto ? ' (automatically)' : '') + ', 115200 baud', 'note');
   keepReading = true; readLoop();
 }
+// Online · USB, one button: press again to disconnect. Otherwise
+// 1. a box this laptop already knows is plugged in -> USB
+// 2. else the box uploaded in the last 10 minutes -> online
+// 3. else ask for the USB port (the first time on this laptop); no port chosen -> wait for the box online
+let linking = false;                                        // a press is still choosing USB or online: ignore further presses
 async function connect() {
+  if (linking) return;
   if (port) { manualOff = true; await disconnect(); return; }
+  if (netTimer) { stopNet(); setStatus('not connected'); return; }
+  linking = true;
+  try { await pickLink(); } finally { linking = false; }
+}
+async function pickLink() {
+  const serial = 'serial' in navigator;
+  const known = serial ? await navigator.serial.getPorts().catch(() => []) : [];
+  if (known.length) { setStatus('box found on USB · connecting…', 'warn'); await openPort(known[0], false); if (port) return; }
+  const recent = await fetchRows(1).then(j => { const x = j.rows[j.rows.length - 1]; return Boolean(x && j.serverTime - x.ts < 600000); }).catch(() => false);
+  if (recent || !serial) { startNet(); return; }
+  setStatus('pick the box\'s USB port (CP210x, CH340 or CH9102) · or cancel to wait for the box online', 'warn');
   try { await openPort(await navigator.serial.requestPort(), false); }
-  catch (e) { setStatus(e.name === 'NotFoundError' ? 'no port chosen · press USB and pick CP210x' : 'could not open port: ' + e.message, 'warn'); }
+  catch (e) { if (e.name !== 'NotFoundError') log('# USB: ' + e.message, 'err'); }
+  if (!port) startNet();                                    // no port chosen: show the box online, waiting for its first upload
 }
 async function lostPort() {                                 // unplugged or switched off
   if (!port) return;
@@ -816,9 +835,9 @@ async function readLoop() {
 }
 async function disconnect() {
   keepReading = false; try { if (reader) await reader.cancel(); } catch {} try { if (port) await port.close(); } catch {}
-  port = null; setStatus('not connected · press USB to connect again'); setMode(null); log('# port closed', 'note');
+  port = null; setStatus('not connected · press Online · USB to connect again'); setMode(null); log('# port closed', 'note');
 }
-$('bConn').onclick = connect;
+$('bLive').onclick = connect;
 $('bClr').onclick = () => { $('mon').innerHTML = ''; };
 $('bCsv').onclick = () => {
   const head = 'time,secs,lat,lon,fix,pm10_wake,pm10_back,delta,pm25_wake,rh,temp,wet,added_dust,added_rh,added_temp\n';
@@ -886,9 +905,8 @@ function stopNet() { if (netTimer) { clearInterval(netTimer); netTimer = null; i
 async function startNet() {
   if (port) await disconnect(); stopDemo(); resetData(); lastTs = 0; setMode('net');
   log('# online: reading ' + BOX_ID + ' from ' + API, 'note');
-  netTimer = setInterval(() => netPoll(60), 10000); await netPoll(360);
+  clearInterval(netTimer); netTimer = setInterval(() => netPoll(60), 10000); await netPoll(360);
 }
-$('bNet').onclick = () => { if (netTimer) { stopNet(); setStatus('not connected'); } else startNet(); };
 
 // ---------- USB rows go on to the online database, so the control room (admin.html) and other laptops see them ----------
 // Only the box's own values are stored; anything the keypad added travels next to them as "added" and is shown as "by hand".
@@ -1205,8 +1223,8 @@ function adjKey(k) {
   log(adjOn() ? `# adjusted by hand: road dust ${sg(adj.dust)}, humidity ${sg(adj.rh)} %, temperature ${sg(adj.t)} °C` : normalBase() ? '# back to normal readings' : '# back to the real readings', 'note');
 }
 function updatePad() {
-  const live = liveBox(), sg = v => (v >= 0 ? '+' : '') + v;
-  $('simpad').hidden = !live;
+  const sg = v => (v >= 0 ? '+' : '') + v;
+  $('simpad').hidden = true;                                // the panel stays hidden: the keyboard keys still work whenever live
   $('spTitle').textContent = 'Adjust';
   $('spTag').textContent = adjOn() ? 'by hand' : sim ? 'simulated' : mode === 'demo' ? 'normal' : 'real values';
   $('spD').textContent = '+' + adj.dust; $('spH').textContent = sg(adj.rh); $('spT').textContent = sg(+adj.t.toFixed(1));
