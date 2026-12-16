@@ -570,7 +570,7 @@ function resetData() {
 // ---------- tiles ----------
 function render(r, replace) {
   $('vD').textContent = r.delta;
-  const ad = (r.adj ? r.adj.dust : 0) + (r.handAdded ? r.handAdded.dust : 0); $('adjD').hidden = !ad; $('adjD').textContent = '+' + ad + ' by hand';
+  const ad = (r.adj ? r.adj.dust : 0) + (r.handAdded ? r.handAdded.dust : 0); $('adjD').hidden = !ad || normalBase(); $('adjD').textContent = '+' + ad + ' by hand';   // Demo and the demo feed: no chip; real box readings keep it
   const prev = hist.slice(-7, -1).map(h => h.delta), avg = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : null;
   if (avg !== null && avg > 0) {
     const pc = Math.round((r.delta - avg) / avg * 100);
